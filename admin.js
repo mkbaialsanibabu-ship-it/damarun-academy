@@ -29,11 +29,55 @@ async function loadRequests(){
  $("requestList").innerHTML=rows.length?rows.map(row=>`<article class="request" data-id="${esc(row.id)}"><div class="request-top"><div><h3>${esc(row.full_name)}</h3><p>Transfer reference: <code>${esc(row.transfer_reference)}</code></p><p>Student ID: <code>${esc(row.user_id)}</code></p><p>Submitted: ${esc(new Date(row.created_at).toLocaleString())}</p></div><span class="pending">PENDING REVIEW</span></div><textarea class="note" maxlength="500" placeholder="Optional admin note"></textarea><div class="actions"><button class="approve" data-status="approved">Approve Premium</button><button class="reject" data-status="rejected">Reject request</button></div></article>`).join(""):'<div class="empty">No pending Premium requests.</div>';
  $("pageStatus").textContent=rows.length?rows.length+" request(s) waiting for review.":"All payment requests reviewed.";
 }
-async function refreshAll(){await Promise.all([loadStudents(),loadRequests()]);}
+async function refreshAll(){await Promise.all([loadStudents(),loadRequests(),loadLearningContent()]);}
 async function init(){
  try{
   const {data}=await client.auth.getSession();const user=data?.user;
-  if(!user){$("gate").innerHTML='<strong>Administrator sign-in required</strong><p style="margin:9px 0 0;color:#aaa;line-height:1.7">Your admin dashboard is protected. Sign in using the configured administrator email. After sign-in, you will be returned here automatically.</p><div class="gate-actions"><a class="gate-primary" href="./auth.html?next=admin">Sign in as administrator</a><button class="gate-secondary" id="retryAdminSession" type="button">I have signed in — check again</button></div>';$("retryAdminSession").addEventListener("click",()=>{ $("gate").textContent="Checking your sign-in…"; init(); });return;}
+  if(!user){$("gate").innerHTML='<strong>Administrator sign-in required</strong><p style="margin:9px 0 0;color:#aaa;line-height:1.7">Your admin dashboard is protected. Sign in using the configured administrator email. After sign-in, you will be returned here automatically.</p><div class="gate-actions"><a class="gate-primary" href="./auth.html?next=admin">Sign in as administrator</a><button class="gate-secondary" id="retryAdminSession" type="button">I have signed in — check again</button></div>';$("retryAdminSession").addEventListener("click",()=>{ $("gate").textContent="Checking your sign-in…"; 
+async function loadLearningContent(){
+ const status=$("contentStatus");if(status)status.textContent="Loading courses and lessons…";
+ const [courseResult,lessonResult]=await Promise.all([
+  client.from("courses").select("id,slug,title,description,level,is_premium,published").order("created_at",{ascending:false}),
+  client.from("lessons").select("id,course_id,slug,title,sort_order,is_premium,published,duration_minutes,video_url,resource_url").order("sort_order",{ascending:true})
+ ]);
+ if(courseResult.error)throw courseResult.error;if(lessonResult.error)throw lessonResult.error;
+ const courses=courseResult.data||[],lessons=lessonResult.data||[];
+ $("lessonCourse").innerHTML='<option value="">Choose a course…</option>'+courses.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.title)+'</option>').join("");
+ $("courseList").innerHTML=courses.length?courses.map(c=>'<article class="content-row"><div><strong>'+esc(c.title)+'</strong><small>'+esc(c.slug)+' · '+(c.is_premium?'PREMIUM':'FREE')+' · '+(c.published?'PUBLISHED':'DRAFT')+'</small></div><button type="button" data-content-type="course" data-content-id="'+esc(c.id)+'" data-published="'+String(c.published)+'">'+(c.published?'Unpublish':'Publish')+'</button></article>').join(""):'<div class="empty">No courses yet. Create your first course above.</div>';
+ const courseNames=new Map(courses.map(c=>[c.id,c.title]));
+ $("lessonList").innerHTML=lessons.length?lessons.map(l=>'<article class="content-row"><div><strong>'+esc(l.title)+'</strong><small>'+esc(courseNames.get(l.course_id)||'Course')+' · '+Number(l.duration_minutes||10)+' min · '+(l.video_url?'VIDEO · ':'')+(l.resource_url?'RESOURCE · ':'')+(l.is_premium?'PREMIUM':'FREE')+' · '+(l.published?'PUBLISHED':'DRAFT')+'</small></div><button type="button" data-content-type="lesson" data-content-id="'+esc(l.id)+'" data-published="'+String(l.published)+'">'+(l.published?'Unpublish':'Publish')+'</button></article>').join(""):'<div class="empty">No lessons yet. Add a lesson to a course above.</div>';
+ if(status)status.textContent=courses.length+' course(s) and '+lessons.length+' lesson(s) loaded.';
+}
+$("courseForm").addEventListener("submit",async event=>{
+ event.preventDefault();const status=$("contentStatus");status.textContent="Creating course…";
+ const slug=$("courseSlug").value.trim().toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-|-$/g,"");
+ try{
+  const {error}=await client.from("courses").insert({title:$("courseTitle").value.trim(),slug,description:$("courseDescription").value.trim(),level:$("courseLevel").value,is_premium:$("coursePremium").checked,published:$("coursePublished").checked});
+  if(error)throw error;$("courseForm").reset();$("coursePublished").checked=true;status.textContent="Course created.";await loadLearningContent();
+ }catch(error){status.textContent=error?.message||"Could not create course.";}
+});
+$("lessonForm").addEventListener("submit",async event=>{
+ event.preventDefault();const status=$("contentStatus");status.textContent="Adding lesson…";
+ const slug=$("lessonSlug").value.trim().toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-|-$/g,"");
+ try{
+  const existing=await client.from("lessons").select("sort_order").eq("course_id",$("lessonCourse").value).order("sort_order",{ascending:false}).limit(1);
+  if(existing.error)throw existing.error;
+  const order=Number(existing.data?.[0]?.sort_order||0)+1;
+  const row={course_id:$("lessonCourse").value,title:$("lessonTitle").value.trim(),slug,content:$("lessonContent").value.trim(),sort_order:order,duration_minutes:Number($("lessonDuration").value),video_url:$("lessonVideo").value.trim()||null,resource_url:$("lessonResource").value.trim()||null,is_premium:$("lessonPremium").checked,published:$("lessonPublished").checked};
+  const {error}=await client.from("lessons").insert(row);if(error)throw error;
+  $("lessonForm").reset();$("lessonDuration").value=10;$("lessonPublished").checked=true;status.textContent="Lesson added.";await loadLearningContent();
+ }catch(error){status.textContent=error?.message||"Could not add lesson.";}
+});
+$("courseList").addEventListener("click",toggleLearningPublication);
+$("lessonList").addEventListener("click",toggleLearningPublication);
+async function toggleLearningPublication(event){
+ const button=event.target.closest("button[data-content-type]");if(!button)return;
+ const type=button.dataset.contentType,id=button.dataset.contentId,wasPublished=button.dataset.published==="true";
+ button.disabled=true;$("contentStatus").textContent="Updating publication status…";
+ try{const {error}=await client.from(type==="course"?"courses":"lessons").update({published:!wasPublished}).eq("id",id);if(error)throw error;await loadLearningContent();}
+ catch(error){$("contentStatus").textContent=error?.message||"Could not update publication status.";button.disabled=false;}
+}
+\ninit(); });return;}
   if((user.email||"").toLowerCase()!==ADMIN_EMAIL){$("gate").innerHTML='<strong>Access denied</strong><p style="margin:9px 0 0;color:#aaa;line-height:1.7">You are signed in as '+esc(user.email||"an unknown account")+'. Sign out and sign in with the configured administrator email.</p><div class="gate-actions"><a class="gate-primary" href="./auth.html">Open Student Account</a></div>';return;}
   $("gate").classList.add("hidden");$("dashboard").classList.remove("hidden");$("adminIdentity").textContent="SUPER ADMIN · "+user.email;
   await refreshAll();
