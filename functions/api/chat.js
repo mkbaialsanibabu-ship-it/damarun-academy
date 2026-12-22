@@ -56,7 +56,7 @@ export async function onRequestPost({ request, env }) {
     }
     const total = contents.reduce((n, m) => n + m.parts[0].text.length, 0);
     if (total > 18000) return Response.json({ error: "Please shorten your message and try again." }, { status: 413 });
-    const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(key), {
+    const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + encodeURIComponent(key), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
