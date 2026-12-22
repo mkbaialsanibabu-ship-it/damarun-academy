@@ -24,7 +24,63 @@ $("showSignup").addEventListener("click", () => setAuthTab("signup"));
 $("switchToSignup").addEventListener("click", () => setAuthTab("signup"));
 $("switchToSignin").addEventListener("click", () => setAuthTab("signin"));
 $("forgotPassword").addEventListener("click", () => {
-  show("signinStatus", "Password reset is not enabled yet. Please contact the academy administrator for help.");
+  $("forgotPanel").classList.toggle("hidden");
+  $("resetEmail").value = $("signinEmail").value.trim();
+  show("resetStatus", "");
+});
+$("googleSignin").addEventListener("click", async () => {
+  const button = $("googleSignin");
+  button.disabled = true; button.textContent = "Connecting to Google…";
+  try {
+    await client.auth.signIn.social({
+      provider: "google",
+      callbackURL: "https://damarun-academy.pages.dev/auth.html",
+      newUserCallbackURL: "https://damarun-academy.pages.dev/auth.html",
+      errorCallbackURL: "https://damarun-academy.pages.dev/auth.html"
+    });
+  } catch (error) {
+    show("signinStatus", "Google sign-in could not start: " + message(error));
+    button.disabled = false; button.textContent = "Continue with Google";
+  }
+});
+$("resetRequestForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = event.submitter;
+  button.disabled = true; button.textContent = "Sending code…";
+  show("resetStatus", "");
+  const email = $("resetEmail").value.trim();
+  try {
+    await client.auth.forgetPassword.emailOtp({ email });
+    $("resetCompleteForm").classList.remove("hidden");
+    show("resetStatus", "If this email belongs to an account, a reset code has been sent. Check your inbox and spam folder.");
+  } catch (error) {
+    show("resetStatus", message(error));
+  } finally {
+    button.disabled = false; button.textContent = "Send reset code";
+  }
+});
+$("resetCompleteForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = event.submitter;
+  button.disabled = true; button.textContent = "Updating password…";
+  show("resetStatus", "");
+  try {
+    const email = $("resetEmail").value.trim();
+    const otp = $("resetOtp").value.trim();
+    const password = $("newPassword").value;
+    await client.auth.emailOtp.checkVerificationOtp({ email, otp, type: "forget-password" });
+    await client.auth.emailOtp.resetPassword({ email, otp, password });
+    show("resetStatus", "Password changed successfully. You can now sign in with your new password.");
+    $("resetCompleteForm").reset();
+    $("resetCompleteForm").classList.add("hidden");
+    $("forgotPanel").classList.add("hidden");
+    $("signinEmail").value = email;
+    setAuthTab("signin");
+  } catch (error) {
+    show("resetStatus", "Could not reset password: " + message(error) + ". Check the code and try again.");
+  } finally {
+    button.disabled = false; button.textContent = "Save new password";
+  }
 });
 async function renderSession() {
   try {
