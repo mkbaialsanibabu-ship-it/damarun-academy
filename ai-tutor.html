@@ -18,7 +18,7 @@
 </div></main>
 <script>
 (function(){
-const API='https://damarun-ai.vercel.app/api/chat';
+const API='https://damarun-ai-mkbaialsanibabu-1935.vercel.app/api/chat';
 const messagesEl=document.getElementById('messages'), input=document.getElementById('question'), send=document.getElementById('sendBtn'), status=document.getElementById('aiStatus'), again=document.getElementById('againBtn'), mic=document.getElementById('micBtn'), talk=document.getElementById('talkBtn'), lang=document.getElementById('replyLang');
 let history=[],lastQuestion='',busy=false,talkMode=false,recognition=null;
 function addMessage(role,content){const empty=document.getElementById('emptyState');if(empty)empty.remove();const el=document.createElement('div');el.className='ai-msg '+(role==='user'?'user':'bot');const label=document.createElement('small');label.textContent=role==='user'?'YOU':'DAMARUN AI';const body=document.createElement('div');body.textContent=content;el.append(label,body);messagesEl.appendChild(el);messagesEl.scrollTop=messagesEl.scrollHeight;return el;}
