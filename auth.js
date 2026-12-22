@@ -45,7 +45,25 @@ $("signupForm").addEventListener("submit", async (event) => {
       email: $("signupEmail").value.trim(),
       password: $("signupPassword").value
     });
-    if (data?.user) await renderSession();
+    if (data?.user) await 
+function setAuthTab(tab) {
+  const signin = tab === "signin";
+  $("signinCard").classList.toggle("active", signin);
+  $("signupCard").classList.toggle("active", !signin);
+  $("showSignin").classList.toggle("active", signin);
+  $("showSignup").classList.toggle("active", !signin);
+  $("showSignin").setAttribute("aria-selected", String(signin));
+  $("showSignup").setAttribute("aria-selected", String(!signin));
+}
+$("showSignin").addEventListener("click", () => setAuthTab("signin"));
+$("showSignup").addEventListener("click", () => setAuthTab("signup"));
+$("switchToSignup").addEventListener("click", () => setAuthTab("signup"));
+$("switchToSignin").addEventListener("click", () => setAuthTab("signin"));
+$("forgotPassword").addEventListener("click", () => {
+  show("signinStatus", "Password reset is not enabled yet. Please contact the academy administrator for help.");
+});
+
+renderSession();
     show("signupStatus", "Account created. You can now continue to your student space.");
   } catch (error) {
     show("signupStatus", message(error));
@@ -62,7 +80,7 @@ $("signinForm").addEventListener("submit", async (event) => {
     await client.auth.signIn.email({
       email: $("signinEmail").value.trim(),
       password: $("signinPassword").value,
-      rememberMe: true
+      rememberMe: $("rememberMe").checked
     });
     await renderSession();
     show("signinStatus", "Signed in successfully.");
