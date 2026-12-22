@@ -13,11 +13,23 @@ export async function onRequestOptions() {
 
 export async function onRequestGet({ env }) {
   const runtimeBindings = env && typeof env === "object" ? Object.keys(env) : [];
+  const secretDescriptor = env && typeof env === "object"
+    ? Object.getOwnPropertyDescriptor(env, "GEMINI_API_KEY")
+    : undefined;
+  const secretValue = env?.GEMINI_API_KEY;
   return Response.json({
     ok: true,
     service: "DAMARUN AI",
     route: "/api/chat",
-    geminiKeyConfigured: Boolean(env && env.GEMINI_API_KEY),
+    geminiKeyConfigured: typeof secretValue === "string" && secretValue.length > 0,
+    secretDiagnostic: {
+      envAvailable: Boolean(env),
+      propertyExists: Boolean(env && "GEMINI_API_KEY" in env),
+      ownProperty: Boolean(secretDescriptor),
+      enumerable: secretDescriptor ? Boolean(secretDescriptor.enumerable) : null,
+      valueType: typeof secretValue,
+      valueLength: typeof secretValue === "string" ? secretValue.length : null
+    },
     runtimeBindingNames: runtimeBindings,
     deployment: {
       branch: env?.CF_PAGES_BRANCH || null,
