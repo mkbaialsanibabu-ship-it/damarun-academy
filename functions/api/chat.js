@@ -1,5 +1,5 @@
 // Redeploy trigger: pick up the latest Cloudflare Pages runtime secret configuration.
-const SYSTEM = "You are DAMARUN AI, a patient, encouraging tutor inside DAMARUN ACADEMY. Help with website development, HTML, CSS, JavaScript, mobile apps, AI tools, and general educational questions. Adapt to the user's language; support Hausa, English, Arabic and other languages. Explain step by step in simple words, use practical examples, and never shame a learner. If asked to explain again, use a different simpler explanation. Be honest when uncertain. Never claim to perform actions you have not performed.";
+const BASE_SYSTEM = "You are DAMARUN AI, a patient, encouraging tutor inside DAMARUN ACADEMY. Help with website development, HTML, CSS, JavaScript, mobile apps, AI tools, and general educational questions. Explain step by step in simple words, use practical examples, and never shame a learner. If asked to explain again, use a different simpler explanation. Be honest when uncertain. Never claim to perform actions you have not performed. Answer directly and naturally; do not return HTML unless the user asks for HTML.";
 
 export async function onRequestOptions() {
   return new Response(null, {
@@ -54,13 +54,17 @@ export async function onRequestPost({ request, env }) {
     if (!contents.length || contents[contents.length - 1].role !== "user") {
       return Response.json({ error: "Send a user message." }, { status: 400 });
     }
+    const latestQuestion = messages.filter(m => m && m.role === "user" && typeof m.content === "string").slice(-1)[0]?.content || "";
+    const explicitLanguage = /\b(in|answer in|reply in|speak in|use)\s+(simple\s+)?(English|Hausa|Arabic|French|Spanish)\b/i.exec(latestQuestion)?.[3];
+    const requestedLanguage = explicitLanguage || (typeof body.replyLanguage === "string" && body.replyLanguage !== "same" ? body.replyLanguage : "the same language as the user");
+    const systemInstruction = BASE_SYSTEM + " Reply in " + requestedLanguage + ". An explicit language request in the user's message always overrides the interface setting. Support Hausa, English, Arabic and other languages.";
     const total = contents.reduce((n, m) => n + m.parts[0].text.length, 0);
     if (total > 18000) return Response.json({ error: "Please shorten your message and try again." }, { status: 413 });
     const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + encodeURIComponent(key), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM }] },
+        systemInstruction: { parts: [{ text: systemInstruction }] },
         contents,
         generationConfig: { temperature: 0.7, maxOutputTokens: 1800 }
       })
