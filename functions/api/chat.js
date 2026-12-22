@@ -55,9 +55,17 @@ export async function onRequestPost({ request, env }) {
       return Response.json({ error: "Send a user message." }, { status: 400 });
     }
     const latestQuestion = messages.filter(m => m && m.role === "user" && typeof m.content === "string").slice(-1)[0]?.content || "";
-    const explicitLanguage = /\b(in|answer in|reply in|speak in|use)\s+(simple\s+)?(English|Hausa|Arabic|French|Spanish)\b/i.exec(latestQuestion)?.[3];
-    const requestedLanguage = explicitLanguage || (typeof body.replyLanguage === "string" && body.replyLanguage !== "same" ? body.replyLanguage : "the same language as the user");
-    const systemInstruction = BASE_SYSTEM + " Reply in " + requestedLanguage + ". An explicit language request in the user's message always overrides the interface setting. Support Hausa, English, Arabic and other languages.";
+    const explicitLanguage = /\\bin\\s+(simple\\s+)?(English|Hausa|Arabic|French|Spanish)\\b/i.exec(latestQuestion)?.[2];
+    const allowedLanguages = ["Hausa", "English", "Arabic", "French", "Spanish"];
+    const selectedLanguage = allowedLanguages.includes(body.replyLanguage) ? body.replyLanguage : "the same language as the user";
+    const requestedLanguage = explicitLanguage || selectedLanguage;
+    const profile = body.learnerProfile && typeof body.learnerProfile === "object" ? body.learnerProfile : {};
+    const level = ["Beginner", "Intermediate", "Advanced"].includes(profile.level) ? profile.level : "Beginner";
+    const goal = typeof profile.goal === "string" ? profile.goal.slice(0, 180) : "";
+    const subject = typeof profile.subject === "string" ? profile.subject.slice(0, 80) : "General learning";
+    const learningStyle = ["Step-by-step", "Examples first", "Practice and quizzes"].includes(profile.learningStyle) ? profile.learningStyle : "Step-by-step";
+    const learnerContext = " Learner profile: level " + level + "; current focus " + subject + "; goal " + (goal || "not specified") + "; preferred teaching style " + learningStyle + ". Adapt explanations to this level, connect lessons to this goal, check understanding with short questions, and suggest one achievable next step. Treat this profile as guidance, not verified identity data.";
+    const systemInstruction = BASE_SYSTEM + " Reply in " + requestedLanguage + ". An explicit language request in the user's latest message always overrides the interface setting. Support Hausa, English, Arabic and other languages." + learnerContext;
     const total = contents.reduce((n, m) => n + m.parts[0].text.length, 0);
     if (total > 18000) return Response.json({ error: "Please shorten your message and try again." }, { status: 413 });
     const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + encodeURIComponent(key), {
