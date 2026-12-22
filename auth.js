@@ -19,6 +19,7 @@ async function renderSession() {
     $("accountPanel").classList.remove("hidden");
     $("studentGreeting").textContent = "Welcome, " + (user.name || "Student");
     $("studentEmail").textContent = user.email || "";
+    if ((user.email || "").toLowerCase() === "mkbaialsanibabu@gmail.com") $("adminLink").classList.remove("hidden");
     $("premiumName").value = user.name || "";
     try {
       await client.from("student_profiles").insert({
