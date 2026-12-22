@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@neon/neon-js";
 const client = createClient({
-  auth: { url: "https://ep-wispy-mud-bjemc8t9.neonauth.c-3.aws.neon.tech/damarun_academy/auth" },
-  dataApi: { url: "https://ep-wispy-mud-bjemc8t9.apirest.c-3.aws.neon.tech/damarun_academy/rest/v1" }
+  auth: { url: "https://ep-wispy-mud-bjemc8t9.neonauth.c-3.eu-west-2.aws.neon.tech/damarun_academy/auth" },
+  dataApi: { url: "https://ep-wispy-mud-bjemc8t9.apirest.c-3.eu-west-2.aws.neon.tech/damarun_academy/rest/v1" }
 });
 const $ = (id) => document.getElementById(id);
 const show = (id, text) => { const el = $(id); if (el) el.textContent = text; };
