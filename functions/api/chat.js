@@ -18,7 +18,12 @@ export async function onRequestGet({ env }) {
     service: "DAMARUN AI",
     route: "/api/chat",
     geminiKeyConfigured: Boolean(env && env.GEMINI_API_KEY),
-    runtimeBindingNames: runtimeBindings
+    runtimeBindingNames: runtimeBindings,
+    deployment: {
+      branch: env?.CF_PAGES_BRANCH || null,
+      commit: env?.CF_PAGES_COMMIT_SHA || null,
+      url: env?.CF_PAGES_URL || null
+    }
   });
 }
 
