@@ -95,7 +95,7 @@ document.getElementById("completeLesson").addEventListener("click",async()=>{
  }catch(error){status.textContent="Could not sync right now. Your completion remains saved on this device.";}
  finally{syncing=false;}
 });
-window.addEventListener("damarun-progress-updated",()=>{});
+window.addEventListener("damarun-progress-updated",()=>{const active=Number(document.querySelector("[data-lesson].active")?.dataset.lesson);const isDone=readLocal().includes(active);const button=document.getElementById("completeLesson");button.classList.toggle("done",isDone);button.textContent=isDone?"✓ Lesson completed":"Mark lesson complete";});
 syncFromAccount();
 </script>
 
