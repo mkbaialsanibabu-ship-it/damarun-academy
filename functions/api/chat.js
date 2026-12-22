@@ -12,11 +12,13 @@ export async function onRequestOptions() {
 }
 
 export async function onRequestGet({ env }) {
+  const runtimeBindings = env && typeof env === "object" ? Object.keys(env) : [];
   return Response.json({
     ok: true,
     service: "DAMARUN AI",
     route: "/api/chat",
-    geminiKeyConfigured: Boolean(env && env.GEMINI_API_KEY)
+    geminiKeyConfigured: Boolean(env && env.GEMINI_API_KEY),
+    runtimeBindingNames: runtimeBindings
   });
 }
 
