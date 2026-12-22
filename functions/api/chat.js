@@ -7,7 +7,7 @@ export async function onRequestOptions() {
     headers: {
       "Access-Control-Allow-Origin": "https://damarun-academy.pages.dev",
       "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type"
+      "Access-Control-Allow-Headers": "Content-Type, Authorization"
     }
   });
 }
@@ -42,6 +42,17 @@ export async function onRequestGet({ env }) {
 
 export async function onRequestPost({ request, env }) {
   try {
+    const authorization = request.headers.get("Authorization") || "";
+    const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
+    if (!token) return Response.json({ error: "Sign in and activate Premium to use DAMARUN AI." }, { status: 401 });
+    const entitlementResponse = await fetch("https://ep-wispy-mud-bjemc8t9.apirest.c-3.eu-west-2.aws.neon.tech/damarun_academy/rest/v1/student_entitlements?select=premium_active&limit=1", {
+      headers: { "Authorization": "Bearer " + token, "Accept": "application/json" }
+    });
+    if (!entitlementResponse.ok) return Response.json({ error: "Could not verify your Premium access. Please sign in again." }, { status: 401 });
+    const entitlementRows = await entitlementResponse.json().catch(() => []);
+    if (!Array.isArray(entitlementRows) || entitlementRows[0]?.premium_active !== true) {
+      return Response.json({ error: "DAMARUN AI is available to Premium students only. Request Premium from your account page." }, { status: 403 });
+    }
     const key = env.GEMINI_API_KEY;
     if (!key) return Response.json({ error: "GEMINI_API_KEY is missing from Cloudflare Pages secrets." }, { status: 503 });
     let body;
