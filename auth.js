@@ -1,36 +1,18 @@
 import { createClient } from "https://esm.sh/@neon/neon-js";
 const client = createClient({
-  auth: { url: "https://ep-wispy-mud-bjemc8t9.neonauth.c-3.eu-west-2.aws.neon.tech/damarun_academy/auth" },
-  dataApi: { url: "https://ep-wispy-mud-bjemc8t9.apirest.c-3.eu-west-2.aws.neon.tech/damarun_academy/rest/v1" }
+  auth: { url: "https://ep-wispy-mud-bjemc8t9.neonauth.c-3.aws.neon.tech/damarun_academy/auth" },
+  dataApi: { url: "https://ep-wispy-mud-bjemc8t9.apirest.c-3.aws.neon.tech/damarun_academy/rest/v1" }
 });
 const $ = (id) => document.getElementById(id);
-const show = (id, message) => { $(id).textContent = message; };
+const show = (id, text) => { const el = $(id); if (el) el.textContent = text; };
 function message(error) {
-  const text = error?.message || "Something went wrong. Please try again.";
-  if (/invalid.*(email|credential)|password/i.test(text)) return "Email or password is incorrect, or the password does not meet the requirements.";
-  return text;
+  return error?.message || "Something went wrong. Please try again.";
 }
-function setAuthTab(tab) {
-  const signin = tab === "signin";
-  $("signinCard").classList.toggle("active", signin);
-  $("signupCard").classList.toggle("active", !signin);
-  $("showSignin").classList.toggle("active", signin);
-  $("showSignup").classList.toggle("active", !signin);
-  $("showSignin").setAttribute("aria-selected", String(signin));
-  $("showSignup").setAttribute("aria-selected", String(!signin));
-}
-$("showSignin").addEventListener("click", () => setAuthTab("signin"));
-$("showSignup").addEventListener("click", () => setAuthTab("signup"));
-$("switchToSignup").addEventListener("click", () => setAuthTab("signup"));
-$("switchToSignin").addEventListener("click", () => setAuthTab("signin"));
-$("forgotPassword").addEventListener("click", () => {
-  $("forgotPanel").classList.toggle("hidden");
-  $("resetEmail").value = $("signinEmail").value.trim();
-  show("resetStatus", "");
-});
 $("googleSignin").addEventListener("click", async () => {
   const button = $("googleSignin");
-  button.disabled = true; button.textContent = "Connecting to Google…";
+  button.disabled = true;
+  button.innerHTML = '<span class="google-g">G</span> Connecting to Google…';
+  show("signinStatus", "");
   try {
     await client.auth.signIn.social({
       provider: "google",
@@ -40,46 +22,8 @@ $("googleSignin").addEventListener("click", async () => {
     });
   } catch (error) {
     show("signinStatus", "Google sign-in could not start: " + message(error));
-    button.disabled = false; button.textContent = "Continue with Google";
-  }
-});
-$("resetRequestForm").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const button = event.submitter;
-  button.disabled = true; button.textContent = "Sending code…";
-  show("resetStatus", "");
-  const email = $("resetEmail").value.trim();
-  try {
-    await client.auth.forgetPassword.emailOtp({ email });
-    $("resetCompleteForm").classList.remove("hidden");
-    show("resetStatus", "If this email belongs to an account, a reset code has been sent. Check your inbox and spam folder.");
-  } catch (error) {
-    show("resetStatus", message(error));
-  } finally {
-    button.disabled = false; button.textContent = "Send reset code";
-  }
-});
-$("resetCompleteForm").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const button = event.submitter;
-  button.disabled = true; button.textContent = "Updating password…";
-  show("resetStatus", "");
-  try {
-    const email = $("resetEmail").value.trim();
-    const otp = $("resetOtp").value.trim();
-    const password = $("newPassword").value;
-    await client.auth.emailOtp.checkVerificationOtp({ email, otp, type: "forget-password" });
-    await client.auth.emailOtp.resetPassword({ email, otp, password });
-    show("resetStatus", "Password changed successfully. You can now sign in with your new password.");
-    $("resetCompleteForm").reset();
-    $("resetCompleteForm").classList.add("hidden");
-    $("forgotPanel").classList.add("hidden");
-    $("signinEmail").value = email;
-    setAuthTab("signin");
-  } catch (error) {
-    show("resetStatus", "Could not reset password: " + message(error) + ". Check the code and try again.");
-  } finally {
-    button.disabled = false; button.textContent = "Save new password";
+    button.disabled = false;
+    button.innerHTML = '<span class="google-g">G</span> Continue with Google';
   }
 });
 async function renderSession() {
@@ -100,55 +44,17 @@ async function renderSession() {
         preferred_language: "en"
       });
     } catch (e) {
-      // Existing profile is expected after the first sign-in.
+      // An existing profile is expected after the first sign-in.
     }
-  } catch (e) {
-    console.error("Session check failed", e);
+  } catch (error) {
+    console.error("Session check failed", error);
   }
 }
-$("signupForm").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const button = event.submitter;
-  button.disabled = true; button.textContent = "Creating account…";
-  show("signupStatus", "");
-  try {
-    const { data } = await client.auth.signUp.email({
-      name: $("signupName").value.trim(),
-      email: $("signupEmail").value.trim(),
-      password: $("signupPassword").value
-    });
-    if (data?.user) await renderSession();
-    show("signupStatus", "Account created. You can now continue to your student space.");
-  } catch (error) {
-    show("signupStatus", message(error));
-  } finally {
-    button.disabled = false; button.textContent = "Create student account";
-  }
-});
-$("signinForm").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const button = event.submitter;
-  button.disabled = true; button.textContent = "Signing in…";
-  show("signinStatus", "");
-  try {
-    await client.auth.signIn.email({
-      email: $("signinEmail").value.trim(),
-      password: $("signinPassword").value,
-      rememberMe: $("rememberMe").checked
-    });
-    await renderSession();
-    show("signinStatus", "Signed in successfully.");
-    if (new URLSearchParams(window.location.search).get("next") === "admin" && $("signinEmail").value.trim().toLowerCase() === "mkbaialsanibabu@gmail.com") window.location.replace("./admin.html");
-  } catch (error) {
-    show("signinStatus", message(error));
-  } finally {
-    button.disabled = false; button.textContent = "Sign in";
-  }
-});
 $("premiumForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   const button = event.submitter;
-  button.disabled = true; button.textContent = "Sending request…";
+  button.disabled = true;
+  button.textContent = "Sending request…";
   show("premiumStatus", "");
   try {
     const { data } = await client.auth.getSession();
@@ -167,7 +73,8 @@ $("premiumForm").addEventListener("submit", async (event) => {
   } catch (error) {
     show("premiumStatus", message(error));
   } finally {
-    button.disabled = false; button.textContent = "Send Premium request";
+    button.disabled = false;
+    button.textContent = "Send Premium request";
   }
 });
 $("signoutBtn").addEventListener("click", async () => {
