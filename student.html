@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090909">
+<title>Student Space — DAMARUN ACADEMY</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./styles.css">
+<style>
+.dash{max-width:1120px;margin:auto;padding:42px 22px 80px}.welcome{margin:28px 0 30px}.welcome h1{font:800 clamp(2rem,5vw,3.3rem)/1.12 Manrope;letter-spacing:-.04em;margin:12px 0}.welcome em{color:#d8b45c;font-style:normal}.welcome p{color:#aaa;line-height:1.7}.dash-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:18px}.dash-panel{background:#111;border:1px solid #30291b;border-radius:15px;padding:22px}.dash-panel h2{font:700 1.1rem Manrope;margin:0 0 15px}.profile-row{display:flex;align-items:center;gap:13px}.avatar{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#282114;color:#e8c66d;font:800 1.2rem Manrope}.profile-row strong{display:block}.profile-row small{color:#999}.status{display:inline-block;margin-top:15px;padding:6px 10px;border:1px solid #5c4a22;border-radius:30px;color:#e8c66d;font-size:.75rem}.progress-track{height:8px;background:#292929;border-radius:20px;overflow:hidden;margin:13px 0}.progress-fill{height:100%;width:0;background:#d8b45c;transition:width .2s}.progress-copy{color:#aaa;font-size:.85rem}.path-card{border:1px solid #292929;border-radius:11px;padding:16px;margin-top:12px}.path-card h3{font:700 1rem Manrope;margin:0 0 6px}.path-card p{font-size:.88rem;color:#aaa;line-height:1.5;margin:0 0 12px}.path-card a{color:#e8c66d;font-weight:700;font-size:.9rem}.quick-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.quick-links a{display:inline-block;padding:11px 14px;border-radius:8px;background:#d8b45c;color:#111;font-weight:700}.quick-links a.secondary{background:#292929;color:#eee}.notice-box{margin-top:18px;padding:15px;border-left:2px solid #d8b45c;background:#17140d;color:#bbb;font-size:.86rem;line-height:1.65}.dash-foot{color:#888;font-size:.8rem;margin-top:20px;line-height:1.6}@media(max-width:760px){.dash{padding:28px 16px 60px}.dash-grid{grid-template-columns:1fr}.dash-panel{padding:17px}}
+</style>
+</head>
+<body>
+<div class="announcement"><span class="live-dot"></span>YOUR LEARNING JOURNEY</div>
+<header class="nav wrap"><a class="brand" href="./index.html"><span class="brand-mark">D</span><span>DAMARUN <b>ACADEMY</b></span></a><nav><a href="./courses.html">Learning paths</a><a href="./lessons.html">Lessons</a><a href="./index.html#premium">Premium</a></nav><div class="nav-actions"><a class="button button-small" href="./index.html">Home</a></div></header>
+<main class="dash">
+<a href="./index.html" style="color:#e3c16d">← Back to home</a>
+<section class="welcome"><div class="eyebrow"><span></span><span>STUDENT SPACE · PREVIEW</span></div><h1>Welcome to your<br><em>learning journey.</em></h1><p>Use this space to find your lessons, check your learning activity on this device, and continue building practical skills.</p></section>
+<div class="dash-grid">
+<section class="dash-panel"><h2>Your learning activity</h2><div class="profile-row"><div class="avatar">DA</div><div><strong>Guest learner</strong><small>Student account setup is coming next.</small></div></div><span class="status">Guest preview · Not signed in</span><div style="margin-top:24px"><strong>Starter lessons opened</strong><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div><div class="progress-copy" id="progressCopy">0 of 9 lessons marked complete on this device</div></div><div class="quick-links"><a href="./lessons.html">Continue learning</a><a class="secondary" href="./lessons.html#knowledge-check">Take the quiz</a></div></section>
+<section class="dash-panel"><h2>Your learning paths</h2><div class="path-card"><h3>Website Development</h3><p>Learn HTML, CSS and JavaScript with beginner-friendly lessons and a mini project.</p><a href="./lessons.html">Open starter lessons →</a></div><div class="path-card"><h3>Mobile App Development</h3><p>Explore app planning, interface design and mobile development foundations.</p><a href="./courses.html#mobile">Explore path →</a></div><div class="path-card"><h3>AI & No-Code Building</h3><p>Discover how to plan and create useful digital products with AI tools.</p><a href="./courses.html#ai">Explore path →</a></div></section>
+</div>
+<div class="notice-box"><strong>Important:</strong> This is currently a dashboard preview, not a secure student account. Lesson completion is not yet connected to a database and will not sync between devices. Sign-in, cloud-saved progress, certificates and admin-managed Premium access still need a secure backend.</div>
+<p class="dash-foot">Your local browser may remember lesson activity on this device only. Clearing browser data can remove it. Do not enter passwords or private information here.</p>
+</main>
+<script>
+(function(){const key="damarun_lesson_progress_v1";let done=[];try{done=JSON.parse(localStorage.getItem(key)||"[]");if(!Array.isArray(done))done=[]}catch(e){done=[]}const count=Math.min(9,done.length);document.getElementById("progressFill").style.width=(count/9*100)+"%";document.getElementById("progressCopy").textContent=count+" of 9 lessons marked complete on this device";})();
+</script>
+</body></html>
