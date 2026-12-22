@@ -12,7 +12,7 @@
 </style></head>
 <body>
 <div class="announcement"><span class="live-dot"></span>YOUR ONLINE CLASSROOM</div>
-<header class="nav wrap"><a class="brand" href="./index.html"><span class="brand-mark">D</span><span>DAMARUN <b>ACADEMY</b></span></a><nav aria-label="Main navigation"><a href="./courses.html">Courses</a><a href="./student.html">My dashboard</a><a href="./ai-tutor.html">AI Teacher</a></nav><div class="nav-actions"><a class="button button-small" href="./auth.html">Account</a></div></header>
+<header class="nav wrap"><a class="brand" href="./index.html"><span class="brand-mark">D</span><span>DAMARUN <b>ACADEMY</b></span></a><nav aria-label="Main navigation"><a href="./courses.html">Courses</a><a href="./student.html">My dashboard</a><a href="./ai-tutor.html">AI Teacher</a><a href="./premium.html">Premium</a></nav><div class="nav-actions"><a class="button button-small" href="./auth.html">Account</a></div></header>
 <main class="classroom">
 <a href="./courses.html" style="color:#e3c16d;text-decoration:none;font-size:11px">← All learning paths</a>
 <section class="class-head"><div class="eyebrow"><span></span><span>LESSON LIBRARY</span></div><h1>Welcome to your <em>classroom.</em></h1><p>Choose a course, study each lesson, watch its video, open learning resources and track your completed lessons.</p></section>
@@ -20,7 +20,7 @@
 <aside class="class-panel"><h2>Course library</h2><select id="courseSelect" class="course-select"><option value="">Loading courses…</option></select><div class="class-topline" style="margin-top:16px"><span>COURSE PROGRESS</span><strong id="progressText">0%</strong></div><div class="class-progress"><span id="progressBar"></span></div><div class="lesson-list" id="lessonList"></div></aside>
 <section class="class-panel lesson-stage" id="lessonStage"><div class="class-empty">Loading your learning space…</div></section>
 </div>
-<div class="class-status" id="classStatus" role="status" aria-live="polite"></div>
+<div class="class-status" id="classStatus" role="status" aria-live="polite"></div><div class="class-status">Want access to Premium courses and lessons? <a href="./premium.html" style="color:#f0d18a">Explore Premium ↗</a></div>
 </main>
 <script type="module">
 import { createClient } from "https://esm.sh/@neon/neon-js";
