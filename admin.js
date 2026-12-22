@@ -33,8 +33,8 @@ async function refreshAll(){await Promise.all([loadStudents(),loadRequests()]);}
 async function init(){
  try{
   const {data}=await client.auth.getSession();const user=data?.user;
-  if(!user){$("gate").textContent="Please sign in with the administrator email at Student Account, then return here.";return;}
-  if((user.email||"").toLowerCase()!==ADMIN_EMAIL){$("gate").textContent="Access denied. This account is not the configured DAMARUN ACADEMY administrator.";return;}
+  if(!user){$("gate").innerHTML='<strong>Administrator sign-in required</strong><p style="margin:9px 0 0;color:#aaa;line-height:1.7">Your admin dashboard is protected. Sign in using the configured administrator email. After sign-in, you will be returned here automatically.</p><div class="gate-actions"><a class="gate-primary" href="./auth.html?next=admin">Sign in as administrator</a><button class="gate-secondary" id="retryAdminSession" type="button">I have signed in — check again</button></div>';$("retryAdminSession").addEventListener("click",()=>{ $("gate").textContent="Checking your sign-in…"; init(); });return;}
+  if((user.email||"").toLowerCase()!==ADMIN_EMAIL){$("gate").innerHTML='<strong>Access denied</strong><p style="margin:9px 0 0;color:#aaa;line-height:1.7">You are signed in as '+esc(user.email||"an unknown account")+'. Sign out and sign in with the configured administrator email.</p><div class="gate-actions"><a class="gate-primary" href="./auth.html">Open Student Account</a></div>';return;}
   $("gate").classList.add("hidden");$("dashboard").classList.remove("hidden");$("adminIdentity").textContent="SUPER ADMIN · "+user.email;
   await refreshAll();
  }catch(error){$("gate").textContent=error?.message||"Unable to verify administrator session.";}
