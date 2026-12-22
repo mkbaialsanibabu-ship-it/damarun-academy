@@ -16,6 +16,30 @@
 <header class="nav wrap"><a class="brand" href="./index.html"><span class="brand-mark">D</span><span>DAMARUN <b>ACADEMY</b></span></a><nav aria-label="Main navigation"><a href="./courses.html">My courses</a><a href="./lessons.html">Lessons</a><a href="./ai-tutor.html">AI Teacher</a><a href="./premium.html">Premium</a><a href="./prompt-library.html">Prompt Library</a><a href="./rewards.html">My Rewards</a><a href="./auth.html">Account</a></nav><div class="nav-actions"><a class="button button-small" href="./index.html">Home</a></div></header>
 <main class="student-shell">
 <div class="student-top"><div><div class="eyebrow"><span></span><span>STUDENT DASHBOARD</span></div><h1>Welcome to your<br><em>learning space.</em></h1><p>Follow these three simple steps. Start with a lesson, ask for help when you need it, and build your first project.</p></div><div class="student-actions"><a class="button" href="./classroom.html?course=website-development-starter">Continue learning ↗</a><a class="button button-small" href="./auth.html" style="background:#25231e;color:#f0d18a">Account settings</a><a class="button button-small admin-dashboard-link" id="adminDashboardButton" href="./admin.html" hidden>♛ Admin Dashboard ↗</a></div></div>
+<section class="student-panel student-wide" id="allAcademySections">
+<h2>All Academy Sections · Quick Access</h2>
+<p class="student-muted">Dukkan sassan makarantar suna nan. Danna maballin sashen da kake son shiga kai tsaye.</p>
+<div class="student-shortcuts academy-all-shortcuts">
+<a href="./courses.html"><b>📚 COURSES</b><span>Duba dukkan kwasa-kwasai →</span></a>
+<a href="./lessons.html"><b>📖 LESSONS</b><span>Shiga darussa kai tsaye →</span></a>
+<a href="./classroom.html"><b>🎓 CLASSROOM</b><span>Ci gaba da karatu →</span></a>
+<a href="./ai-tutor.html"><b>✦ DAMARUN AI</b><span>Tambayi AI malami →</span></a>
+<a href="./daily-challenge.html"><b>🧠 DAILY CHALLENGE</b><span>Gwada iliminka →</span></a>
+<a href="./project-studio.html"><b>🛠️ PROJECT STUDIO</b><span>Gina aikinka →</span></a>
+<a href="./ai-development.html"><b>🤖 AI DEVELOPMENT</b><span>Koyi gina apps da AI →</span></a>
+<a href="./prompt-library.html"><b>🗂️ PROMPT LIBRARY</b><span>Samun templates 300 →</span></a>
+<a href="./rewards.html"><b>🏆 REWARDS & BADGES</b><span>Duba maki da nasarori →</span></a>
+<a href="./premium.html"><b>⭐ PREMIUM</b><span>Duba Premium da fa'idodinsa →</span></a>
+<a href="./auth.html"><b>👤 ACCOUNT</b><span>Sarrafa asusunka →</span></a>
+<a href="./index.html"><b>⌂ HOME</b><span>Koma babban shafi →</span></a>
+</div></section>
+<style>
+.academy-all-shortcuts{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px}
+.academy-all-shortcuts a{min-height:76px;display:flex;flex-direction:column;justify-content:center;gap:7px;border-radius:3px}
+.academy-all-shortcuts a b{font-size:11px;letter-spacing:.04em}
+.academy-all-shortcuts a span{color:#bdb5a5;font-size:10px;font-weight:500}
+@media(max-width:760px){.academy-all-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.academy-all-shortcuts a{padding:12px 10px;min-height:82px}.academy-all-shortcuts a b{font-size:10px}.academy-all-shortcuts a span{font-size:9px}}
+</style>
 <div class="student-grid">
 <section class="student-panel"><h2>My learning overview</h2><div class="student-profile"><div class="student-avatar" id="studentAvatar"><span id="studentInitials">DA</span><img id="studentPhoto" alt="Your profile photo" hidden></div><div><strong id="studentName">Guest learner</strong><small id="studentEmail">Sign in to connect your student account</small></div></div><div class="photo-tools"><label for="photoInput">Upload profile photo</label><input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp" hidden><button type="button" id="removePhoto">Remove photo</button></div><p class="photo-hint">JPG, PNG or WebP · maximum 1.5 MB. Photo is compressed before saving to your student account.</p><span class="student-pill" id="accountStatus">GUEST PREVIEW</span>
 <div class="student-progress"><div class="student-progress-head"><strong>Starter lessons completed</strong><span id="progressPercent">0%</span></div><div class="student-track"><div class="student-fill" id="progressFill"></div></div><div class="student-muted" id="progressCopy">0 of 9 lessons marked complete on this device.</div></div>
