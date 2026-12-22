@@ -33,7 +33,42 @@ async function refreshAll(){await Promise.all([loadStudents(),loadRequests(),loa
 async function init(){
  try{
   const {data}=await client.auth.getSession();const user=data?.user;
-  if(!user){$("gate").innerHTML='<strong>Administrator sign-in required</strong><p style="margin:9px 0 0;color:#aaa;line-height:1.7">Your admin dashboard is protected. Sign in using the configured administrator email. After sign-in, you will be returned here automatically.</p><div class="gate-actions"><a class="gate-primary" href="./auth.html?next=admin">Sign in as administrator</a><button class="gate-secondary" id="retryAdminSession" type="button">I have signed in — check again</button></div>';$("retryAdminSession").addEventListener("click",()=>{ $("gate").textContent="Checking your sign-in…"; 
+  if(!user){$("gate").innerHTML='<strong>Administrator sign-in required</strong><p style="margin:9px 0 0;color:#aaa;line-height:1.7">Your admin dashboard is protected. Sign in using the configured administrator email. After sign-in, you will be returned here automatically.</p><div class="gate-actions"><a class="gate-primary" href="./auth.html?next=admin">Sign in as administrator</a><button class="gate-secondary" id="retryAdminSession" type="button">I have signed in — check again</button></div>';$("retryAdminSession").addEventListener("click",()=>{ $("gate").textContent="Checking your sign-in…"; init(); });return;}
+  if((user.email||"").toLowerCase()!==ADMIN_EMAIL){$("gate").innerHTML='<strong>Access denied</strong><p style="margin:9px 0 0;color:#aaa;line-height:1.7">You are signed in as '+esc(user.email||"an unknown account")+'. Sign out and sign in with the configured administrator email.</p><div class="gate-actions"><a class="gate-primary" href="./auth.html">Open Student Account</a></div>';return;}
+  $("gate").classList.add("hidden");$("dashboard").classList.remove("hidden");$("adminIdentity").textContent="SUPER ADMIN · "+user.email;
+  await refreshAll();
+ }catch(error){$("gate").textContent=error?.message||"Unable to verify administrator session.";}
+}
+$("refreshBtn").addEventListener("click",refreshAll);
+let searchTimer; $("studentSearch").addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTimeout(loadStudents,300);});
+$("studentList").addEventListener("click",async event=>{
+ const button=event.target.closest("button[data-premium]");if(!button)return;
+ const card=button.closest(".student-card");const userId=card?.dataset.userId;if(!userId)return;
+ const active=button.dataset.premium==="on";
+ if(!window.confirm(active?"Activate Premium for this student?":"Remove Premium from this student?"))return;
+ button.disabled=true;$("studentStatus").textContent="Updating Premium access…";
+ try{
+  const {error}=await client.rpc("admin_set_student_premium",{p_user_id:userId,p_active:active});
+  if(error)throw error;
+  $("studentStatus").textContent=active?"Premium activated successfully.":"Premium access removed.";
+  await loadStudents();
+ }catch(error){$("studentStatus").textContent=error?.message||"Could not update Premium access.";button.disabled=false;}
+});
+$("requestList").addEventListener("click",async event=>{
+ const button=event.target.closest("button[data-status]");if(!button)return;
+ const card=button.closest(".request");const id=card?.dataset.id;if(!id)return;
+ const status=button.dataset.status;
+ if(status==="approved"&&!window.confirm("Confirm that you checked the OPay transfer and want to activate Premium for this student?"))return;
+ button.disabled=true;$("pageStatus").textContent="Saving review…";
+ const note=card.querySelector(".note").value.trim()||null;
+ try{
+  const {error}=await client.rpc("admin_review_premium_request",{p_request_id:id,p_status:status,p_note:note});
+  if(error)throw error;
+  $("pageStatus").textContent=status==="approved"?"Payment request approved. Premium access is active.":"Request rejected.";
+  await Promise.all([loadRequests(),loadStudents()]);
+ }catch(error){$("pageStatus").textContent=error?.message||"Could not save the review. Please refresh and try again.";button.disabled=false;}
+});
+
 async function loadLearningContent(){
  const status=$("contentStatus");if(status)status.textContent="Loading courses and lessons…";
  const [courseResult,lessonResult]=await Promise.all([
@@ -77,39 +112,5 @@ async function toggleLearningPublication(event){
  try{const {error}=await client.from(type==="course"?"courses":"lessons").update({published:!wasPublished}).eq("id",id);if(error)throw error;await loadLearningContent();}
  catch(error){$("contentStatus").textContent=error?.message||"Could not update publication status.";button.disabled=false;}
 }
-\ninit(); });return;}
-  if((user.email||"").toLowerCase()!==ADMIN_EMAIL){$("gate").innerHTML='<strong>Access denied</strong><p style="margin:9px 0 0;color:#aaa;line-height:1.7">You are signed in as '+esc(user.email||"an unknown account")+'. Sign out and sign in with the configured administrator email.</p><div class="gate-actions"><a class="gate-primary" href="./auth.html">Open Student Account</a></div>';return;}
-  $("gate").classList.add("hidden");$("dashboard").classList.remove("hidden");$("adminIdentity").textContent="SUPER ADMIN · "+user.email;
-  await refreshAll();
- }catch(error){$("gate").textContent=error?.message||"Unable to verify administrator session.";}
-}
-$("refreshBtn").addEventListener("click",refreshAll);
-let searchTimer; $("studentSearch").addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTimeout(loadStudents,300);});
-$("studentList").addEventListener("click",async event=>{
- const button=event.target.closest("button[data-premium]");if(!button)return;
- const card=button.closest(".student-card");const userId=card?.dataset.userId;if(!userId)return;
- const active=button.dataset.premium==="on";
- if(!window.confirm(active?"Activate Premium for this student?":"Remove Premium from this student?"))return;
- button.disabled=true;$("studentStatus").textContent="Updating Premium access…";
- try{
-  const {error}=await client.rpc("admin_set_student_premium",{p_user_id:userId,p_active:active});
-  if(error)throw error;
-  $("studentStatus").textContent=active?"Premium activated successfully.":"Premium access removed.";
-  await loadStudents();
- }catch(error){$("studentStatus").textContent=error?.message||"Could not update Premium access.";button.disabled=false;}
-});
-$("requestList").addEventListener("click",async event=>{
- const button=event.target.closest("button[data-status]");if(!button)return;
- const card=button.closest(".request");const id=card?.dataset.id;if(!id)return;
- const status=button.dataset.status;
- if(status==="approved"&&!window.confirm("Confirm that you checked the OPay transfer and want to activate Premium for this student?"))return;
- button.disabled=true;$("pageStatus").textContent="Saving review…";
- const note=card.querySelector(".note").value.trim()||null;
- try{
-  const {error}=await client.rpc("admin_review_premium_request",{p_request_id:id,p_status:status,p_note:note});
-  if(error)throw error;
-  $("pageStatus").textContent=status==="approved"?"Payment request approved. Premium access is active.":"Request rejected.";
-  await Promise.all([loadRequests(),loadStudents()]);
- }catch(error){$("pageStatus").textContent=error?.message||"Could not save the review. Please refresh and try again.";button.disabled=false;}
-});
+
 init();
