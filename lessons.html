@@ -23,7 +23,7 @@
 <h3>CSS · DESIGN</h3><button data-lesson="3">04 · What CSS does</button><button data-lesson="4">05 · Colours and spacing</button><button data-lesson="5">06 · Responsive pages</button>
 <h3>JAVASCRIPT · INTERACTION</h3><button data-lesson="6">07 · JavaScript basics</button><button data-lesson="7">08 · Variables and functions</button><button data-lesson="8">09 · A button that works</button>
 </aside>
-<article class="lesson-content" aria-live="polite"><span class="kicker" id="lessonKicker">LESSON 01 · FOUNDATIONS</span><h2 id="lessonTitle">How the web works</h2><div id="lessonBody"></div><button type="button" class="complete-btn" id="completeLesson">Mark lesson complete</button><div class="lesson-nav"><button id="nextLesson">Next lesson →</button><button class="secondary" id="prevLesson" disabled>← Previous</button></div><p class="notice">Practice tip: read the example, type it yourself, change something, and observe what happens. Lesson navigation does not save account progress yet.</p></article>
+<article class="lesson-content" aria-live="polite"><span class="kicker" id="lessonKicker">LESSON 01 · FOUNDATIONS</span><h2 id="lessonTitle">How the web works</h2><div id="lessonBody"></div><button type="button" class="complete-btn" id="completeLesson">Mark lesson complete</button><div class="lesson-nav"><button id="nextLesson">Next lesson →</button><button class="secondary" id="prevLesson" disabled>← Previous</button></div><p class="notice" id="syncStatus">Practice tip: read the example, type it yourself, change something, and observe what happens. Sign in to sync your lesson progress across devices.</p></article>
 </section>
 <section class="quiz" id="knowledge-check"><h2>Knowledge Check</h2><p>Answer these six questions to test the basics of HTML, CSS and JavaScript. Choose one answer for each question, then submit.</p><form id="quizForm"><div id="quizQuestions"></div><div class="quiz-actions"><button type="submit">Check my answers</button><button type="button" class="reset" id="resetQuiz">Try again</button></div></form><div class="quiz-result" id="quizResult" role="status" aria-live="polite"></div></section></main>
 <script>
@@ -55,4 +55,48 @@ function renderQuiz(){quizQuestions.innerHTML=questions.map((q,i)=>'<section cla
 quizForm.addEventListener("submit",e=>{e.preventDefault();let score=0;questions.forEach((q,i)=>{const chosen=quizForm.querySelector('input[name="q'+i+'"]:checked');const section=document.getElementById("question-"+i);const feedback=document.getElementById("feedback-"+i);section.classList.remove("correct","incorrect");if(chosen&&Number(chosen.value)===q.a){score++;section.classList.add("correct");feedback.textContent="Correct — "+q.why}else{section.classList.add("incorrect");feedback.textContent="Correct answer: "+q.o[q.a]+". "+q.why}});const percent=Math.round(score/questions.length*100);quizResult.textContent="Your score: "+score+" / "+questions.length+" ("+percent+"%). "+(score===questions.length?"Excellent work!":score>=4?"Good effort — review the explanations and try again.":"Keep learning. Read the lessons again and retry.")});
 document.getElementById("resetQuiz").addEventListener("click",renderQuiz);renderQuiz();
 </script>
+
+<script type="module">
+import { createClient } from "https://esm.sh/@neon/neon-js";
+const client=createClient({auth:{url:"https://ep-wispy-mud-bjemc8t9.neonauth.c-3.eu-west-2.aws.neon.tech/damarun_academy/auth"},dataApi:{url:"https://ep-wispy-mud-bjemc8t9.apirest.c-3.eu-west-2.aws.neon.tech/damarun_academy/rest/v1"}});
+const progressKey="damarun_lesson_progress_v1";
+const lessonSlugs=["how-the-web-works","html-foundations","your-first-page","what-css-does","colours-and-spacing","responsive-pages","javascript-basics","variables-and-functions","a-button-that-works"];
+const status=document.getElementById("syncStatus");
+const readLocal=()=>{try{const value=JSON.parse(localStorage.getItem(progressKey)||"[]");return Array.isArray(value)?[...new Set(value.filter(n=>Number.isInteger(n)&&n>=0&&n<9))]:[]}catch(error){return []}};
+const saveLocal=items=>{try{localStorage.setItem(progressKey,JSON.stringify([...new Set(items)]));}catch(error){}};
+let activeUser=null, lessonIds=new Map(), savedIds=new Set(), syncing=false;
+async function syncFromAccount(){
+ try{
+  const {data}=await client.auth.getSession();activeUser=data?.user||null;
+  if(!activeUser){status.textContent="You are learning in guest mode. Sign in to sync completed lessons across devices.";return;}
+  const [lessonResult,progressResult]=await Promise.all([
+   client.from("lessons").select("id,slug").eq("published",true),
+   client.from("lesson_progress").select("lesson_id").eq("user_id",activeUser.id)
+  ]);
+  if(lessonResult.error)throw lessonResult.error;if(progressResult.error)throw progressResult.error;
+  (lessonResult.data||[]).forEach(row=>lessonIds.set(row.slug,row.id));
+  (progressResult.data||[]).forEach(row=>savedIds.add(row.lesson_id));
+  const cloudDone=lessonSlugs.reduce((items,slug,index)=>{const id=lessonIds.get(slug);if(id&&savedIds.has(id))items.push(index);return items;},[]);
+  saveLocal([...readLocal(),...cloudDone]);
+  window.dispatchEvent(new Event("damarun-progress-updated"));
+  status.textContent="Signed in: your completed lessons are synced to your student account.";
+ }catch(error){status.textContent="Cloud sync could not finish. Your progress is still saved on this device.";}
+}
+document.getElementById("completeLesson").addEventListener("click",async()=>{
+ if(!activeUser||syncing)return;
+ const done=readLocal();const activeIndex=Number(document.querySelector("[data-lesson].active")?.dataset.lesson);
+ const slug=lessonSlugs[activeIndex];const lessonId=lessonIds.get(slug);
+ if(!lessonId){status.textContent="This lesson is saved on this device; cloud lesson data is not available yet.";return;}
+ if(savedIds.has(lessonId)){status.textContent="This completed lesson is already synced to your account.";return;}
+ syncing=true;status.textContent="Saving lesson progress to your account…";
+ try{
+  const {error}=await client.from("lesson_progress").insert({user_id:activeUser.id,lesson_id:lessonId,completed_at:new Date().toISOString()});
+  if(error)throw error;savedIds.add(lessonId);status.textContent="Lesson completed and synced to your account.";
+ }catch(error){status.textContent="Could not sync right now. Your completion remains saved on this device.";}
+ finally{syncing=false;}
+});
+window.addEventListener("damarun-progress-updated",()=>{});
+syncFromAccount();
+</script>
+
 </body></html>
