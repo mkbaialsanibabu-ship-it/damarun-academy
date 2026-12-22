@@ -15,25 +15,100 @@
 <main class="student-shell">
 <div class="student-top"><div><div class="eyebrow"><span></span><span>STUDENT DASHBOARD</span></div><h1>Your next skill<br><em>starts here.</em></h1><p>Keep learning, practise what you discover and turn your knowledge into real projects.</p></div><div class="student-actions"><a class="button" href="./lessons.html">Continue learning ↗</a><a class="button button-small" href="./auth.html" style="background:#25231e;color:#f0d18a">Account settings</a></div></div>
 <div class="student-grid">
-<section class="student-panel"><h2>My learning overview</h2><div class="student-profile"><div class="student-avatar" id="studentAvatar"><span id="studentInitials">DA</span><img id="studentPhoto" alt="Your profile photo" hidden></div><div><strong id="studentName">Guest learner</strong><small id="studentEmail">Sign in to connect your student account</small></div></div><div class="photo-tools"><label for="photoInput">Upload profile photo</label><input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp" hidden><button type="button" id="removePhoto">Remove photo</button></div><p class="photo-hint">JPG, PNG or WebP · maximum 1.5 MB. Saved on this device only for now.</p><span class="student-pill" id="accountStatus">GUEST PREVIEW</span>
+<section class="student-panel"><h2>My learning overview</h2><div class="student-profile"><div class="student-avatar" id="studentAvatar"><span id="studentInitials">DA</span><img id="studentPhoto" alt="Your profile photo" hidden></div><div><strong id="studentName">Guest learner</strong><small id="studentEmail">Sign in to connect your student account</small></div></div><div class="photo-tools"><label for="photoInput">Upload profile photo</label><input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp" hidden><button type="button" id="removePhoto">Remove photo</button></div><p class="photo-hint">JPG, PNG or WebP · maximum 1.5 MB. Photo is compressed before saving to your student account.</p><span class="student-pill" id="accountStatus">GUEST PREVIEW</span>
 <div class="student-progress"><div class="student-progress-head"><strong>Starter lessons completed</strong><span id="progressPercent">0%</span></div><div class="student-track"><div class="student-fill" id="progressFill"></div></div><div class="student-muted" id="progressCopy">0 of 9 lessons marked complete on this device.</div></div>
 <div class="student-shortcuts"><a href="./lessons.html">Continue starter lessons →</a><a href="./lessons.html#knowledge-check">Take knowledge quiz →</a><a href="./courses.html">Explore all learning paths →</a><a href="./ai-development.html">Learn AI web & apps →</a></div><div class="student-status" id="sessionStatus" role="status"></div></section>
 <section class="student-panel"><h2>My learning paths</h2><div class="student-course"><strong>01 · Website Development</strong><p>HTML, CSS, JavaScript and responsive web design.</p><a href="./lessons.html">Open lessons ↗</a></div><div class="student-course"><strong>02 · Mobile App Development</strong><p>Plan app screens, understand interfaces and explore app development.</p><a href="./courses.html#mobile">Explore path ↗</a></div><div class="student-course"><strong>03 · AI & No-Code Building</strong><p>Use AI tools to plan, create and improve digital products.</p><a href="./ai-development.html">Open practical course ↗</a></div></section>
 </div>
-<section class="student-panel student-wide"><h2>Your growth roadmap</h2><div class="student-feature-grid"><div class="student-feature"><b>01 / LEARN</b><span>Study the foundations through structured beginner lessons.</span></div><div class="student-feature"><b>02 / PRACTISE</b><span>Complete quizzes and hands-on challenges to test your understanding.</span></div><div class="student-feature"><b>03 / SHOWCASE</b><span>Build projects and grow a portfolio that demonstrates your skills.</span></div></div><div class="student-note"><strong>Account and progress note:</strong> Your sign-in status is checked using DAMARUN ACADEMY's student authentication. Your lesson completion syncs to your student account when signed in. Your profile photo is still stored only in this browser on this device. Certificates and project portfolio publishing are planned features, not active services yet.</div></section>
+<section class="student-panel student-wide"><h2>Your growth roadmap</h2><div class="student-feature-grid"><div class="student-feature"><b>01 / LEARN</b><span>Study the foundations through structured beginner lessons.</span></div><div class="student-feature"><b>02 / PRACTISE</b><span>Complete quizzes and hands-on challenges to test your understanding.</span></div><div class="student-feature"><b>03 / SHOWCASE</b><span>Build projects and grow a portfolio that demonstrates your skills.</span></div></div><div class="student-note"><strong>Account and progress note:</strong> Your sign-in status is checked using DAMARUN ACADEMY's student authentication. Your lesson progress and profile photo sync to your student account when signed in. Guest uploads stay on this device only. Certificates and project portfolio publishing are planned features, not active services yet.</div></section>
 </main>
 <script type="module">
 import { createClient } from "https://esm.sh/@neon/neon-js";
-const client=createClient({auth:{url:"https://ep-wispy-mud-bjemc8t9.neonauth.c-3.eu-west-2.aws.neon.tech/damarun_academy/auth"},dataApi:{url:"https://ep-wispy-mud-bjemc8t9.apirest.c-3.eu-west-2.aws.neon.tech/damarun_academy/rest/v1"}});
+const client=createClient({auth:{url:"https://ep-wispy-mud-bjemc8t9.neonauth.c-3.eu-west-2.aws.neonauth.c-3.eu-west-2.aws.neon.tech/damarun_academy/auth"},dataApi:{url:"https://ep-wispy-mud-bjemc8t9.apirest.c-3.eu-west-2.aws.neon.tech/damarun_academy/rest/v1"}});
 const $=id=>document.getElementById(id);
 const photoKey="damarun_student_profile_photo_v1";
+const progressKey="damarun_lesson_progress_v1";
+let signedInUser=null;
 function showPhoto(src){const image=$("studentPhoto");if(src){image.src=src;image.hidden=false;$("studentInitials").hidden=true;}else{image.removeAttribute("src");image.hidden=true;$("studentInitials").hidden=false;}}
+function setStatus(message){$("sessionStatus").textContent=message;}
+function localPhoto(src){try{if(src)localStorage.setItem(photoKey,src);else localStorage.removeItem(photoKey);}catch(error){}}
+async function compressPhoto(file){
+ const bitmap=await createImageBitmap(file);
+ const scale=Math.min(1,384/Math.max(bitmap.width,bitmap.height));
+ const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+ const context=canvas.getContext("2d");context.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
+ let blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.76));
+ if(!blob)throw new Error("Image compression failed.");
+ if(blob.size>320000){blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.58));}
+ if(!blob||blob.size>330000)throw new Error("Photo is still too large after compression. Please choose another image.");
+ return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("Could not read compressed photo."));reader.readAsDataURL(blob);});
+}
+async function getOrCreateProfile(user){
+ const {data,error}=await client.from("student_profiles").select("user_id,avatar_data").eq("user_id",user.id).limit(1);
+ if(error)throw error;
+ if(data?.length)return data[0];
+ const {error:insertError}=await client.from("student_profiles").insert({user_id:user.id,display_name:user.name||user.email||"Student",preferred_language:"en"});
+ if(insertError)throw insertError;
+ return {user_id:user.id,avatar_data:null};
+}
+async function saveCloudPhoto(dataUrl){
+ const patch={avatar_data:dataUrl,updated_at:new Date().toISOString()};
+ const {data,error}=await client.from("student_profiles").update(patch).eq("user_id",signedInUser.id).select("user_id");
+ if(error)throw error;
+ if(!data?.length){
+  const {error:insertError}=await client.from("student_profiles").insert({user_id:signedInUser.id,display_name:signedInUser.name||signedInUser.email||"Student",preferred_language:"en",avatar_data:dataUrl});
+  if(insertError)throw insertError;
+ }
+}
 try{const saved=localStorage.getItem(photoKey);if(saved)showPhoto(saved);}catch(error){}
-$("photoInput").addEventListener("change",event=>{const file=event.target.files?.[0];if(!file)return;if(!["image/jpeg","image/png","image/webp"].includes(file.type)){ $("sessionStatus").textContent="Please choose a JPG, PNG or WebP image.";event.target.value="";return;}if(file.size>1.5*1024*1024){$("sessionStatus").textContent="Image is too large. Please choose a photo under 1.5 MB.";event.target.value="";return;}const reader=new FileReader();reader.onload=()=>{try{localStorage.setItem(photoKey,reader.result);showPhoto(reader.result);$("sessionStatus").textContent="Profile photo saved on this device."; }catch(error){$("sessionStatus").textContent="Could not save this photo. Try a smaller image.";}};reader.onerror=()=>{$("sessionStatus").textContent="Could not read this image. Please try another photo.";};reader.readAsDataURL(file);});
-$("removePhoto").addEventListener("click",()=>{try{localStorage.removeItem(photoKey);showPhoto(null);$("photoInput").value="";$("sessionStatus").textContent="Profile photo removed from this device.";}catch(error){$("sessionStatus").textContent="Could not remove the saved photo.";}});
-let signedInUser=null;try{const {data,error}=await client.auth.getSession();if(error)throw error;const user=data?.user;signedInUser=user||null;if(user){$("studentName").textContent=user.name||"Student";$("studentEmail").textContent=user.email||"";$("studentInitials").textContent=(user.name||user.email||"DA").trim().slice(0,2).toUpperCase();$("accountStatus").textContent="SIGNED-IN STUDENT";$("sessionStatus").textContent="Your student account is connected for this session.";}else{$("sessionStatus").textContent="Guest preview. Sign in to access your student account.";}}catch(error){$("sessionStatus").textContent="Account status could not be checked. You can still open the lessons.";}
-const key="damarun_lesson_progress_v1";let done=[];try{done=JSON.parse(localStorage.getItem(key)||"[]");if(!Array.isArray(done))done=[];}catch(error){done=[];}
+$("photoInput").addEventListener("change",async event=>{
+ const file=event.target.files?.[0];if(!file)return;
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)){setStatus("Please choose a JPG, PNG or WebP image.");event.target.value="";return;}
+ if(file.size>1.5*1024*1024){setStatus("Image is too large. Please choose a photo under 1.5 MB.");event.target.value="";return;}
+ const uploadLabel=document.querySelector(".photo-tools label");if(uploadLabel)uploadLabel.textContent="Saving photo…";
+ try{
+  const dataUrl=await compressPhoto(file);
+  if(signedInUser){await saveCloudPhoto(dataUrl);setStatus("Profile photo saved to your student account. It will appear when you sign in on another device.");}
+  else{setStatus("Photo saved on this device. Sign in to save it to your account across devices.");}
+  localPhoto(dataUrl);showPhoto(dataUrl);
+ }catch(error){setStatus(error?.message||"Could not save the photo. Please try again.");}
+ finally{if(uploadLabel)uploadLabel.textContent="Upload profile photo";event.target.value="";}
+});
+$("removePhoto").addEventListener("click",async()=>{
+ try{
+  if(signedInUser){await saveCloudPhoto(null);setStatus("Profile photo removed from your student account.");}
+  else{setStatus("Profile photo removed from this device.");}
+  localPhoto(null);showPhoto(null);$("photoInput").value="";
+ }catch(error){setStatus("Could not remove the account photo. Please try again.");}
+});
+try{
+ const {data,error}=await client.auth.getSession();if(error)throw error;
+ signedInUser=data?.user||null;
+ if(signedInUser){
+  $("studentName").textContent=signedInUser.name||"Student";$("studentEmail").textContent=signedInUser.email||"";
+  $("studentInitials").textContent=(signedInUser.name||signedInUser.email||"DA").trim().slice(0,2).toUpperCase();
+  $("accountStatus").textContent="SIGNED-IN STUDENT";
+  const profile=await getOrCreateProfile(signedInUser);
+  if(profile.avatar_data){showPhoto(profile.avatar_data);localPhoto(profile.avatar_data);}
+  else{showPhoto(null);localPhoto(null);}
+  setStatus("Your account is connected. Profile photo is saved with your student account.");
+ }else{setStatus("Guest preview. Sign in to save your profile photo and progress across devices.");}
+}catch(error){setStatus("Account status could not be checked. You can still open the lessons.");}
+let done=[];try{done=JSON.parse(localStorage.getItem(progressKey)||"[]");if(!Array.isArray(done))done=[];}catch(error){done=[];}
 function paintProgress(){const count=Math.min(9,new Set(done).size);$("progressFill").style.width=(count/9*100)+"%";$("progressPercent").textContent=Math.round(count/9*100)+"%";$("progressCopy").textContent=count+" of 9 lessons completed"+(signedInUser?" · account sync enabled.":" on this device.");}
 paintProgress();
-if(signedInUser){try{const [lessonRows,progressRows]=await Promise.all([client.from("lessons").select("id,slug").eq("published",true),client.from("lesson_progress").select("lesson_id").eq("user_id",signedInUser.id)]);if(lessonRows.error)throw lessonRows.error;if(progressRows.error)throw progressRows.error;const completedIds=new Set((progressRows.data||[]).map(row=>row.lesson_id));const slugOrder=["how-the-web-works","html-foundations","your-first-page","what-css-does","colours-and-spacing","responsive-pages","javascript-basics","variables-and-functions","a-button-that-works"];const cloudDone=(lessonRows.data||[]).filter(row=>completedIds.has(row.id)).map(row=>slugOrder.indexOf(row.slug)).filter(index=>index>=0);done=[...new Set([...done,...cloudDone])];localStorage.setItem(key,JSON.stringify(done));paintProgress();$("sessionStatus").textContent="Your account and lesson progress are connected. Progress can follow you across devices."; }catch(error){$("sessionStatus").textContent="Account is connected, but cloud progress could not load. Device progress is still available.";}}
+if(signedInUser){
+ try{
+  const [lessonRows,progressRows]=await Promise.all([
+   client.from("lessons").select("id,slug").eq("published",true),
+   client.from("lesson_progress").select("lesson_id").eq("user_id",signedInUser.id)
+  ]);
+  if(lessonRows.error)throw lessonRows.error;if(progressRows.error)throw progressRows.error;
+  const completedIds=new Set((progressRows.data||[]).map(row=>row.lesson_id));
+  const slugOrder=["how-the-web-works","html-foundations","your-first-page","what-css-does","colours-and-spacing","responsive-pages","javascript-basics","variables-and-functions","a-button-that-works"];
+  const cloudDone=(lessonRows.data||[]).filter(row=>completedIds.has(row.id)).map(row=>slugOrder.indexOf(row.slug)).filter(index=>index>=0);
+  done=[...new Set([...done,...cloudDone])];localStorage.setItem(progressKey,JSON.stringify(done));paintProgress();
+  setStatus("Your account, profile photo and lesson progress are connected.");
+ }catch(error){setStatus("Account is connected, but cloud progress could not load. Device progress is still available.");}
+}
 </script></body></html>
