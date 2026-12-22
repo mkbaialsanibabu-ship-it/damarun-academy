@@ -137,7 +137,7 @@ $("signinForm").addEventListener("submit", async (event) => {
       rememberMe: $("rememberMe").checked
     });
     await renderSession();
-    show("signinStatus", "Signed in successfully.");
+    show("signinStatus", "Signed in successfully.");\n    if (new URLSearchParams(window.location.search).get("next") === "admin" && $("signinEmail").value.trim().toLowerCase() === "mkbaialsanibabu@gmail.com") window.location.replace("./admin.html");
   } catch (error) {
     show("signinStatus", message(error));
   } finally {
