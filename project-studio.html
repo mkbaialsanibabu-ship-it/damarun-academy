@@ -14,13 +14,18 @@
 <div class="announcement"><span class="live-dot"></span>YOUR FIRST DIGITAL PRODUCT STARTS HERE</div>
 <header class="nav wrap"><a class="brand" href="./index.html"><span class="brand-mark">D</span><span>DAMARUN <b>ACADEMY</b></span></a><nav><a href="./courses.html">Learning paths</a><a href="./lessons.html">Lessons</a><a href="./student.html">Dashboard</a></nav><div class="nav-actions"><a class="button button-small" href="./index.html">Home</a></div></header>
 <main class="studio">
-<div class="studio-head"><div><div class="eyebrow"><span></span><span>LEARN BY BUILDING · INTERACTIVE WORKSHOP</span></div><h1>Welcome to your<br><em>Project Studio.</em></h1><p>Write code, run your own mini website, save your work and return to it later. You do not need a laptop to begin — this workshop is designed to work on your phone too.</p></div><div class="studio-actions"><button class="studio-btn" id="starterBtn">Load starter project</button><button class="studio-btn" id="resetBtn">Reset editor</button><button class="studio-btn primary" id="runBtn">▶ Run project</button><button class="studio-btn" id="downloadBtn" type="button">↓ Download website</button></div></div>
+<div class="studio-head"><div><div class="eyebrow"><span></span><span>LEARN BY BUILDING · INTERACTIVE WORKSHOP</span></div><h1>Welcome to your<br><em>Project Studio.</em></h1><p>Write code, run your own mini website, save your work and return to it later. You do not need a laptop to begin — this workshop is designed to work on your phone too.</p></div><div class="studio-actions"><button class="studio-btn" id="starterBtn">Load starter project</button><button class="studio-btn" id="resetBtn">Reset editor</button><button class="studio-btn primary" id="runBtn">▶ Run project</button><button class="studio-btn" id="downloadBtn" type="button">↓ Download website</button><button class="studio-btn" id="downloadPwaBtn" type="button" hidden>↓ Download mobile app files</button></div></div>
 <section class="studio-panel" style="margin-bottom:14px">
 <div class="studio-panel-head"><span>✦ AI WEBSITE BUILDER</span><small>DESCRIBE IT · GENERATE CODE · PREVIEW</small></div>
 <div style="padding:16px">
+<label for="appFactoryMode" style="display:block;color:#e8cf91;font-size:11px;font-weight:700;margin-bottom:8px">Choose what to build</label>
+<select id="appFactoryMode" style="width:100%;background:#0b0b0a;border:1px solid #514326;color:#f5f1e8;padding:12px;margin-bottom:14px;font:12px 'DM Sans',sans-serif">
+<option value="website">Website · desktop and mobile</option>
+<option value="mobile">Mobile app · installable web app (PWA)</option>
+</select>
 <label for="aiBuildPrompt" style="display:block;color:#e8cf91;font-size:11px;font-weight:700;margin-bottom:8px">What website do you want to create?</label>
 <textarea id="aiBuildPrompt" maxlength="1800" placeholder="Example: Build a modern website for my bakery. Use warm colours, show our menu, opening hours, location and a WhatsApp order button." style="width:100%;min-height:110px;resize:vertical;background:#0b0b0a;border:1px solid #514326;color:#f5f1e8;padding:13px;font:12px/1.7 'DM Sans',sans-serif"></textarea>
-<div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:10px"><button class="studio-btn primary" id="aiGenerateBtn" type="button">✦ Generate with AI</button><span id="aiBuildStatus" role="status" style="color:#bca56e;font-size:10px">Describe your idea. AI will create the code and load it into the live preview.</span></div>
+<div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:10px"><button class="studio-btn primary" id="aiGenerateBtn" type="button">✦ Generate with AI</button><span id="factoryModeNote" style="display:block;color:#9b927f;font-size:10px;margin-top:9px">Create a responsive website and inspect the code as you learn.</span><span id="aiBuildStatus" role="status" style="color:#bca56e;font-size:10px">Describe your idea. AI will create the code and load it into the live preview.</span></div>
 <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:12px"><span style="color:#8e8778;font-size:10px;align-self:center">TRY AN IDEA:</span><button class="studio-btn idea-chip" type="button" data-idea="A premium portfolio website for a web developer with projects, skills, testimonials and a contact form.">Developer portfolio</button><button class="studio-btn idea-chip" type="button" data-idea="A modern online store for fashion with product cards, categories, prices and a shopping cart demo.">Online store</button><button class="studio-btn idea-chip" type="button" data-idea="A beautiful school website with courses, teachers, admission information and a student portal preview.">School website</button></div>
 <p style="color:#8e8778;font-size:10px;line-height:1.6;margin:10px 0 0">Requires an active DAMARUN Premium account. AI-generated code may need review; never paste passwords or secret keys.</p>
 </div></section>
@@ -88,8 +93,15 @@ async function generateWithAI(){
   // Neon Auth versions may return the JWT string directly or wrap it in data/token.
   const token=typeof tokenResult==="string"?tokenResult:(tokenResult?.data?.token||tokenResult?.token||null);
   if(!token)throw new Error("Sign in with Google and activate Premium to use the AI Website Builder.");
-  const instruction="Create a complete beginner-friendly responsive website from this request: "+prompt+"\n\nReturn exactly three code blocks and no introduction: first a fenced html block containing body content only (no html/head/body wrapper), second a fenced css block, third a fenced javascript block. Use semantic accessible HTML, mobile-first CSS, and safe vanilla JavaScript. Do not use external libraries, remote scripts, secret keys, or backend claims. Make every visible button work. Keep the design polished and complete.";
-  const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8","Authorization":"Bearer "+token},body:JSON.stringify({taskType:"website_generation",messages:[{role:"user",content:instruction}],replyLanguage:(window.DAMARUN_LANGUAGE?.get?.()==="ha"?"Hausa":"English"),learnerProfile:{level:"Beginner",subject:"Website development",goal:"Generate a working website and preview it",learningStyle:"Step-by-step"}})});
+  const mode=$("appFactoryMode").value;
+  const mobileMode=mode==="mobile";
+  const instruction=(mobileMode
+   ?"Create a polished mobile-first app-like web application (PWA-style) from this request: "
+   :"Create a complete responsive website for desktop and mobile from this request: ")+prompt+
+   "\\n\\nReturn exactly three code blocks and no introduction: first a fenced html block containing body content only (no html/head/body wrapper), second a fenced css block, third a fenced javascript block. Use semantic accessible HTML, mobile-first CSS, and safe vanilla JavaScript. "+
+   (mobileMode?"Design it like a real Android app: compact app navigation, touch-friendly controls, safe-area spacing, responsive screens, and app-like interactions. Avoid claiming it is an APK; it will be exported as a web app that can be hosted and added to an Android home screen.":"Make the website polished, responsive and easy to navigate.")+
+   " Do not use external libraries, remote scripts, secret keys, or backend claims. Make every visible button work. Keep the design complete.";
+  const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8","Authorization":"Bearer "+token},body:JSON.stringify({taskType:mobileMode?"mobile_app_generation":"website_generation",messages:[{role:"user",content:instruction}],replyLanguage:(window.DAMARUN_LANGUAGE?.get?.()==="ha"?"Hausa":"English"),learnerProfile:{level:"Beginner",subject:"Website development",goal:"Generate a working website and preview it",learningStyle:"Step-by-step"}})});
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||"AI request failed ("+response.status+").");
   const reply=data.reply||"";
@@ -105,11 +117,39 @@ async function generateWithAI(){
   const html=extract("html"),css=extract("css"),js=extract(["javascript","js"]);
   if(html===null||css===null||js===null)throw new Error("AI response was incomplete. Your current code has been kept safe. Please try again.");
   if(html.length>50000||css.length>50000||js.length>30000)throw new Error("The generated website is too large for this editor. Please request a smaller website.");
-  loadCode({html,css,js});$("projectName").value="AI Website Project";$("saveName").value="AI Website Project";runProject();
-  label.textContent=(window.DAMARUN_LANGUAGE?.get?.()==="ha"?"An ƙirƙiri website. Duba samfoti, sannan ka gyara ko ajiye code ɗinka.":"Website generated. Check the live preview, then edit or save your code.");
+  loadCode({html,css,js});$("projectName").value=mobileMode?"My Mobile App":"AI Website Project";$("saveName").value=$("projectName").value;runProject();
+  label.textContent=mobileMode?"Mobile app created. Preview it, then download the PWA files and host them over HTTPS to install on Android.":"Website generated. Check the live preview, then edit or save your code.";
  }catch(error){label.textContent=error.message||"Could not generate the website. Please try again.";}
  finally{button.disabled=false;}
 }
+
+function downloadTextFile(filename,content,type){
+ const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),link=document.createElement("a");
+ link.href=url;link.download=filename;document.body.append(link);link.click();link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+$("appFactoryMode").addEventListener("change",()=>{
+ const mobile=$("appFactoryMode").value==="mobile";
+ $("downloadPwaBtn").hidden=!mobile;
+ $("factoryModeNote").textContent=mobile
+ ?"Build a touch-friendly mobile web app. Download the three files, host them on an HTTPS website, then use Add to Home screen on Android."
+ :"Create a responsive website and inspect the code as you learn.";
+ $("aiBuildPrompt").placeholder=mobile
+ ?"Example: Build a mobile app for a small shop with a home screen, product list, cart and order form."
+ :"Example: Build a modern website for my bakery with a menu, opening hours and WhatsApp contact.";
+});
+$("downloadPwaBtn").addEventListener("click",()=>{
+ const code=readCode(),name=($("projectName").value.trim()||"Damarun Mobile App").replace(/[<>&"]/g,"").slice(0,48);
+ const safeName=name.replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"").toLowerCase()||"damarun-app";
+ const html='<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111111"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="./manifest.webmanifest"><title>'+name+'</title><style>'+code.css.replace(/<\\/style/gi,"<\\\\/style")+'</style></head><body>'+code.html+'<script>'+code.js.replace(/<\\/script/gi,"<\\\\/script")+'<\\/script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script></body></html>';
+ const manifest=JSON.stringify({id:"./",name,short_name:name.slice(0,18),start_url:"./",scope:"./",display:"standalone",background_color:"#111111",theme_color:"#111111",description:"A mobile app created with DAMARUN ACADEMY."},null,2);
+ const worker='const CACHE_NAME="'+safeName+'-v1";const APP_FILES=["./","./index.html","./manifest.webmanifest"];self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(APP_FILES))));self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE_NAME).map(key=>caches.delete(key))))));self.addEventListener("fetch",event=>{if(event.request.method!=="GET")return;event.respondWith(caches.match(event.request).then(cached=>cached||fetch(event.request).then(response=>{const copy=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put(event.request,copy));return response;}).catch(()=>caches.match("./index.html"))));});';
+ downloadTextFile("index.html",html,"text/html;charset=utf-8");
+ setTimeout(()=>downloadTextFile("manifest.webmanifest",manifest,"application/manifest+json"),250);
+ setTimeout(()=>downloadTextFile("sw.js",worker,"text/javascript;charset=utf-8"),500);
+ status("Downloaded 3 PWA files. Put them in one folder and host that folder on HTTPS to install the app on Android.");
+});
+
 $("aiGenerateBtn").addEventListener("click",generateWithAI);
 
 async function checkCodeWithDoctor(){
