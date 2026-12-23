@@ -49,7 +49,8 @@ function loadCode(code){$("htmlEditor").value=code.html||"";$("cssEditor").value
 function status(message){$("studioStatus").textContent=message;}
 function switchTab(tab){activeTab=tab;document.querySelectorAll(".editor-tab").forEach(button=>{const active=button.dataset.tab===tab;button.classList.toggle("active",active);button.setAttribute("aria-selected",String(active));});["html","css","js"].forEach(key=>$(key+"Editor").hidden=key!==tab);$("editorLanguage").textContent=tab.toUpperCase()+" EDITOR";}
 document.querySelectorAll(".editor-tab").forEach(button=>button.addEventListener("click",()=>switchTab(button.dataset.tab)));
-function runProject(){const code=readCode();const frame=$("previewFrame");const safeHtml=code.html;frame.srcdoc='<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+code.css.replace(/<\/style/gi,"<\\/style")+'</style></head><body>'+safeHtml+'<script>'+code.js.replace(/<\/script/gi,"<\\/script")+'<\/script></body></html>';status("Project ran successfully. Try your page in the preview.");}
+function runProject(){const code=readCode();const frame=$("previewFrame");const safeHtml=code.html;frame.srcdoc='<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+code.css.replace(/<\/style/gi,"<\\/style")+'</style></head><body>'+safeHtml+'<script>'+code.js.replace(/<\/script/gi,"<\\/script")+'<\/script><script src="./language.js"></script>
+</body></html>';status("Project ran successfully. Try your page in the preview.");}
 $("runBtn").addEventListener("click",runProject);$("refreshBtn").addEventListener("click",runProject);
 $("downloadBtn").addEventListener("click",()=>{
  const code=readCode();
