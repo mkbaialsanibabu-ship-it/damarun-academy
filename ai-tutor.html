@@ -45,4 +45,5 @@ if(SR){recognition=new SR();recognition.continuous=false;recognition.interimResu
 talk.addEventListener('click',()=>{talkMode=!talkMode;talk.textContent='🎙 Talk mode: '+(talkMode?'On':'Off');if(!talkMode&&'speechSynthesis'in window)window.speechSynthesis.cancel();});
 })();
 </script>
+<script src="./language.js"></script>
 </body></html>
