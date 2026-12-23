@@ -86,7 +86,7 @@ async function generateWithAI(){
   const extract=(languages)=>{
    const names=Array.isArray(languages)?languages:[languages];
    for(const language of names){
-    const re=new RegExp("\\x60\\x60\\x60\\\\s*"+language+"\\\\s*\\\\r?\\\\n?([\\\\s\\\\S]*?)\\x60\\x60\\x60","i");
+    const re=new RegExp("\\x60\\x60\\x60\\s*"+language+"\\s*\\r?\\n?([\\s\\S]*?)\\x60\\x60\\x60","i");
     const match=reply.match(re);
     if(match)return match[1].trim();
    }
