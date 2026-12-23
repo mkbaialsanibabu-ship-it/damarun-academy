@@ -53,3 +53,73 @@
  .quick-start-grid{grid-template-columns:1fr}
  .quick-start-grid>a{min-height:130px}
 }
+
+
+/* DAMARUN ACADEMY — unified visual polish */
+:root{
+ --bg:#080b10;--panel:#101722;--gold:#e1b957;--gold2:#f4d98f;
+ --text:#f6f4ee;--muted:#a8b0bd;--line:#273140;
+ --surface-glow:0 18px 50px rgba(0,0,0,.28);
+ --radius-card:18px;--radius-control:11px;
+}
+html{scroll-padding-top:24px}
+body{
+ background:
+  radial-gradient(ellipse at 12% 0%,rgba(45,78,111,.18),transparent 34%),
+  radial-gradient(ellipse at 92% 22%,rgba(184,139,52,.10),transparent 32%),
+  linear-gradient(180deg,#080b10 0%,#0a0d12 55%,#080b10 100%);
+ color:var(--text);-webkit-font-smoothing:antialiased;
+}
+::selection{background:rgba(225,185,87,.32);color:#fff}
+a,button,input,select,textarea{ -webkit-tap-highlight-color:transparent }
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+ outline:2px solid var(--gold2);outline-offset:3px
+}
+.button,.button-small,.gate-actions a,.gate-actions button{
+ border-radius:var(--radius-control);box-shadow:0 8px 22px rgba(214,174,88,.12);
+ transition:transform .2s ease,box-shadow .2s ease,background .2s ease,border-color .2s ease
+}
+.button:hover,.gate-actions a:hover,.gate-actions button:hover{
+ transform:translateY(-2px);box-shadow:0 12px 28px rgba(214,174,88,.2)
+}
+.button:active,.gate-actions a:active,.gate-actions button:active{transform:translateY(0) scale(.985)}
+.button-small{padding:11px 16px}
+.nav{border-bottom-color:rgba(128,145,166,.17)}
+.brand-mark{border-radius:9px;background:linear-gradient(145deg,rgba(225,185,87,.12),rgba(225,185,87,.02));box-shadow:0 0 22px rgba(225,185,87,.08)}
+.profile-nav,.lang,.copy-account{border-radius:var(--radius-control);transition:all .2s ease}
+.profile-nav:hover,.copy-account:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(225,185,87,.1)}
+.path-card,.africa-tile,.quick-start-grid>a,.payment-card,.float-card{
+ border-radius:var(--radius-card);box-shadow:var(--surface-glow)
+}
+.path-card,.africa-tile,.quick-start-grid>a{background:linear-gradient(150deg,rgba(22,30,42,.96),rgba(13,17,24,.98))}
+.path-card.featured,.africa-main,.payment-card{
+ background:radial-gradient(circle at 90% 0%,rgba(225,185,87,.13),transparent 38%),linear-gradient(145deg,#1b1c1b,#10151d 76%);
+ border-color:rgba(225,185,87,.48)
+}
+.path-card:hover,.africa-tile:hover,.quick-start-grid>a:hover{
+ border-color:var(--gold);box-shadow:0 20px 45px rgba(0,0,0,.34),0 0 0 1px rgba(225,185,87,.08);
+}
+.tags span{border-radius:30px;background:rgba(225,185,87,.045)}
+.core{box-shadow:0 0 85px rgba(214,174,88,.18),inset 0 0 35px rgba(214,174,88,.06)}
+.orbit{opacity:.72}
+.float-card{border-radius:10px;box-shadow:0 12px 28px rgba(0,0,0,.3)}
+.stats{border-color:rgba(128,145,166,.2)}
+.method,.africa-section{background:radial-gradient(ellipse at 80% 0%,rgba(43,61,82,.22),transparent 42%),rgba(13,17,23,.82)}
+input:not([type=checkbox]):not([type=radio]),select,textarea{
+ border-radius:var(--radius-control)
+}
+input:not([type=checkbox]):not([type=radio]):focus,select:focus,textarea:focus{
+ border-color:var(--gold)!important;box-shadow:0 0 0 3px rgba(225,185,87,.12)
+}
+button{cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
+@media(max-width:760px){
+ .wrap{width:calc(100% - 30px)}
+ .hero h1{letter-spacing:-.045em}
+ .button{min-height:46px;justify-content:center}
+ .nav-actions{flex-wrap:wrap}
+ .path-card,.africa-tile,.quick-start-grid>a{box-shadow:0 12px 30px rgba(0,0,0,.22)}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+}
