@@ -44,6 +44,11 @@ async function renderSession() {
     } else if (new URLSearchParams(window.location.search).get("next") === "admin") {
       show("signinStatus", "This Google account is not the configured administrator account.");
     }
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("view") !== "account" && params.get("next") !== "admin") {
+      window.location.replace("./student.html");
+      return;
+    }
     $("premiumName").value = user.name || "";
     try {
       await client.from("student_profiles").insert({
