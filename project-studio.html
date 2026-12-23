@@ -72,7 +72,7 @@ async function generateWithAI(){
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||"AI request failed ("+response.status+").");
   const reply=data.reply||"";
-  const extract=(language)=>{const re=new RegExp("```"+language+"\\s*([\\s\\S]*?)\\```","i");return (reply.match(re)||[])[1]?.trim()||"";};
+  const extract=(language)=>{const re=new RegExp("```"+language+"\\s*([\\s\\S]*?)```","i");return (reply.match(re)||[])[1]?.trim()||"";};
   const html=extract("html"),css=extract("css"),js=extract("javascript")||extract("js");
   if(!html||!css)throw new Error("AI response was incomplete. Please try again with a more specific description.");
   loadCode({html,css,js});$("projectName").value="AI Website Project";$("saveName").value="AI Website Project";runProject();
