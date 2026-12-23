@@ -52,6 +52,9 @@ $("studentList").addEventListener("click",async event=>{
   if(error)throw error;
   $("studentStatus").textContent=active?"Premium activated successfully.":"Premium access removed.";
   await loadStudents();
+  const updated=students.find(s=>s.user_id===userId);
+  if(!updated||updated.premium_active!==active)throw new Error("The database did not confirm the requested Premium status. Refresh and check the entitlement record.");
+  $("studentStatus").textContent=active?"Verified: Premium is active for this student.":"Verified: Premium access has been removed.";
  }catch(error){$("studentStatus").textContent=error?.message||"Could not update Premium access.";button.disabled=false;}
 });
 $("requestList").addEventListener("click",async event=>{
@@ -66,6 +69,7 @@ $("requestList").addEventListener("click",async event=>{
   if(error)throw error;
   $("pageStatus").textContent=status==="approved"?"Payment request approved. Premium access is active.":"Request rejected.";
   await Promise.all([loadRequests(),loadStudents()]);
+  if(status==="approved"){const student=students.find(s=>s.user_id===card.querySelector("code:nth-of-type(2)")?.textContent);if(student&&!student.premium_active)throw new Error("Request was reviewed, but Premium entitlement is not active. Check the database function.");}
  }catch(error){$("pageStatus").textContent=error?.message||"Could not save the review. Please refresh and try again.";button.disabled=false;}
 });
 
