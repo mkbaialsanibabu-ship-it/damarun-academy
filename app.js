@@ -18,10 +18,10 @@ const copyAccountBtn=document.getElementById("copyAccountBtn");const copyStatus=
  const typeNext=()=>{
   if(closed)return;
   typed.textContent=phrase.slice(0,index++);
-  if(index<=phrase.length){window.setTimeout(typeNext,105)}
-  else{window.setTimeout(finish,650)}
+  if(index<=phrase.length){window.setTimeout(typeNext,160)}
+  else{window.setTimeout(finish,1400)}
  };
  skip?.addEventListener("click",finish);
- window.setTimeout(typeNext,850);
- window.setTimeout(finish,5200);
+ window.setTimeout(typeNext,1200);
+ window.setTimeout(finish,7000);
 })();
