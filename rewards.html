@@ -32,4 +32,5 @@ async function load(){
 }
 $("claimButton").addEventListener("click",async()=>{const b=$("claimButton");b.disabled=true;$("rewardStatus").textContent="Claiming your reward…";try{const {data,error}=await client.rpc("claim_daily_learning_reward");if(error)throw error;const r=Array.isArray(data)?data[0]:data;$("rewardStatus").textContent=r?.message||"Daily reward updated.";await load();}catch(e){$("rewardStatus").textContent=e?.message||"Could not claim reward. Please try again.";b.disabled=false;}});
 load().catch(e=>{$("rewardStatus").textContent=e?.message||"Could not load your rewards. Please refresh.";});
-</script></body></html>
+</script><script src="./language.js"></script>
+</body></html>
