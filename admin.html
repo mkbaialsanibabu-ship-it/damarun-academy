@@ -9,7 +9,29 @@
 .content-form button{border:0;border-radius:8px;background:linear-gradient(135deg,#e4c16d,#c69a43);color:#17130b;padding:12px 15px;font-weight:800;cursor:pointer}
 .content-list{display:grid;gap:9px}.content-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:13px;background:#111;border:1px solid #38301f;border-radius:10px}.content-row strong{display:block;font:700 12px Manrope}.content-row small{display:block;color:#a99d82;font-size:10px;margin-top:5px}.content-row button{border:1px solid #6c542d;background:#17140e;color:#e8c66d;padding:8px 10px;border-radius:7px;font-size:10px;font-weight:700}
 @media(max-width:600px){.content-form{grid-template-columns:1fr}.content-form .wide{grid-column:auto}}
-</style></head><body><div class="announcement"><span class="live-dot"></span>PRIVATE · ADMIN CONTROL CENTER</div><header class="nav wrap"><a class="brand" href="./index.html"><span class="brand-mark">D</span><span>DAMARUN <b>ACADEMY</b></span></a><div class="nav-actions"><a class="button button-small" href="./student.html">Student view</a></div></header>
+</style>
+<style>
+/* Admin control center visual polish — preserve guarded actions and Neon RPCs */
+.admin-shell{box-shadow:0 20px 55px #0005}
+.admin-head{padding:22px 0 10px}
+.admin-toolbar{padding:13px 15px;border:1px solid #39301f;border-radius:13px;background:#11110f}
+.admin-stats .stat{border-radius:14px;background:linear-gradient(145deg,#1b1a15,#101722);box-shadow:0 8px 24px #0003}
+.student-card,.request,.content-row{border-radius:14px;transition:border-color .18s,transform .18s}
+.student-card:hover,.request:hover,.content-row:hover{border-color:#806536}
+.actions button,.admin-toolbar button,.content-form button,.content-row button{min-height:42px;border-radius:10px}
+.search-input,.content-form input,.content-form select,.content-form textarea,.request textarea{border-radius:10px}
+.admin-section{padding-top:7px}
+@media(max-width:560px){
+ .admin-wrap{width:calc(100% - 20px);margin-top:20px}
+ .admin-shell{padding:13px;border-radius:15px}
+ .admin-stats{gap:7px}
+ .stat{padding:13px}
+ .admin-toolbar{align-items:stretch}
+ .admin-toolbar button{width:100%}
+ .student-card .actions button{min-height:46px}
+}
+</style>
+</head><body><div class="announcement"><span class="live-dot"></span>PRIVATE · ADMIN CONTROL CENTER</div><header class="nav wrap"><a class="brand" href="./index.html"><span class="brand-mark">D</span><span>DAMARUN <b>ACADEMY</b></span></a><div class="nav-actions"><a class="button button-small" href="./student.html">Student view</a></div></header>
 <main class="admin-wrap"><div class="admin-head"><div class="eyebrow"><span></span><span>SUPER ADMIN DASHBOARD</span></div><h1>Control your <em>academy.</em></h1><p>Manage student accounts, monitor Premium access and verify bank-transfer requests. Only the configured administrator account can use these controls.</p></div><div id="gate" class="empty">Checking administrator access…</div>
 <section id="dashboard" class="admin-shell hidden"><div class="admin-toolbar"><span class="admin-identity" id="adminIdentity"></span><button id="refreshBtn">↻ Refresh dashboard</button></div>
 <div class="admin-stats"><div class="stat"><small>Total students</small><strong id="totalStudents">—</strong></div><div class="stat"><small>Premium active</small><strong id="premiumStudents">—</strong></div><div class="stat"><small>Pending requests</small><strong id="pendingRequests">—</strong></div></div>
