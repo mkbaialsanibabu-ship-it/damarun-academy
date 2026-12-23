@@ -54,7 +54,7 @@
 import { createClient } from "https://esm.sh/@neon/neon-js";
 const client=createClient({auth:{url:"https://ep-wispy-mud-bjemc8t9.neonauth.c-3.eu-west-2.aws.neon.tech/damarun_academy/auth"},dataApi:{url:"https://ep-wispy-mud-bjemc8t9.apirest.c-3.eu-west-2.aws.neon.tech/damarun_academy/rest/v1"}});
 const $=id=>document.getElementById(id);
-const photoKey="damarun_student_profile_photo_v1";
+let photoKey="damarun_student_profile_photo_guest_v1";
 let progressKey="damarun_lesson_progress_guest_v1";
 let signedInUser=null;
 function showPhoto(src){const image=$("studentPhoto");if(src){image.src=src;image.hidden=false;$("studentInitials").hidden=true;}else{image.removeAttribute("src");image.hidden=true;$("studentInitials").hidden=false;}}
@@ -88,7 +88,7 @@ async function saveCloudPhoto(dataUrl){
   if(insertError)throw insertError;
  }
 }
-try{const saved=localStorage.getItem(photoKey);if(saved)showPhoto(saved);}catch(error){}
+
 $("photoInput").addEventListener("change",async event=>{
  const file=event.target.files?.[0];if(!file)return;
  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){setStatus("Please choose a JPG, PNG or WebP image.");event.target.value="";return;}
@@ -112,6 +112,8 @@ $("removePhoto").addEventListener("click",async()=>{
 try{
  const {data,error}=await client.auth.getSession();if(error)throw error;
  signedInUser=data?.user||null;
+  photoKey=signedInUser?"damarun_student_profile_photo_"+signedInUser.id:"damarun_student_profile_photo_guest_v1";
+  try{const saved=localStorage.getItem(photoKey);if(saved)showPhoto(saved);}catch(error){}
   progressKey=signedInUser?"damarun_lesson_progress_"+signedInUser.id:"damarun_lesson_progress_guest_v1";
  if(signedInUser){
   if((signedInUser.email||"").trim().toLowerCase()==="mkbaialsanibabu@gmail.com"){$("adminDashboardButton").hidden=false;}
