@@ -16,8 +16,8 @@ $("googleSignin").addEventListener("click", async () => {
   try {
     await client.auth.signIn.social({
       provider: "google",
-      callbackURL: "https://damarun-academy.pages.dev/auth.html",
-      newUserCallbackURL: "https://damarun-academy.pages.dev/auth.html",
+      callbackURL: "https://damarun-academy.pages.dev/auth.html" + (new URLSearchParams(window.location.search).get("next") === "admin" ? "?next=admin" : ""),
+      newUserCallbackURL: "https://damarun-academy.pages.dev/auth.html" + (new URLSearchParams(window.location.search).get("next") === "admin" ? "?next=admin" : ""),
       errorCallbackURL: "https://damarun-academy.pages.dev/auth.html"
     });
   } catch (error) {
@@ -35,7 +35,15 @@ async function renderSession() {
     $("accountPanel").classList.remove("hidden");
     $("studentGreeting").textContent = "Welcome, " + (user.name || "Student");
     $("studentEmail").textContent = user.email || "";
-    if ((user.email || "").toLowerCase() === "mkbaialsanibabu@gmail.com") $("adminLink").classList.remove("hidden");
+    if ((user.email || "").trim().toLowerCase() === "mkbaialsanibabu@gmail.com") {
+      $("adminLink").classList.remove("hidden");
+      if (new URLSearchParams(window.location.search).get("next") === "admin") {
+        window.location.replace("./admin.html");
+        return;
+      }
+    } else if (new URLSearchParams(window.location.search).get("next") === "admin") {
+      show("signinStatus", "This Google account is not the configured administrator account.");
+    }
     $("premiumName").value = user.name || "";
     try {
       await client.from("student_profiles").insert({
