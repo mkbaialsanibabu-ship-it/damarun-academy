@@ -48,8 +48,13 @@
 <div class="studio-note"><strong>Important:</strong> Saved projects stay in this browser on this device and are separated by Google account when you are signed in. They are not yet synced across devices or published to a public website. Never paste passwords, API keys or private information into the editor.</div>
 </main>
 <script type="module">
-import { createClient } from "https://esm.sh/@neon/neon-js";
-const authClient=createClient({auth:{url:"https://ep-wispy-mud-bjemc8t9.neonauth.c-3.eu-west-2.aws.neon.tech/damarun_academy/auth"},dataApi:{url:"https://ep-wispy-mud-bjemc8t9.apirest.c-3.eu-west-2.aws.neon.tech/damarun_academy/rest/v1"}});
+let authClientPromise;
+async function getAuthClient(){
+ if(!authClientPromise){
+  authClientPromise=import("https://esm.sh/@neon/neon-js").then(({createClient})=>createClient({auth:{url:"https://ep-wispy-mud-bjemc8t9.neonauth.c-3.eu-west-2.aws.neon.tech/damarun_academy/auth"},dataApi:{url:"https://ep-wispy-mud-bjemc8t9.apirest.c-3.eu-west-2.aws.neon.tech/damarun_academy/rest/v1"}}));
+ }
+ return authClientPromise;
+}
 const starter={
 html:'<main class="card">\n  <p class="tag">MY FIRST PROJECT</p>\n  <h1>Hello, world! ✨</h1>\n  <p>I am learning to build websites at DAMARUN ACADEMY.</p>\n  <button id="helloBtn">Click to say hello</button>\n  <p id="message" class="message">Your idea starts here.</p>\n</main>',
 css:'* { box-sizing: border-box; }\nbody {\n  margin: 0; min-height: 100vh;\n  display: grid; place-items: center;\n  padding: 24px;\n  font-family: Arial, sans-serif;\n  background: #11110f; color: #f5f1e8;\n}\n.card {\n  width: min(100%, 480px); padding: 32px;\n  border: 1px solid #b58b3c; border-radius: 18px;\n  background: #201b10; text-align: center;\n}\n.tag { color: #e6bd65; letter-spacing: 3px; font-size: 11px; }\nh1 { font-size: 36px; }\nbutton { background: #e0b95e; border: 0; padding: 12px 18px; border-radius: 8px; font-weight: bold; }\n.message { color: #e6bd65; }',
@@ -89,6 +94,7 @@ async function generateWithAI(){
  if(!prompt){label.textContent="Please describe the website you want first.";return;}
  button.disabled=true;label.textContent="AI is designing your website…";
  try{
+  const authClient=await getAuthClient();
   const tokenResult=await authClient.auth.token();
   // Neon Auth versions may return the JWT string directly or wrap it in data/token.
   const token=typeof tokenResult==="string"?tokenResult:(tokenResult?.data?.token||tokenResult?.token||null);
@@ -171,6 +177,6 @@ async function checkCodeWithDoctor(){
 $("doctorBtn").addEventListener("click",checkCodeWithDoctor);
 
 loadCode(starter);$("saveName").value="My first website";
-try{const sessionResult=await authClient.auth.getSession();const sessionData=sessionResult?.data||{};const signedInUser=sessionData.user||sessionData.session?.user;if(signedInUser?.id)projectStorageKey="damarun_project_studio_"+signedInUser.id+"_v1";}catch(error){}
+try{const authClient=await getAuthClient();const sessionResult=await authClient.auth.getSession();const sessionData=sessionResult?.data||{};const signedInUser=sessionData.user||sessionData.session?.user;if(signedInUser?.id)projectStorageKey="damarun_project_studio_"+signedInUser.id+"_v1";}catch(error){}
 renderSaved();runProject();
 </script></body></html>
