@@ -150,3 +150,30 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
  .mobile-quick-access>a.mobile-premium-link{border-color:var(--gold);background:linear-gradient(145deg,#3a2c12,#171a20);box-shadow:0 8px 24px rgba(225,185,87,.12)}
  .mobile-quick-access>a.mobile-premium-link strong{color:var(--gold2)}
 }
+
+
+/* DAMARUN full-screen brand intro */
+.damarun-intro{
+ position:fixed;inset:0;z-index:99999;display:grid;place-items:center;overflow:hidden;
+ background:radial-gradient(ellipse at 50% 48%,#182231 0%,#0b1018 48%,#05070b 100%);
+ opacity:1;visibility:visible;transition:opacity .85s ease,visibility .85s ease
+}
+.damarun-intro.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
+.intro-glow{position:absolute;width:min(75vw,520px);aspect-ratio:1;border-radius:50%;background:rgba(224,183,82,.08);filter:blur(70px);animation:introGlow 2.7s ease-in-out infinite alternate}
+.intro-brand{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px}
+.intro-emblem{width:88px;height:88px;display:grid;place-items:center;border:1px solid #e1b957;border-radius:24px;color:#f4d98f;font:800 55px Manrope;background:linear-gradient(145deg,#302613,#101722);box-shadow:0 0 0 8px rgba(225,185,87,.045),0 0 50px rgba(225,185,87,.2);opacity:0;transform:scale(.65) rotate(-12deg);animation:introEmblem .65s .25s cubic-bezier(.2,.8,.2,1) forwards}
+.intro-wordmark{min-height:54px;margin-top:26px;color:#f6f4ee;font:800 clamp(22px,6vw,39px)/1.2 Manrope;letter-spacing:.12em;text-shadow:0 0 24px rgba(225,185,87,.2);white-space:nowrap}
+.intro-wordmark span{color:#f6f4ee}
+.intro-caret{display:inline-block;width:3px;height:.9em;margin-left:5px;vertical-align:-.08em;background:#e1b957;box-shadow:0 0 14px #e1b957;animation:introBlink .7s steps(2,start) infinite}
+.intro-brand>p{margin:13px 0 0;color:#c6b27f;font:600 9px Manrope;letter-spacing:.23em;opacity:0;animation:introFade .6s 2.2s forwards}
+.intro-cursor{position:absolute;z-index:3;top:calc(50% - 76px);left:calc(50% - 150px);font-size:36px;color:#f4d98f;filter:drop-shadow(0 0 12px #e1b957);opacity:0;animation:introCursor 1.15s .45s cubic-bezier(.2,.7,.2,1) forwards}
+.intro-skip{position:absolute;right:22px;bottom:24px;padding:11px 15px;border:1px solid rgba(225,185,87,.38);border-radius:10px;background:rgba(12,16,22,.7);color:#e9d18e;font:700 10px Manrope;letter-spacing:.12em}
+.damarun-intro.is-flashing .intro-emblem,.damarun-intro.is-flashing .intro-wordmark{animation:introFlash .65s ease-in-out 2}
+@keyframes introEmblem{to{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes introCursor{0%{opacity:0;transform:translate(-55px,40px) scale(.7)}25%{opacity:1}70%{transform:translate(30px,15px) scale(1)}100%{opacity:0;transform:translate(145px,3px) scale(.85)}}
+@keyframes introBlink{to{opacity:0}}
+@keyframes introFade{to{opacity:1}}
+@keyframes introGlow{to{transform:scale(1.25);opacity:1}}
+@keyframes introFlash{0%,100%{filter:brightness(1)}50%{filter:brightness(2.1);text-shadow:0 0 35px rgba(244,217,143,.95)}}
+@media(max-width:480px){.intro-emblem{width:76px;height:76px;font-size:47px}.intro-wordmark{letter-spacing:.07em}.intro-cursor{left:calc(50% - 125px)}}
+@media(prefers-reduced-motion:reduce){.damarun-intro{display:none!important}}
