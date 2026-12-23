@@ -177,3 +177,34 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
 @keyframes introFlash{0%,100%{filter:brightness(1)}50%{filter:brightness(2.1);text-shadow:0 0 35px rgba(244,217,143,.95)}}
 @media(max-width:480px){.intro-emblem{width:76px;height:76px;font-size:47px}.intro-wordmark{letter-spacing:.07em}.intro-cursor{left:calc(50% - 125px)}}
 @media(prefers-reduced-motion:reduce){.damarun-intro{display:none!important}}
+
+
+/* Orbiting partner/tool marks converge into the DAMARUN D emblem */
+.intro-tools{
+ position:absolute;z-index:4;top:calc(50% - 205px);left:50%;
+ width:310px;height:125px;transform:translateX(-50%);pointer-events:none
+}
+.intro-tool{
+ position:absolute;display:flex;align-items:center;gap:6px;
+ padding:7px 9px;border:1px solid rgba(225,185,87,.3);border-radius:12px;
+ background:rgba(13,19,28,.88);color:#f4d98f;
+ box-shadow:0 7px 24px rgba(0,0,0,.3),0 0 18px rgba(225,185,87,.08);
+ font:700 9px Manrope;letter-spacing:.02em;white-space:nowrap;
+ opacity:0;transform:scale(.5);animation:introToolOrbit 2.65s cubic-bezier(.2,.75,.25,1) .55s forwards
+}
+.intro-tool svg{width:22px;height:22px;display:block;flex:0 0 22px}
+.intro-tool span{color:#e8e4da}
+.intro-tool-chatgpt{left:3px;top:5px;--dx:125px;--dy:112px;--spin:540deg;color:#e8eee8}
+.intro-tool-gemini{left:78px;top:40px;--dx:50px;--dy:77px;--spin:-540deg;color:#91b9ff}
+.intro-tool-vercel{left:164px;top:5px;--dx:-36px;--dy:112px;--spin:540deg;color:#fff}
+.intro-tool-github{left:225px;top:42px;--dx:-97px;--dy:75px;--spin:-540deg;color:#fff}
+@keyframes introToolOrbit{
+ 0%{opacity:0;transform:translate(0,18px) rotate(-25deg) scale(.45)}
+ 15%{opacity:1}
+ 48%{opacity:1;transform:translate(0,-8px) rotate(18deg) scale(1)}
+ 72%{opacity:1;transform:translate(calc(var(--dx)*.55),calc(var(--dy)*.55)) rotate(260deg) scale(.72)}
+ 100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--spin)) scale(.06)}
+}
+.damarun-intro.is-flashing .intro-tool{animation:none;opacity:0}
+@media(max-width:380px){.intro-tools{transform:translateX(-50%) scale(.86);transform-origin:top center}}
+@media(prefers-reduced-motion:reduce){.intro-tool{display:none}}
