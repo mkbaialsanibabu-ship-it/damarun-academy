@@ -53,7 +53,7 @@ function runProject(){const code=readCode();const frame=$("previewFrame");const 
 $("runBtn").addEventListener("click",runProject);$("refreshBtn").addEventListener("click",runProject);
 $("downloadBtn").addEventListener("click",()=>{
  const code=readCode();
- const documentText='<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+($("projectName").value.trim().replace(/[<>&"]/g,"")||"My website")+'</title><style>'+code.css.replace(/<\/style/gi,"<\\/style")+'</style></head><body>'+code.html+'<script>'+code.js.replace(/<\/script/gi,"<\\/script")+'<\\/script></body></html>';
+ const documentText='<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+($("projectName").value.trim().replace(/[<>&"]/g,"")||"My website")+'</title><style>'+code.css.replace(/<\/style/gi,"<\\/style")+'</style></head><body>'+code.html+'<script>'+code.js.replace(/<\/script/gi,"<\\/script")+'<'+'/script></body></html>';
  const blob=new Blob([documentText],{type:"text/html;charset=utf-8"});
  const url=URL.createObjectURL(blob),link=document.createElement("a");
  link.href=url;link.download=(($("projectName").value.trim().replace(/[^a-z0-9-_]+/gi,"-").replace(/^-|-$/g,""))||"my-website")+".html";
