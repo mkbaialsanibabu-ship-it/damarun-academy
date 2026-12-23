@@ -15,13 +15,26 @@
 .mentor-input{display:block;width:100%;min-height:82px;resize:vertical;margin:12px 0;background:#090909;border:1px solid #514126;color:#f5f1e8;padding:12px;font:12px/1.6 "DM Sans",sans-serif}
 .mentor-output{display:none;white-space:pre-wrap;overflow-wrap:anywhere;background:#090909;border:1px solid #393225;color:#e8e0d0;padding:14px;font:11px/1.8 "DM Sans",sans-serif;margin:12px 0 0}
 .mentor-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.mentor-status{display:block;color:#bca56e;font-size:10px;margin-top:10px}
+
+/* Unified DAMARUN AI workspace */
+.ai-command-panel{margin:0 0 16px;border:1px solid #5b4825;background:linear-gradient(145deg,#17150f,#0c0c0b);border-radius:16px;overflow:hidden}.ai-command-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 16px;border-bottom:1px solid #393225}.ai-command-head strong{font:800 15px Manrope,sans-serif;letter-spacing:.02em}.ai-command-head small{display:block;color:#b9a36e;font-size:9px;letter-spacing:.12em;margin-top:4px}.ai-command-body{padding:16px}.ai-command-row{display:flex;gap:10px;flex-wrap:wrap}.ai-command-row select{flex:1;min-width:190px;background:#0b0b0a;border:1px solid #514326;color:#f5f1e8;padding:12px;font:12px 'DM Sans',sans-serif;border-radius:8px}.ai-command-body textarea{width:100%;min-height:105px;resize:vertical;background:#0b0b0a;border:1px solid #514326;color:#f5f1e8;padding:13px;font:12px/1.7 'DM Sans',sans-serif;border-radius:8px;margin:12px 0}.ai-command-result{display:none;white-space:pre-wrap;overflow-wrap:anywhere;background:#090909;border:1px solid #393225;color:#e8e0d0;padding:14px;font:12px/1.8 'DM Sans',sans-serif;margin:12px 0 0;border-radius:8px}.plugin-drawer{display:none;padding:14px 16px;border-top:1px solid #393225;background:#10100e}.plugin-drawer.open{display:block}.plugin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.plugin-link{display:block;padding:12px;border:1px solid #393225;border-radius:9px;color:#f4e8c9;text-decoration:none;font-size:12px}.plugin-link span{display:block;color:#958b78;font-size:10px;margin-top:4px}@media(max-width:600px){.ai-command-head{align-items:flex-start}.plugin-grid{grid-template-columns:1fr}.ai-command-row button{width:100%}}
 </style></head>
 <body>
 <div class="announcement"><span class="live-dot"></span>YOUR FIRST DIGITAL PRODUCT STARTS HERE</div>
 <header class="nav wrap"><a class="brand" href="./index.html"><span class="brand-mark">D</span><span>DAMARUN <b>ACADEMY</b></span></a><nav><a href="./courses.html">Learning paths</a><a href="./lessons.html">Lessons</a><a href="./student.html">Dashboard</a></nav><div class="nav-actions"><a class="button button-small" href="./index.html">Home</a></div></header>
 <main class="studio">
 <div class="studio-head"><div><div class="eyebrow"><span></span><span>LEARN BY BUILDING · INTERACTIVE WORKSHOP</span></div><h1>Welcome to your<br><em>Project Studio.</em></h1><p>Write code, run your own mini website, save your work and return to it later. You do not need a laptop to begin — this workshop is designed to work on your phone too.</p></div><div class="studio-actions"><button class="studio-btn" id="starterBtn">Load starter project</button><button class="studio-btn" id="resetBtn">Reset editor</button><button class="studio-btn primary" id="runBtn">▶ Run project</button><button class="studio-btn" id="downloadBtn" type="button">↓ Download website</button><button class="studio-btn" id="downloadPwaBtn" type="button" hidden>↓ Download mobile app files</button></div></div>
-<section class="studio-panel" style="margin-bottom:14px">
+<section class="ai-command-panel" aria-label="DAMARUN unified AI workspace">
+ <div class="ai-command-head"><div><strong>✦ DAMARUN AI WORKSPACE</strong><small>ONE ASSISTANT · FOUR SPECIALIST MODES</small></div><button class="studio-btn" id="pluginsToggle" type="button" aria-expanded="false">◎ Tools & Plugins</button></div>
+ <div class="ai-command-body">
+  <div class="ai-command-row"><select id="aiModeSelect" aria-label="Choose AI task"><option value="mentor">AI Tutor & Mentor — ask and learn</option><option value="review">AI Error Doctor — check my code</option><option value="website">AI App Factory — build a website</option><option value="mobile">AI App Factory — build a mobile app</option><option value="explain">Explain my current project</option></select><button class="studio-btn primary" id="aiUnifiedSend" type="button">✦ Ask DAMARUN AI</button></div>
+  <textarea id="aiUnifiedPrompt" maxlength="1800" placeholder="Tell DAMARUN AI what you want to learn, fix, or build..."></textarea>
+  <div id="aiUnifiedStatus" role="status" aria-live="polite" style="color:#bca56e;font-size:11px">One AI assistant for learning, code review, and building websites or mobile web apps.</div>
+  <pre id="aiUnifiedResult" class="ai-command-result" aria-live="polite"></pre>
+ </div>
+ <div class="plugin-drawer" id="pluginsDrawer"><strong style="font-size:12px;color:#e8cf91">WORKSPACE TOOLS</strong><p style="font-size:10px;color:#a79d89;line-height:1.6">Open your external tools here. Secure in-platform account connections will be added separately and will ask for your permission.</p><div class="plugin-grid"><a class="plugin-link" href="https://github.com/" target="_blank" rel="noopener">GitHub<span>Code repositories and collaboration ↗</span></a><a class="plugin-link" href="https://www.canva.com/" target="_blank" rel="noopener">Canva<span>Designs, logos and presentations ↗</span></a><a class="plugin-link" href="https://dash.cloudflare.com/" target="_blank" rel="noopener">Cloudflare<span>Hosting and deployment ↗</span></a><a class="plugin-link" href="https://www.notion.so/" target="_blank" rel="noopener">Notion<span>Notes and project planning ↗</span></a></div></div>
+</section>
+<div id="legacyAiTools" class="legacy-ai-tools" hidden><section class="studio-panel" style="margin-bottom:14px">
 <div class="studio-panel-head"><span>✦ AI WEBSITE BUILDER</span><small>DESCRIBE IT · GENERATE CODE · PREVIEW</small></div>
 <div style="padding:16px">
 <label for="appFactoryMode" style="display:block;color:#e8cf91;font-size:11px;font-weight:700;margin-bottom:8px">Choose what to build</label>
@@ -53,7 +66,8 @@
   <pre id="mentorOutput" class="mentor-output" aria-live="polite"></pre>
  </div>
 </section>
-<div class="studio-workspace">
+<div class="studio-wo</div>
+rkspace">
 <section class="studio-panel"><div class="studio-panel-head"><span>01 / YOUR CODE</span><small>HTML · CSS · JAVASCRIPT</small></div><input class="project-name" id="projectName" value="My first website" maxlength="50" aria-label="Project name"><div class="editor-tabs" role="tablist"><button class="editor-tab active" data-tab="html" role="tab" aria-selected="true">HTML</button><button class="editor-tab" data-tab="css" role="tab" aria-selected="false">CSS</button><button class="editor-tab" data-tab="js" role="tab" aria-selected="false">JavaScript</button></div><textarea class="code-editor" id="htmlEditor" spellcheck="false" aria-label="HTML code editor"></textarea><textarea class="code-editor" id="cssEditor" spellcheck="false" aria-label="CSS code editor" hidden></textarea><textarea class="code-editor" id="jsEditor" spellcheck="false" aria-label="JavaScript code editor" hidden></textarea><div class="editor-foot"><span id="editorLanguage">HTML EDITOR</span><span>Changes stay in this browser until saved</span></div><div class="studio-status" id="studioStatus" role="status" aria-live="polite">Ready. Edit the code, then press Run project.</div></section>
 <section class="studio-panel"><div class="studio-panel-head"><span>02 / LIVE PREVIEW</span><div class="preview-tools"><button id="refreshBtn">↻ Refresh</button><button id="fullscreenBtn">⛶ Expand</button></div></div><div class="preview-device-bar" role="group" aria-label="Preview device size"><button type="button" class="device-choice active" data-device="desktop">Desktop</button><button type="button" class="device-choice" data-device="tablet">Tablet</button><button type="button" class="device-choice" data-device="mobile">Mobile</button><span id="previewDimensions">Full width</span></div><div class="preview-stage"><iframe id="previewFrame" class="preview-frame" title="Your website preview" sandbox="allow-scripts"></iframe></div><div class="editor-foot"><span>LIVE WEBSITE PREVIEW</span><span>Runs safely inside a sandbox</span></div></section>
 </div>
@@ -221,6 +235,29 @@ $("mentorAskBtn").addEventListener("click",()=>askDamarunMentor(false));
 $("mentorExplainBtn").addEventListener("click",()=>askDamarunMentor(true));
 
 $("doctorBtn").addEventListener("click",checkCodeWithDoctor);
+
+
+$("pluginsToggle").addEventListener("click",()=>{const drawer=$("pluginsDrawer"),open=drawer.classList.toggle("open");$("pluginsToggle").setAttribute("aria-expanded",String(open));});
+$("aiUnifiedSend").addEventListener("click",async()=>{
+ const mode=$("aiModeSelect").value,prompt=$("aiUnifiedPrompt").value.trim(),statusBox=$("aiUnifiedStatus"),resultBox=$("aiUnifiedResult"),send=$("aiUnifiedSend");
+ if(mode!=="review"&&mode!=="explain"&&!prompt){statusBox.textContent="Please enter your question or describe what you want to build.";return;}
+ send.disabled=true;resultBox.style.display="none";statusBox.textContent="DAMARUN AI is working…";
+ try{
+  if(mode==="website"||mode==="mobile"){
+   $("appFactoryMode").value=mode==="mobile"?"mobile":"website";$("aiBuildPrompt").value=prompt;$("appFactoryMode").dispatchEvent(new Event("change"));await generateWithAI();
+   statusBox.textContent=$("aiBuildStatus").textContent;
+  }else if(mode==="review"){
+   await checkCodeWithDoctor();statusBox.textContent=$("doctorStatus").textContent;
+   resultBox.textContent=$("doctorResult").textContent;
+  }else{
+   $("mentorQuestion").value=prompt;await askDamarunMentor(mode==="explain");statusBox.textContent=$("mentorStatus").textContent;
+   resultBox.textContent=$("mentorOutput").textContent;
+  }
+  if(mode==="website"||mode==="mobile"){if($("aiBuildStatus").textContent.toLowerCase().includes("created")||$("aiBuildStatus").textContent.toLowerCase().includes("generated"))resultBox.textContent="Your project has been loaded into the editor and live preview. Review it, edit the code, then save or download it.";}
+  if(resultBox.textContent){resultBox.style.display="block";}
+ }catch(error){statusBox.textContent=error.message||"DAMARUN AI could not complete this request.";}
+ finally{send.disabled=false;}
+});
 
 loadCode(starter);$("saveName").value="My first website";
 try{const authClient=await getAuthClient();const sessionResult=await authClient.auth.getSession();const sessionData=sessionResult?.data||{};const signedInUser=sessionData.user||sessionData.session?.user;if(signedInUser?.id)projectStorageKey="damarun_project_studio_"+signedInUser.id+"_v1";}catch(error){}
