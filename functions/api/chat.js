@@ -15,6 +15,7 @@ export async function onRequestOptions() {
 export async function onRequestGet() {
   // Public health response only. Do not disclose runtime binding names or secret configuration.
   return Response.json({ ok: true, service: "DAMARUN AI", route: "/api/chat" });
+}
 
 export async function onRequestPost({ request, env }) {
   try {
