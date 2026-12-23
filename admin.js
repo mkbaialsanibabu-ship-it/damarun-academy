@@ -26,7 +26,7 @@ async function loadRequests(){
  const {data,error}=await client.from("premium_requests").select("id,user_id,full_name,transfer_reference,status,created_at").eq("status","pending").order("created_at",{ascending:false});
  if(error){$("pageStatus").textContent=error.message;return;}
  const rows=data||[];$("pendingRequests").textContent=rows.length;
- $("requestList").innerHTML=rows.length?rows.map(row=>`<article class="request" data-id="${esc(row.id)}"><div class="request-top"><div><h3>${esc(row.full_name)}</h3><p>Transfer reference: <code>${esc(row.transfer_reference)}</code></p><p>Student ID: <code>${esc(row.user_id)}</code></p><p>Submitted: ${esc(new Date(row.created_at).toLocaleString())}</p></div><span class="pending">PENDING REVIEW</span></div><textarea class="note" maxlength="500" placeholder="Optional admin note"></textarea><div class="actions"><button class="approve" data-status="approved">Approve Premium</button><button class="reject" data-status="rejected">Reject request</button></div></article>`).join(""):'<div class="empty">No pending Premium requests.</div>';
+ $("requestList").innerHTML=rows.length?rows.map(row=>`<article class="request" data-id="${esc(row.id)}" data-user-id="${esc(row.user_id)}"><div class="request-top"><div><h3>${esc(row.full_name)}</h3><p>Transfer reference: <code>${esc(row.transfer_reference)}</code></p><p>Student ID: <code>${esc(row.user_id)}</code></p><p>Submitted: ${esc(new Date(row.created_at).toLocaleString())}</p></div><span class="pending">PENDING REVIEW</span></div><textarea class="note" maxlength="500" placeholder="Optional admin note"></textarea><div class="actions"><button class="approve" data-status="approved">Approve Premium</button><button class="reject" data-status="rejected">Reject request</button></div></article>`).join(""):'<div class="empty">No pending Premium requests.</div>';
  $("pageStatus").textContent=rows.length?rows.length+" request(s) waiting for review.":"All payment requests reviewed.";
 }
 async function refreshAll(){await Promise.all([loadStudents(),loadRequests(),loadLearningContent()]);}
@@ -69,7 +69,7 @@ $("requestList").addEventListener("click",async event=>{
   if(error)throw error;
   $("pageStatus").textContent=status==="approved"?"Payment request approved. Premium access is active.":"Request rejected.";
   await Promise.all([loadRequests(),loadStudents()]);
-  if(status==="approved"){const student=students.find(s=>s.user_id===card.querySelector("code:nth-of-type(2)")?.textContent);if(student&&!student.premium_active)throw new Error("Request was reviewed, but Premium entitlement is not active. Check the database function.");}
+  if(status==="approved"){const student=students.find(s=>s.user_id===card.dataset.userId);if(student&&!student.premium_active)throw new Error("Request was reviewed, but Premium entitlement is not active. Check the database function.");}
  }catch(error){$("pageStatus").textContent=error?.message||"Could not save the review. Please refresh and try again.";button.disabled=false;}
 });
 
