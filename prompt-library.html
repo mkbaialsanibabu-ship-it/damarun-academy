@@ -334,4 +334,5 @@ import {createClient} from "https://esm.sh/@neon/neon-js";
 const c=createClient({auth:{url:"https://ep-wispy-mud-bjemc8t9.neonauth.c-3.eu-west-2.aws.neon.tech/damarun_academy/auth"},dataApi:{url:"https://ep-wispy-mud-bjemc8t9.apirest.c-3.eu-west-2.aws.neon.tech/damarun_academy/rest/v1"}});
 const gate=document.getElementById("premiumLibraryGate"),status=document.getElementById("premiumLibraryStatus");
 try{const s=await c.auth.getSession(),user=s?.data?.user;if(!user){status.textContent="Wannan Prompt Library na Premium ne. Ka shiga da Google domin a duba account ɗinka.";}else{const {data,error}=await c.from("student_entitlements").select("premium_active").eq("user_id",user.id).maybeSingle();if(error)throw error;if(data?.premium_active===true){gate.hidden=true;document.querySelector("main.lib").style.setProperty("display","block","important");}else{status.textContent="Ba a kunna Premium a wannan account ba tukuna. Bayan admin ya kunna maka Premium, ka sake buɗe wannan shafi.";}}}catch(e){status.textContent="Ba a iya tabbatar da Premium yanzu. Ka sake shiga ko ka gwada daga baya.";}
-</script></body></html>
+</script><script src="./language.js"></script>
+</body></html>
