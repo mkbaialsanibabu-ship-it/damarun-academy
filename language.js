@@ -19,7 +19,7 @@ function apply(to){
  document.querySelectorAll("[data-i18n]").forEach(el=>{});
  translateNode(document.body,to);
  document.querySelectorAll(".damarun-language-toggle").forEach(b=>{b.textContent=to==="ha"?"HA | EN":"EN | HA";b.setAttribute("aria-label",to==="ha"?"Canja yare":"Change language");});
- document.dispatchEvent(new CustomEvent("damarun:languagechange",{detail:{language:to}}));
+ const reply=document.getElementById("replyLang");if(reply&&["Hausa","English"].includes(reply.value))reply.value=to==="ha"?"Hausa":"English";\n document.dispatchEvent(new CustomEvent("damarun:languagechange",{detail:{language:to}}));
 }
 function init(){
  let btn=document.getElementById("languageBtn")||document.querySelector(".damarun-language-toggle");
