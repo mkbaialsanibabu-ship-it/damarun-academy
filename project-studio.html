@@ -15,6 +15,14 @@
 <header class="nav wrap"><a class="brand" href="./index.html"><span class="brand-mark">D</span><span>DAMARUN <b>ACADEMY</b></span></a><nav><a href="./courses.html">Learning paths</a><a href="./lessons.html">Lessons</a><a href="./student.html">Dashboard</a></nav><div class="nav-actions"><a class="button button-small" href="./index.html">Home</a></div></header>
 <main class="studio">
 <div class="studio-head"><div><div class="eyebrow"><span></span><span>LEARN BY BUILDING · INTERACTIVE WORKSHOP</span></div><h1>Welcome to your<br><em>Project Studio.</em></h1><p>Write code, run your own mini website, save your work and return to it later. You do not need a laptop to begin — this workshop is designed to work on your phone too.</p></div><div class="studio-actions"><button class="studio-btn" id="starterBtn">Load starter project</button><button class="studio-btn" id="resetBtn">Reset editor</button><button class="studio-btn primary" id="runBtn">▶ Run project</button></div></div>
+<section class="studio-panel" style="margin-bottom:14px">
+<div class="studio-panel-head"><span>✦ AI WEBSITE BUILDER</span><small>DESCRIBE IT · GENERATE CODE · PREVIEW</small></div>
+<div style="padding:16px">
+<label for="aiBuildPrompt" style="display:block;color:#e8cf91;font-size:11px;font-weight:700;margin-bottom:8px">What website do you want to create?</label>
+<textarea id="aiBuildPrompt" maxlength="1800" placeholder="Example: Build a modern website for my bakery. Use warm colours, show our menu, opening hours, location and a WhatsApp order button." style="width:100%;min-height:110px;resize:vertical;background:#0b0b0a;border:1px solid #514326;color:#f5f1e8;padding:13px;font:12px/1.7 'DM Sans',sans-serif"></textarea>
+<div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:10px"><button class="studio-btn primary" id="aiGenerateBtn" type="button">✦ Generate with AI</button><span id="aiBuildStatus" role="status" style="color:#bca56e;font-size:10px">Describe your idea. AI will create the code and load it into the live preview.</span></div>
+<p style="color:#8e8778;font-size:10px;line-height:1.6;margin:10px 0 0">Requires an active DAMARUN Premium account. AI-generated code may need review; never paste passwords or secret keys.</p>
+</div></section>
 <div class="studio-workspace">
 <section class="studio-panel"><div class="studio-panel-head"><span>01 / YOUR CODE</span><small>HTML · CSS · JAVASCRIPT</small></div><input class="project-name" id="projectName" value="My first website" maxlength="50" aria-label="Project name"><div class="editor-tabs" role="tablist"><button class="editor-tab active" data-tab="html" role="tab" aria-selected="true">HTML</button><button class="editor-tab" data-tab="css" role="tab" aria-selected="false">CSS</button><button class="editor-tab" data-tab="js" role="tab" aria-selected="false">JavaScript</button></div><textarea class="code-editor" id="htmlEditor" spellcheck="false" aria-label="HTML code editor"></textarea><textarea class="code-editor" id="cssEditor" spellcheck="false" aria-label="CSS code editor" hidden></textarea><textarea class="code-editor" id="jsEditor" spellcheck="false" aria-label="JavaScript code editor" hidden></textarea><div class="editor-foot"><span id="editorLanguage">HTML EDITOR</span><span>Changes stay in this browser until saved</span></div><div class="studio-status" id="studioStatus" role="status" aria-live="polite">Ready. Edit the code, then press Run project.</div></section>
 <section class="studio-panel"><div class="studio-panel-head"><span>02 / LIVE PREVIEW</span><div class="preview-tools"><button id="refreshBtn">↻ Refresh</button><button id="fullscreenBtn">⛶ Expand</button></div></div><iframe id="previewFrame" class="preview-frame" title="Your website preview" sandbox="allow-scripts"></iframe><div class="editor-foot"><span>LIVE WEBSITE PREVIEW</span><span>Runs safely inside a sandbox</span></div></section>
@@ -25,7 +33,9 @@
 </div>
 <div class="studio-note"><strong>Important:</strong> This is a real browser-based practice workshop. Saved projects are stored on this device only for now; they are not yet synced to your student account or uploaded to a public website. Never paste passwords, API keys or private information into the editor.</div>
 </main>
-<script>
+<script type="module">
+import { createClient } from "https://esm.sh/@neon/neon-js";
+const authClient=createClient({auth:{url:"https://ep-wispy-mud-bjemc8t9.neonauth.c-3.eu-west-2.aws.neon.tech/damarun_academy/auth"},dataApi:{url:"https://ep-wispy-mud-bjemc8t9.apirest.c-3.eu-west-2.aws.neon.tech/damarun_academy/rest/v1"}});
 const starter={
 html:'<main class="card">\n  <p class="tag">MY FIRST PROJECT</p>\n  <h1>Hello, world! ✨</h1>\n  <p>I am learning to build websites at DAMARUN ACADEMY.</p>\n  <button id="helloBtn">Click to say hello</button>\n  <p id="message" class="message">Your idea starts here.</p>\n</main>',
 css:'* { box-sizing: border-box; }\nbody {\n  margin: 0; min-height: 100vh;\n  display: grid; place-items: center;\n  padding: 24px;\n  font-family: Arial, sans-serif;\n  background: #11110f; color: #f5f1e8;\n}\n.card {\n  width: min(100%, 480px); padding: 32px;\n  border: 1px solid #b58b3c; border-radius: 18px;\n  background: #201b10; text-align: center;\n}\n.tag { color: #e6bd65; letter-spacing: 3px; font-size: 11px; }\nh1 { font-size: 36px; }\nbutton { background: #e0b95e; border: 0; padding: 12px 18px; border-radius: 8px; font-weight: bold; }\n.message { color: #e6bd65; }',
@@ -48,5 +58,28 @@ function saveProjects(list){try{localStorage.setItem("damarun_project_studio_v1"
 function renderSaved(){const list=getSaved();const holder=$("savedProjects");holder.replaceChildren();if(!list.length){const p=document.createElement("p");p.className="empty-saved";p.textContent="No saved projects yet. Save your first project above.";holder.append(p);return;}list.forEach((item,index)=>{const row=document.createElement("div");row.className="saved-item";const info=document.createElement("div");const title=document.createElement("strong");title.textContent=item.name;const date=document.createElement("small");date.textContent=new Date(item.updatedAt).toLocaleString();info.append(title,date);const actions=document.createElement("div");const open=document.createElement("button");open.textContent="Open";open.addEventListener("click",()=>{loadCode(item.code);$("projectName").value=item.name;$("saveName").value=item.name;runProject();status("Loaded "+item.name+".");});const remove=document.createElement("button");remove.textContent="Delete";remove.addEventListener("click",()=>{if(confirm("Delete "+item.name+" from this device?")){const current=getSaved();current.splice(index,1);saveProjects(current);renderSaved();}});actions.append(open,remove);row.append(info,actions);holder.append(row);});}
 $("saveBtn").addEventListener("click",()=>{const name=($("saveName").value||$("projectName").value||"My project").trim().slice(0,50);const list=getSaved();const code=readCode();const existing=list.findIndex(item=>item.name.toLowerCase()===name.toLowerCase());const project={name,code,updatedAt:new Date().toISOString()};if(existing>=0)list[existing]=project;else list.unshift(project);if(saveProjects(list)){ $("projectName").value=name;renderSaved();status("Saved "+name+" on this device.");}});
 $("projectName").addEventListener("input",()=>{if(!$("saveName").value)$("saveName").value=$("projectName").value;});
+
+async function generateWithAI(){
+ const prompt=$("aiBuildPrompt").value.trim(),button=$("aiGenerateBtn"),label=$("aiBuildStatus");
+ if(!prompt){label.textContent="Please describe the website you want first.";return;}
+ button.disabled=true;label.textContent="AI is designing your website…";
+ try{
+  const tokenResult=await authClient.auth.token();
+  const token=tokenResult?.data?.token||tokenResult?.token||null;
+  if(!token)throw new Error("Sign in with Google and activate Premium to use the AI Website Builder.");
+  const instruction="Create a complete beginner-friendly responsive website from this request: "+prompt+"\n\nReturn exactly three code blocks and no introduction: first a fenced html block containing body content only (no html/head/body wrapper), second a fenced css block, third a fenced javascript block. Use semantic accessible HTML, mobile-first CSS, and safe vanilla JavaScript. Do not use external libraries, remote scripts, secret keys, or backend claims. Make every visible button work. Keep the design polished and complete.";
+  const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8","Authorization":"Bearer "+token},body:JSON.stringify({messages:[{role:"user",content:instruction}],replyLanguage:"English",learnerProfile:{level:"Beginner",subject:"Website development",goal:"Generate a working website and preview it",learningStyle:"Step-by-step"}})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||"AI request failed ("+response.status+").");
+  const reply=data.reply||"";
+  const extract=(language)=>{const re=new RegExp("```"+language+"\\s*([\\s\\S]*?)\\```","i");return (reply.match(re)||[])[1]?.trim()||"";};
+  const html=extract("html"),css=extract("css"),js=extract("javascript")||extract("js");
+  if(!html||!css)throw new Error("AI response was incomplete. Please try again with a more specific description.");
+  loadCode({html,css,js});$("projectName").value="AI Website Project";$("saveName").value="AI Website Project";runProject();
+  label.textContent="Website generated. Check the live preview, then edit or save your code.";
+ }catch(error){label.textContent=error.message||"Could not generate the website. Please try again.";}
+ finally{button.disabled=false;}
+}
+$("aiGenerateBtn").addEventListener("click",generateWithAI);
 loadCode(starter);$("saveName").value="My first website";renderSaved();runProject();
 </script></body></html>
