@@ -43,6 +43,7 @@ js:'document.getElementById("helloBtn").addEventListener("click", () => {\n  doc
 };
 const $=id=>document.getElementById(id);
 let activeTab="html";
+let projectStorageKey="damarun_project_studio_guest_v1";
 function readCode(){return {html:$("htmlEditor").value,css:$("cssEditor").value,js:$("jsEditor").value};}
 function loadCode(code){$("htmlEditor").value=code.html||"";$("cssEditor").value=code.css||"";$("jsEditor").value=code.js||"";}
 function status(message){$("studioStatus").textContent=message;}
@@ -53,8 +54,8 @@ $("runBtn").addEventListener("click",runProject);$("refreshBtn").addEventListene
 $("starterBtn").addEventListener("click",()=>{loadCode(starter);$("projectName").value="My first website";runProject();status("Starter project loaded. Make it your own!");});
 $("resetBtn").addEventListener("click",()=>{if(confirm("Reset all three editors to the starter project?")){$("starterBtn").click();}});
 $("fullscreenBtn").addEventListener("click",()=>{const frame=$("previewFrame");if(frame.requestFullscreen)frame.requestFullscreen();else status("Full-screen preview is not available in this browser.");});
-function getSaved(){try{const value=JSON.parse(localStorage.getItem("damarun_project_studio_v1")||"[]");return Array.isArray(value)?value:[];}catch(error){return [];}}
-function saveProjects(list){try{localStorage.setItem("damarun_project_studio_v1",JSON.stringify(list));return true;}catch(error){status("Device storage is full. Remove an old project or use a smaller project.");return false;}}
+function getSaved(){try{const value=JSON.parse(localStorage.getItem(projectStorageKey)||"[]");return Array.isArray(value)?value:[];}catch(error){return [];}}
+function saveProjects(list){try{localStorage.setItem(projectStorageKey,JSON.stringify(list));return true;}catch(error){status("Device storage is full. Remove an old project or use a smaller project.");return false;}}
 function renderSaved(){const list=getSaved();const holder=$("savedProjects");holder.replaceChildren();if(!list.length){const p=document.createElement("p");p.className="empty-saved";p.textContent="No saved projects yet. Save your first project above.";holder.append(p);return;}list.forEach((item,index)=>{const row=document.createElement("div");row.className="saved-item";const info=document.createElement("div");const title=document.createElement("strong");title.textContent=item.name;const date=document.createElement("small");date.textContent=new Date(item.updatedAt).toLocaleString();info.append(title,date);const actions=document.createElement("div");const open=document.createElement("button");open.textContent="Open";open.addEventListener("click",()=>{loadCode(item.code);$("projectName").value=item.name;$("saveName").value=item.name;runProject();status("Loaded "+item.name+".");});const remove=document.createElement("button");remove.textContent="Delete";remove.addEventListener("click",()=>{if(confirm("Delete "+item.name+" from this device?")){const current=getSaved();current.splice(index,1);saveProjects(current);renderSaved();}});actions.append(open,remove);row.append(info,actions);holder.append(row);});}
 $("saveBtn").addEventListener("click",()=>{const name=($("saveName").value||$("projectName").value||"My project").trim().slice(0,50);const list=getSaved();const code=readCode();const existing=list.findIndex(item=>item.name.toLowerCase()===name.toLowerCase());const project={name,code,updatedAt:new Date().toISOString()};if(existing>=0)list[existing]=project;else list.unshift(project);if(saveProjects(list)){ $("projectName").value=name;renderSaved();status("Saved "+name+" on this device.");}});
 $("projectName").addEventListener("input",()=>{if(!$("saveName").value)$("saveName").value=$("projectName").value;});
@@ -68,7 +69,7 @@ async function generateWithAI(){
   const token=tokenResult?.data?.token||tokenResult?.token||null;
   if(!token)throw new Error("Sign in with Google and activate Premium to use the AI Website Builder.");
   const instruction="Create a complete beginner-friendly responsive website from this request: "+prompt+"\n\nReturn exactly three code blocks and no introduction: first a fenced html block containing body content only (no html/head/body wrapper), second a fenced css block, third a fenced javascript block. Use semantic accessible HTML, mobile-first CSS, and safe vanilla JavaScript. Do not use external libraries, remote scripts, secret keys, or backend claims. Make every visible button work. Keep the design polished and complete.";
-  const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8","Authorization":"Bearer "+token},body:JSON.stringify({messages:[{role:"user",content:instruction}],replyLanguage:"English",learnerProfile:{level:"Beginner",subject:"Website development",goal:"Generate a working website and preview it",learningStyle:"Step-by-step"}})});
+  const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8","Authorization":"Bearer "+token},body:JSON.stringify({taskType:"website_generation",messages:[{role:"user",content:instruction}],replyLanguage:"English",learnerProfile:{level:"Beginner",subject:"Website development",goal:"Generate a working website and preview it",learningStyle:"Step-by-step"}})});
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||"AI request failed ("+response.status+").");
   const reply=data.reply||"";
@@ -81,5 +82,7 @@ async function generateWithAI(){
  finally{button.disabled=false;}
 }
 $("aiGenerateBtn").addEventListener("click",generateWithAI);
-loadCode(starter);$("saveName").value="My first website";renderSaved();runProject();
+loadCode(starter);$("saveName").value="My first website";
+try{const sessionResult=await authClient.auth.getSession();const sessionData=sessionResult?.data||{};const signedInUser=sessionData.user||sessionData.session?.user;if(signedInUser?.id)projectStorageKey="damarun_project_studio_"+signedInUser.id+"_v1";}catch(error){}
+renderSaved();runProject();
 </script></body></html>
