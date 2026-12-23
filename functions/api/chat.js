@@ -53,7 +53,7 @@ export async function onRequestPost({ request, env }) {
     const subject = typeof profile.subject === "string" ? profile.subject.slice(0, 80) : "General learning";
     const learningStyle = ["Step-by-step", "Examples first", "Practice and quizzes"].includes(profile.learningStyle) ? profile.learningStyle : "Step-by-step";
     const learnerContext = " Learner profile: level " + level + "; current focus " + subject + "; goal " + (goal || "not specified") + "; preferred teaching style " + learningStyle + ". Adapt explanations to this level, connect lessons to this goal, check understanding with short questions, and suggest one achievable next step. Treat this profile as guidance, not verified identity data.";
-    const isWebsiteGeneration = body.taskType === "website_generation";
+    const isWebsiteGeneration = body.taskType === "website_generation" || body.taskType === "mobile_app_generation";
     const systemInstruction = BASE_SYSTEM + " Reply in " + requestedLanguage + ". An explicit language request in the user's latest message always overrides the interface setting. Support Hausa, English, Arabic and other languages." + learnerContext + (isWebsiteGeneration ? " This is a website code-generation task. Output exactly three fenced code blocks in this order: html, css, javascript. The HTML block must contain body content only. Produce complete working code, not explanations or placeholders." : "");
     const total = contents.reduce((n, m) => n + m.parts[0].text.length, 0);
     if (total > 18000) return Response.json({ error: "Please shorten your message and try again." }, { status: 413 });
