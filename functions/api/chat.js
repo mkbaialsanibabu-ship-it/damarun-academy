@@ -43,7 +43,7 @@ export async function onRequestPost({ request, env }) {
       return Response.json({ error: "Send a user message." }, { status: 400 });
     }
     const latestQuestion = messages.filter(m => m && m.role === "user" && typeof m.content === "string").slice(-1)[0]?.content || "";
-    const explicitLanguage = /\\bin\\s+(simple\\s+)?(English|Hausa|Arabic|French|Spanish)\\b/i.exec(latestQuestion)?.[2];
+    const explicitLanguage = /\bin\s+(simple\s+)?(English|Hausa|Arabic|French|Spanish)\b/i.exec(latestQuestion)?.[2];
     const allowedLanguages = ["Hausa", "English", "Arabic", "French", "Spanish"];
     const selectedLanguage = allowedLanguages.includes(body.replyLanguage) ? body.replyLanguage : "the same language as the user";
     const requestedLanguage = explicitLanguage || selectedLanguage;
