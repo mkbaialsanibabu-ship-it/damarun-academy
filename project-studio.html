@@ -14,7 +14,7 @@
 <div class="announcement"><span class="live-dot"></span>YOUR FIRST DIGITAL PRODUCT STARTS HERE</div>
 <header class="nav wrap"><a class="brand" href="./index.html"><span class="brand-mark">D</span><span>DAMARUN <b>ACADEMY</b></span></a><nav><a href="./courses.html">Learning paths</a><a href="./lessons.html">Lessons</a><a href="./student.html">Dashboard</a></nav><div class="nav-actions"><a class="button button-small" href="./index.html">Home</a></div></header>
 <main class="studio">
-<div class="studio-head"><div><div class="eyebrow"><span></span><span>LEARN BY BUILDING · INTERACTIVE WORKSHOP</span></div><h1>Welcome to your<br><em>Project Studio.</em></h1><p>Write code, run your own mini website, save your work and return to it later. You do not need a laptop to begin — this workshop is designed to work on your phone too.</p></div><div class="studio-actions"><button class="studio-btn" id="starterBtn">Load starter project</button><button class="studio-btn" id="resetBtn">Reset editor</button><button class="studio-btn primary" id="runBtn">▶ Run project</button></div></div>
+<div class="studio-head"><div><div class="eyebrow"><span></span><span>LEARN BY BUILDING · INTERACTIVE WORKSHOP</span></div><h1>Welcome to your<br><em>Project Studio.</em></h1><p>Write code, run your own mini website, save your work and return to it later. You do not need a laptop to begin — this workshop is designed to work on your phone too.</p></div><div class="studio-actions"><button class="studio-btn" id="starterBtn">Load starter project</button><button class="studio-btn" id="resetBtn">Reset editor</button><button class="studio-btn primary" id="runBtn">▶ Run project</button><button class="studio-btn" id="downloadBtn" type="button">↓ Download website</button></div></div>
 <section class="studio-panel" style="margin-bottom:14px">
 <div class="studio-panel-head"><span>✦ AI WEBSITE BUILDER</span><small>DESCRIBE IT · GENERATE CODE · PREVIEW</small></div>
 <div style="padding:16px">
@@ -51,6 +51,15 @@ function switchTab(tab){activeTab=tab;document.querySelectorAll(".editor-tab").f
 document.querySelectorAll(".editor-tab").forEach(button=>button.addEventListener("click",()=>switchTab(button.dataset.tab)));
 function runProject(){const code=readCode();const frame=$("previewFrame");const safeHtml=code.html;frame.srcdoc='<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+code.css.replace(/<\/style/gi,"<\\/style")+'</style></head><body>'+safeHtml+'<script>'+code.js.replace(/<\/script/gi,"<\\/script")+'<\/script></body></html>';status("Project ran successfully. Try your page in the preview.");}
 $("runBtn").addEventListener("click",runProject);$("refreshBtn").addEventListener("click",runProject);
+$("downloadBtn").addEventListener("click",()=>{
+ const code=readCode();
+ const documentText='<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+($("projectName").value.trim().replace(/[<>&"]/g,"")||"My website")+'</title><style>'+code.css.replace(/<\/style/gi,"<\\/style")+'</style></head><body>'+code.html+'<script>'+code.js.replace(/<\/script/gi,"<\\/script")+'<\\/script></body></html>';
+ const blob=new Blob([documentText],{type:"text/html;charset=utf-8"});
+ const url=URL.createObjectURL(blob),link=document.createElement("a");
+ link.href=url;link.download=(($("projectName").value.trim().replace(/[^a-z0-9-_]+/gi,"-").replace(/^-|-$/g,""))||"my-website")+".html";
+ document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);
+ status("Website downloaded as a single HTML file.");
+});
 $("starterBtn").addEventListener("click",()=>{loadCode(starter);$("projectName").value="My first website";runProject();status("Starter project loaded. Make it your own!");});
 $("resetBtn").addEventListener("click",()=>{if(confirm("Reset all three editors to the starter project?")){$("starterBtn").click();}});
 $("fullscreenBtn").addEventListener("click",()=>{const frame=$("previewFrame");if(frame.requestFullscreen)frame.requestFullscreen();else status("Full-screen preview is not available in this browser.");});
