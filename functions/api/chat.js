@@ -38,7 +38,7 @@ export async function onRequestPost({ request, env }) {
     const contents = messages
       .filter(m => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
       .slice(-16)
-      .map(m => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content.slice(0, 4000) }] }));
+      .map(m => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content.slice(0, 16000) }] }));
     if (!contents.length || contents[contents.length - 1].role !== "user") {
       return Response.json({ error: "Send a user message." }, { status: 400 });
     }
