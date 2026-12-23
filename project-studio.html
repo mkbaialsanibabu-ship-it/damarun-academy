@@ -83,9 +83,18 @@ async function generateWithAI(){
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||"AI request failed ("+response.status+").");
   const reply=data.reply||"";
-  const extract=(language)=>{const re=new RegExp("```"+language+"\\s*([\\s\\S]*?)```","i");return (reply.match(re)||[])[1]?.trim()||"";};
-  const html=extract("html"),css=extract("css"),js=extract("javascript")||extract("js");
-  if(!html||!css)throw new Error("AI response was incomplete. Please try again with a more specific description.");
+  const extract=(languages)=>{
+   const names=Array.isArray(languages)?languages:[languages];
+   for(const language of names){
+    const re=new RegExp("\\x60\\x60\\x60\\\\s*"+language+"\\\\s*\\\\r?\\\\n?([\\\\s\\\\S]*?)\\x60\\x60\\x60","i");
+    const match=reply.match(re);
+    if(match)return match[1].trim();
+   }
+   return null;
+  };
+  const html=extract("html"),css=extract("css"),js=extract(["javascript","js"]);
+  if(html===null||css===null||js===null)throw new Error("AI response was incomplete. Your current code has been kept safe. Please try again.");
+  if(html.length>50000||css.length>50000||js.length>30000)throw new Error("The generated website is too large for this editor. Please request a smaller website.");
   loadCode({html,css,js});$("projectName").value="AI Website Project";$("saveName").value="AI Website Project";runProject();
   label.textContent="Website generated. Check the live preview, then edit or save your code.";
  }catch(error){label.textContent=error.message||"Could not generate the website. Please try again.";}
