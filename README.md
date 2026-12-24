@@ -1,36 +1,44 @@
-# DAMARUN ACADEMY
+# DAMARUN AI
 
-**Build your skills. Create your future.**
+**ONE AI · ONE WORKSPACE**
 
-A mobile-first bilingual (English/Hausa) learning platform foundation for website development, mobile app development, and AI/no-code building.
+DAMARUN AI is the AI workspace in this repository. The production entry page redirects users to the student workspace.
 
-## Current features
-- Responsive landing page
-- English/Hausa language switch
-- Learning-path overview
-- Learning methodology and calls to action
+## Main routes
 
-## Run locally
-Open `index.html` in a browser. No build step is required for the current static landing page.
+- `/` — redirects to the student workspace
+- `/student.html` — DAMARUN AI workspace
+- `/api/chat` — authenticated AI chat endpoint
+- `/api/github` — authenticated GitHub repository read/edit endpoint
 
-## Cloudflare Pages
-Connect this repository to Cloudflare Pages:
-- Production branch: `main`
+## Cloudflare Pages deployment
+
+This project is deployed from the GitHub `main` branch.
+
 - Build command: `npm install`
 - Build output directory: `/`
+- Deployments are triggered by commits pushed to `main`.
 
-The install step is required so Cloudflare Pages can bundle the server-side Functions dependencies declared in `package.json`.
+After changing a Cloudflare Pages secret, trigger a new deployment so the runtime receives the updated value.
 
-## DAMARUN AI web search
-The server-side chat function can use Tavily for live web searches. Configure `TAVILY_API_KEY` as a Cloudflare Pages secret (never in frontend code), then deploy the `main` branch again so the runtime receives the secret.
+## Server-side secrets
 
-## Production work still required
-This repository currently contains the landing-page foundation, not a complete learning management system. Before accepting students or payments, add and test:
-- Secure authentication and user profiles
-- Database-backed courses, lessons, quizzes and progress
-- Server-side authorization and admin roles
-- Verified payment provider integration and webhook validation
-- Certificate generation and verification
-- Privacy, terms, accessibility and security review
+Configure secrets in the Cloudflare Pages project settings. Never put secret values in frontend code or commit them to this repository.
 
-Never store payment secrets or privileged keys in frontend files.
+- `GEMINI_API_KEY` — Gemini API access for AI chat
+- `TAVILY_API_KEY` — optional live web search
+- `GITHUB_TOKEN` — fine-grained GitHub token for the repository integration
+
+The GitHub token should be restricted to this repository and granted only the required Contents read/write permission.
+
+## Important production safeguards
+
+- Keep authentication and authorization checks on the server.
+- Do not treat browser-only state as a secure database.
+- Do not claim a payment is complete until a trusted server-side verification confirms it.
+- Do not claim external VTU delivery or other third-party actions unless a real provider integration confirms success.
+- Keep API keys and payment credentials out of public files.
+
+## Local development
+
+Install dependencies with `npm install`. Run the project with a Cloudflare Pages-compatible local development workflow so the Functions routes and environment bindings are available.
