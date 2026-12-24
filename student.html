@@ -445,7 +445,7 @@ async function sendToDamarunAI(){
    body:JSON.stringify({
     messages:[...chatHistory,{role:"user",content:userPrompt}],
     attachments,
-    taskType:(nextAITask==="build"||Boolean(savedChats.find(x=>x.id===activeChatId)?.builderArtifact))?"website_generation":nextAITask==="mentor"?"mentor":nextAITask==="fix"?"code_fix":nextAITask==="explain"?"code_explanation":"chat",
+    taskType:(nextAITask==="build"||Boolean(savedChats.find(x=>x.id===activeChatId)?.builderArtifact)||chatHistory.some(m=>m.role==="assistant"&&extractBuilderArtifact(m.content)))?"website_generation":nextAITask==="mentor"?"mentor":nextAITask==="fix"?"code_fix":nextAITask==="explain"?"code_explanation":"chat",
     replyLanguage:(window.DAMARUN_LANGUAGE?.get?.()==="ha"?"Hausa":"English"),
     learnerProfile:{level:"Beginner",subject:"Web and mobile app development, AI and no-code",goal:"Learn and build useful digital products",learningStyle:"Step-by-step"}
    })
