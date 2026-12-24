@@ -405,7 +405,7 @@ function readAIFile(file){
  });
 }
 function extractBuilderArtifact(reply){
- const blocks={};const pattern=/\x60\x60\x60\s*(html|css|javascript|js)\s*\n([\\s\\S]*?)\x60\x60\x60/gi;let match;
+ const blocks={};const pattern=/\x60\x60\x60\s*(html|css|javascript|js)\s*\n([\s\S]*?)\x60\x60\x60/gi;let match;
  while((match=pattern.exec(String(reply||"")))){const key=match[1].toLowerCase();blocks[key==="js"?"javascript":key]=match[2].trim();}
  return blocks.html&&blocks.css!==undefined&&blocks.javascript!==undefined?{html:blocks.html,css:blocks.css,js:blocks.javascript}:null;
 }
