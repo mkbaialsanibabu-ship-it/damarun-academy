@@ -21,6 +21,9 @@ Connect this repository to Cloudflare Pages:
 
 The install step is required so Cloudflare Pages can bundle the server-side Functions dependencies declared in `package.json`.
 
+## DAMARUN AI web search
+The server-side chat function can use Tavily for live web searches. Configure `TAVILY_API_KEY` as a Cloudflare Pages secret (never in frontend code), then deploy the `main` branch again so the runtime receives the secret.
+
 ## Production work still required
 This repository currently contains the landing-page foundation, not a complete learning management system. Before accepting students or payments, add and test:
 - Secure authentication and user profiles
