@@ -27,9 +27,7 @@ export async function onRequestPost({ request, env }) {
     });
     if (!entitlementResponse.ok) return Response.json({ error: "Could not verify your Premium access. Please sign in again." }, { status: 401 });
     const entitlementRows = await entitlementResponse.json().catch(() => []);
-    if (!Array.isArray(entitlementRows) || entitlementRows[0]?.premium_active !== true) {
-      return Response.json({ error: "DAMARUN AI is available to Premium students only. Request Premium from your account page." }, { status: 403 });
-    }
+    const premiumActive = Array.isArray(entitlementRows) && entitlementRows[0]?.premium_active === true;
     const key = env.GEMINI_API_KEY;
     if (!key) return Response.json({ error: "GEMINI_API_KEY is missing from Cloudflare Pages secrets." }, { status: 503 });
     let body;
@@ -41,6 +39,44 @@ export async function onRequestPost({ request, env }) {
       .map(m => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content.slice(0, 16000) }] }));
     if (!contents.length || contents[contents.length - 1].role !== "user") {
       return Response.json({ error: "Send a user message." }, { status: 400 });
+    }
+    const rawAttachments = Array.isArray(body.attachments) ? body.attachments : [];
+    if (rawAttachments.length > 5) return Response.json({ error: "Attach up to 5 files per message." }, { status: 400 });
+    const allowedMimeTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf"]);
+    let attachmentBytes = 0;
+    const attachments = [];
+    for (const file of rawAttachments) {
+      if (!file || typeof file.data !== "string" || !allowedMimeTypes.has(file.mimeType)) {
+        return Response.json({ error: "Only JPG, PNG, WEBP, GIF and PDF files are supported." }, { status: 400 });
+      }
+      const bytes = Math.floor(file.data.length * 3 / 4);
+      attachmentBytes += bytes;
+      if (!file.data || file.data.length > 11000000 || !/^[A-Za-z0-9+/]+={0,2}$/.test(file.data)) {
+        return Response.json({ error: "One of the files is invalid or too large. Maximum 8 MB per file." }, { status: 400 });
+      }
+      if (bytes > 8 * 1024 * 1024 || attachmentBytes > 15 * 1024 * 1024) {
+        return Response.json({ error: "Maximum 8 MB per file and 15 MB total per message." }, { status: 413 });
+      }
+      attachments.push({ name: String(file.name || "attachment").slice(0, 120), mimeType: file.mimeType, data: file.data });
+    }
+    const imageCount = attachments.filter(file => file.mimeType.startsWith("image/")).length;
+    let imageQuota = null;
+    if (imageCount && !premiumActive) {
+      const quotaResponse = await fetch("https://ep-wispy-mud-bjemc8t9.apirest.c-3.eu-west-2.aws.neon.tech/damarun_academy/rest/v1/rpc/consume_ai_image_upload", {
+        method: "POST",
+        headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({ p_count: imageCount })
+      });
+      if (!quotaResponse.ok) return Response.json({ error: "Could not verify your free image allowance. Please try again." }, { status: 503 });
+      imageQuota = await quotaResponse.json().catch(() => null);
+      if (!imageQuota || imageQuota.allowed !== true) {
+        return Response.json({ error: "You've used your 10 free images for the last 24 hours. Please wait for your allowance to reset or upgrade to Premium.", imageQuota }, { status: 429 });
+      }
+    }
+    if (attachments.length) {
+      const attachmentIntro = attachments.map((file, index) => "Attached file " + (index + 1) + ": " + file.name).join("\\n");
+      contents[contents.length - 1].parts.push({ text: "The learner attached these files. Inspect their contents and answer the user's request.\\n" + attachmentIntro });
+      for (const file of attachments) contents[contents.length - 1].parts.push({ inlineData: { mimeType: file.mimeType, data: file.data } });
     }
     const latestQuestion = messages.filter(m => m && m.role === "user" && typeof m.content === "string").slice(-1)[0]?.content || "";
     const explicitLanguage = /\bin\s+(simple\s+)?(English|Hausa|Arabic|French|Spanish)\b/i.exec(latestQuestion)?.[2];
@@ -77,7 +113,7 @@ export async function onRequestPost({ request, env }) {
     }
     const reply = (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("").trim();
     if (!reply) return Response.json({ error: "The AI returned an empty response. Please try again." }, { status: 502 });
-    return Response.json({ reply });
+    return Response.json({ reply, imageQuota: imageQuota || (premiumActive && imageCount ? { allowed: true, unlimited: true } : null) });
   } catch (error) {
     return Response.json({ error: "AI service error: " + (error?.message || "Unknown error") }, { status: 500 });
   }
