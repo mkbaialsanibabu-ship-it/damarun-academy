@@ -16,8 +16,10 @@ Open `index.html` in a browser. No build step is required for the current static
 ## Cloudflare Pages
 Connect this repository to Cloudflare Pages:
 - Production branch: `main`
-- Build command: leave blank
+- Build command: `npm install`
 - Build output directory: `/`
+
+The install step is required so Cloudflare Pages can bundle the server-side Functions dependencies declared in `package.json`.
 
 ## Production work still required
 This repository currently contains the landing-page foundation, not a complete learning management system. Before accepting students or payments, add and test:
