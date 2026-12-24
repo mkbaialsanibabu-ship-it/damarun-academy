@@ -435,6 +435,22 @@ function attachBuilderArtifact(messageNode,artifact){
  [["HTML",artifact.html],["CSS",artifact.css],["JavaScript",artifact.js]].forEach(([name,value])=>{const title=document.createElement("p");title.textContent=name;title.style.cssText="color:#d8bd7e;font-size:10px;font-weight:800";const pre=document.createElement("pre");pre.textContent=value;codeDetails.append(title,pre);});
  actions.append(download);card.append(head,frame,actions,codeDetails);messageNode.append(card);
 }
+function parseGitHubCommand(text){
+ const value=String(text||"").trim();
+ let match=value.match(/^(?:github\\s+read|read\\s+github|karanta\\s+github\\s+file)\\s*:?\\s*([A-Za-z0-9_./-]+)$/i);
+ if(match)return {action:"read",path:match[1]};
+ match=value.match(/^(?:github\\s+edit|edit\\s+github|gyara\\s+github\\s+file)\\s*:?\\s*([A-Za-z0-9_./-]+)\\s*(?:::|—|-)\\s*([\\s\\S]+)$/i);
+ if(match)return {action:"edit",path:match[1],instruction:match[2].trim()};
+ return null;
+}
+async function runGitHubCommand(command, token){
+ const response=await fetch("/api/github",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify(command)});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(data.error||"GitHub action failed.");
+ if(command.action==="read")return "GITHUB FILE: "+data.path+"\\n\\n"+data.content;
+ if(data.changed===false)return "Ba a yi wani canji ba: "+data.message;
+ return "An gyara file: "+data.path+"\\n"+data.message+"\\nCommit: "+(data.commit||"saved");
+}
 async function sendToDamarunAI(){
  const prompt=chatInput.value.trim();
  if(!prompt&&!selectedAIFiles.length)return;
@@ -449,6 +465,15 @@ async function sendToDamarunAI(){
   const tokenResult=await client.auth.token();
   const token=typeof tokenResult==="string"?tokenResult:(tokenResult?.data?.token||tokenResult?.token||null);
   if(!token)throw new Error("Your session expired. Please sign in again.");
+  const githubCommand=parseGitHubCommand(userPrompt);
+  if(githubCommand){
+   const githubReply=await runGitHubCommand(githubCommand,token);
+   waiting.textContent=githubReply;
+   chatHistory.push({role:"user",content:userPrompt},{role:"assistant",content:githubReply});
+   while(chatHistory.length>16)chatHistory.shift();
+   selectedAIFiles=[];renderAIAttachments();persistChat();nextAITask="chat";
+   return;
+  }
   const attachments=await Promise.all(files.map(readAIFile));
   const response=await fetch("/api/chat",{
    method:"POST",
