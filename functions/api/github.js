@@ -23,6 +23,15 @@ async function githubRequest(token, path, options = {}) {
     }
   });
 }
+function encodeBase64(value) {
+  const bytes = new TextEncoder().encode(value);
+  let binary = "";
+  const chunkSize = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+  }
+  return btoa(binary);
+}
 function decodeBase64(value) {
   const binary = atob(value.replace(/\n/g, ""));
   const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
@@ -114,7 +123,7 @@ export async function onRequestPost({ request, env }) {
       method: "PUT",
       body: JSON.stringify({
         message: "DAMARUN AI: update " + path,
-        content: btoa(String.fromCharCode(...new TextEncoder().encode(updated))),
+        content: encodeBase64(updated),
         sha: fileData.sha,
         branch: "main"
       })
