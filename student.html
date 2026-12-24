@@ -168,7 +168,7 @@ body{background:#000!important;color:#f5f5f5!important}
 </aside>
 <section class="ai-main" id="aiMain">
  <header class="ai-topbar"><div style="display:flex;align-items:center;gap:12px"><button class="ai-menu-toggle" id="aiMenuToggle" type="button" aria-label="Open menu">Menu</button><div><strong>DAMARUN AI</strong><br><small id="aiUserLabel">Your learning assistant</small></div></div><div class="ai-top-actions"><button class="ai-round-action" id="aiVoiceButton" type="button" aria-label="Voice input">▥</button><button class="ai-round-action" id="aiMoreButton" type="button" aria-label="More options">⋮</button></div></header>
- <div class="ai-more-panel" id="aiMorePanel"><p>MORE FROM DAMARUN AI</p><button type="button" id="aiSavePrompt">＋ Save current message as prompt</button><button type="button" id="aiOpenLibrary">▤ Open Prompt Library</button><button type="button" id="aiUpgrade">★ Upgrade to Premium</button><p id="aiMoreStatus">Tools and connected plugins will appear here as they are enabled.</p></div>
+ <div class="ai-more-panel" id="aiMorePanel"><p>MORE FROM DAMARUN AI</p><button type="button" id="aiSavePrompt">＋ Save current message as prompt</button><button type="button" id="aiOpenLibrary">▤ Open Prompt Library</button><button type="button" id="aiUpgrade">★ Upgrade to Premium</button><button type="button" id="aiExportChat">↓ Export this conversation</button><button type="button" id="aiDeleteChat">⌫ Delete this conversation</button><p id="aiMoreStatus">Tools and connected plugins will appear here as they are enabled.</p></div>
  <div class="ai-chat-wrap" id="aiChatWrap">
   <div class="ai-welcome"><div class="ai-orb">D</div><h1>What shall we <em>build today?</em></h1><p>One assistant for learning, planning, coding guidance and creating digital projects. Tell DAMARUN AI what you want to achieve.</p></div>
   <div class="ai-chat-history" id="aiChatHistory" aria-live="polite"></div>
@@ -382,6 +382,25 @@ $("aiMoreButton")?.addEventListener("click",()=>{$("aiMorePanel")?.classList.tog
 $("aiSavePrompt")?.addEventListener("click",()=>{const text=chatInput.value.trim()||[...chatHistory].reverse().find(m=>m.role==="user")?.content;if(!text){$("aiMoreStatus").textContent="Type a prompt first, or send a message to save it.";return;}try{const key="damarun_prompt_library_v1_"+(signedInUser?.id||"guest");const items=JSON.parse(localStorage.getItem(key)||"[]");items.unshift({prompt:text,savedAt:Date.now()});localStorage.setItem(key,JSON.stringify(items.slice(0,100)));$("aiMoreStatus").textContent="Prompt saved in this browser's Library."; }catch(e){$("aiMoreStatus").textContent="Could not save this prompt on this device."; }});
 $("aiOpenLibrary")?.addEventListener("click",()=>openWorkspacePage("./prompt-library.html","Prompt Library"));
 $("aiUpgrade")?.addEventListener("click",()=>openWorkspacePage("./premium.html","Premium"));
+$("aiExportChat")?.addEventListener("click",()=>{
+ if(!chatHistory.length){$("aiMoreStatus").textContent="This conversation is empty.";return;}
+ const transcript=chatHistory.map(m=>(m.role==="user"?"YOU":"DAMARUN AI")+"\\n"+m.content).join("\\n\\n");
+ const blob=new Blob([transcript],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),link=document.createElement("a");
+ const current=savedChats.find(x=>x.id===activeChatId);
+ link.href=url;link.download=((current?.title||"damarun-conversation").replace(/[^a-z0-9-_]+/gi,"-").slice(0,48)||"damarun-conversation")+".txt";
+ document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ $("aiMoreStatus").textContent="Conversation exported as a text file.";
+});
+$("aiDeleteChat")?.addEventListener("click",()=>{
+ if(!activeChatId)return;
+ const current=savedChats.find(x=>x.id===activeChatId);
+ if(!confirm("Delete this conversation from this browser?"))return;
+ savedChats=savedChats.filter(x=>x.id!==activeChatId);
+ chatHistory.length=0;chatLog.replaceChildren();
+ if(savedChats.length){const next=savedChats.slice().sort((a,b)=>b.updatedAt-a.updatedAt)[0];activeChatId=next.id;chatHistory.push(...(next.messages||[]));chatHistory.forEach(m=>addChatMessage(m.role,m.content));}
+ else{activeChatId="chat_"+Date.now();savedChats.push({id:activeChatId,title:"New conversation",messages:[],updatedAt:Date.now()});}
+ persistChat();renderChatList();$("aiMoreStatus").textContent="Conversation deleted from this device.";
+});
 document.addEventListener("click",e=>{if(!$("aiMorePanel")?.contains(e.target)&&e.target!==$("aiMoreButton"))$("aiMorePanel")?.classList.remove("open");});
 
 if(signedInUser){$("aiUserLabel").textContent="Welcome, "+(signedInUser.name||"student");}
