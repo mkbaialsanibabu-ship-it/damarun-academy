@@ -19,14 +19,6 @@
 /* Unified DAMARUN AI workspace */
 .ai-command-panel{margin:0 0 16px;border:1px solid #5b4825;background:linear-gradient(145deg,#17150f,#0c0c0b);border-radius:16px;overflow:hidden}.ai-command-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 16px;border-bottom:1px solid #393225}.ai-command-head strong{font:800 15px Manrope,sans-serif;letter-spacing:.02em}.ai-command-head small{display:block;color:#b9a36e;font-size:9px;letter-spacing:.12em;margin-top:4px}.ai-command-body{padding:16px}.ai-command-row{display:flex;gap:10px;flex-wrap:wrap}.ai-command-row select{flex:1;min-width:190px;background:#0b0b0a;border:1px solid #514326;color:#f5f1e8;padding:12px;font:12px 'DM Sans',sans-serif;border-radius:8px}.ai-command-body textarea{width:100%;min-height:105px;resize:vertical;background:#0b0b0a;border:1px solid #514326;color:#f5f1e8;padding:13px;font:12px/1.7 'DM Sans',sans-serif;border-radius:8px;margin:12px 0}.ai-command-result{display:none;white-space:pre-wrap;overflow-wrap:anywhere;background:#090909;border:1px solid #393225;color:#e8e0d0;padding:14px;font:12px/1.8 'DM Sans',sans-serif;margin:12px 0 0;border-radius:8px}.plugin-drawer{display:none;padding:14px 16px;border-top:1px solid #393225;background:#10100e}.plugin-drawer.open{display:block}.plugin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.plugin-link{display:block;padding:12px;border:1px solid #393225;border-radius:9px;color:#f4e8c9;text-decoration:none;font-size:12px}.plugin-link span{display:block;color:#958b78;font-size:10px;margin-top:4px}@media(max-width:600px){.ai-command-head{align-items:flex-start}.plugin-grid{grid-template-columns:1fr}.ai-command-row button{width:100%}}
 
-.image-generator-panel{margin:0 0 16px;border:1px solid #5b4825;background:linear-gradient(145deg,#17150f,#0c0c0b);border-radius:14px;padding:15px}
-.image-generator-panel h3{font:800 13px Manrope,sans-serif;color:#f0d18a;margin:0 0 6px}
-.image-generator-panel p{font-size:10px;color:#a79d89;line-height:1.6;margin:0 0 10px}
-.image-generator-controls{display:flex;gap:8px;flex-wrap:wrap}
-.image-generator-controls input{flex:1;min-width:180px;background:#090909;border:1px solid #514326;color:#f5f1e8;padding:11px;border-radius:7px;font:12px 'DM Sans',sans-serif}
-.generated-image-preview{display:none;max-width:100%;width:min(100%,420px);max-height:420px;object-fit:contain;background:#080808;border:1px solid #514326;border-radius:10px;margin:14px auto 0}
-.image-generator-actions{display:none;gap:8px;flex-wrap:wrap;margin-top:10px}
-.image-generator-status{display:block;color:#bca56e;font-size:10px;margin-top:9px;min-height:15px}
 
 </style></head>
 <body>
@@ -41,15 +33,6 @@
   <textarea id="aiUnifiedPrompt" maxlength="1800" placeholder="Tell DAMARUN AI what you want to learn, fix, or build..."></textarea>
   <div id="aiUnifiedStatus" role="status" aria-live="polite" style="color:#bca56e;font-size:11px">One AI assistant for learning, code review, and building websites or mobile web apps.</div>
   <pre id="aiUnifiedResult" class="ai-command-result" aria-live="polite"></pre>
-
-  <section class="image-generator-panel" aria-label="DAMARUN AI image generator">
-   <h3>✧ DAMARUN AI IMAGE GENERATOR</h3>
-   <p>Create realistic product photos, business visuals, portraits and creative images. Generated images can be previewed, downloaded or inserted into your HTML.</p>
-   <div class="image-generator-controls"><input id="imagePrompt" maxlength="1200" type="text" placeholder="Describe the image you want to create..."><button class="studio-btn primary" id="generateImageBtn" type="button">✧ Generate image</button></div>
-   <span class="image-generator-status" id="imageGeneratorStatus" role="status" aria-live="polite">Premium students can generate images using Gemini.</span>
-   <img id="generatedImagePreview" class="generated-image-preview" alt="AI generated image preview">
-   <div class="image-generator-actions" id="generatedImageActions"><button class="studio-btn" id="insertGeneratedImageBtn" type="button">＋ Insert into HTML</button><button class="studio-btn" id="downloadGeneratedImageBtn" type="button">↓ Download image</button></div>
-  </section>
  </div>
  <div class="plugin-drawer" id="pluginsDrawer"><strong style="font-size:12px;color:#e8cf91">WORKSPACE TOOLS</strong><p style="font-size:10px;color:#a79d89;line-height:1.6">Open your external tools here. Secure in-platform account connections will be added separately and will ask for your permission.</p><div class="plugin-grid"><a class="plugin-link" href="https://github.com/" target="_blank" rel="noopener">GitHub<span>Code repositories and collaboration ↗</span></a><a class="plugin-link" href="https://www.canva.com/" target="_blank" rel="noopener">Canva<span>Designs, logos and presentations ↗</span></a><a class="plugin-link" href="https://dash.cloudflare.com/" target="_blank" rel="noopener">Cloudflare<span>Hosting and deployment ↗</span></a><a class="plugin-link" href="https://www.notion.so/" target="_blank" rel="noopener">Notion<span>Notes and project planning ↗</span></a></div></div>
 </section>
@@ -279,37 +262,6 @@ $("aiUnifiedSend").addEventListener("click",async()=>{
 });
 
 
-let generatedImageDataUrl="";
-$("generateImageBtn").addEventListener("click",async()=>{
- const prompt=$("imagePrompt").value.trim(),button=$("generateImageBtn"),label=$("imageGeneratorStatus"),preview=$("generatedImagePreview"),actions=$("generatedImageActions");
- if(!prompt){label.textContent="Please describe the image first.";return;}
- button.disabled=true;preview.style.display="none";actions.style.display="none";label.textContent="DAMARUN is creating your image. This may take a little time…";
- try{
-  const authClient=await getAuthClient();
-  const tokenResult=await authClient.auth.token();
-  const token=typeof tokenResult==="string"?tokenResult:(tokenResult?.data?.token||tokenResult?.token||null);
-  if(!token)throw new Error("Sign in with Google and activate Premium to generate images.");
-  const response=await fetch("/api/image",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({prompt})});
-  const data=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(data.error||"Image generation failed ("+response.status+").");
-  if(!data.image||!data.mimeType)throw new Error("The image service returned no usable image.");
-  generatedImageDataUrl="data:"+data.mimeType+";base64,"+data.image;
-  preview.src=generatedImageDataUrl;preview.style.display="block";actions.style.display="flex";
-  label.textContent="Image created. Preview it, download it, or insert it into your HTML.";
- }catch(error){label.textContent=error.message||"Could not generate the image. Please try again.";}
- finally{button.disabled=false;}
-});
-$("insertGeneratedImageBtn").addEventListener("click",()=>{
- if(!generatedImageDataUrl)return;
- const alt=$("imagePrompt").value.trim().replace(/[<>&"]/g,"").slice(0,120)||"AI generated image";
- const snippet='<img src="'+generatedImageDataUrl+'" alt="'+alt+'" style="max-width:100%;height:auto;display:block;border-radius:12px;">';
- const editor=$("htmlEditor");editor.value=editor.value+"\n"+snippet;switchTab("html");runProject();
- $("imageGeneratorStatus").textContent="Image inserted into HTML. Save your project; embedded images can make it a large file.";
-});
-$("downloadGeneratedImageBtn").addEventListener("click",()=>{
- if(!generatedImageDataUrl)return;
- const link=document.createElement("a");link.href=generatedImageDataUrl;link.download="damarun-ai-image.png";document.body.append(link);link.click();link.remove();
-});
 
 loadCode(starter);$("saveName").value="My first website";
 try{const authClient=await getAuthClient();const sessionResult=await authClient.auth.getSession();const sessionData=sessionResult?.data||{};const signedInUser=sessionData.user||sessionData.session?.user;if(signedInUser?.id)projectStorageKey="damarun_project_studio_"+signedInUser.id+"_v1";}catch(error){}
