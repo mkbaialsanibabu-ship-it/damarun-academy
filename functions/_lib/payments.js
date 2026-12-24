@@ -1,31 +1,21 @@
 import { neon } from "@neondatabase/serverless";
+import { createRemoteJWKSet, jwtVerify } from "jose";
 
 const AUTH_JWKS_URL = "https://ep-wispy-mud-bjemc8t9.neonauth.c-3.eu-west-2.aws.neon.tech/damarun_academy/auth/.well-known/jwks.json";
 
-function decodeBase64Url(value) {
-  const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
-  const padded = normalized + "=".repeat((4 - normalized.length % 4) % 4);
-  return Uint8Array.from(atob(padded), c => c.charCodeAt(0));
-}
+const jwks = createRemoteJWKSet(new URL(AUTH_JWKS_URL));
 
 export async function authenticateStudent(request) {
-  const token = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").trim();
+  const token = (request.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "").trim();
   if (!token) throw new Error("Please sign in with Google before continuing.");
-  const parts = token.split(".");
-  if (parts.length !== 3) throw new Error("Your session is invalid. Please sign in again.");
-  const header = JSON.parse(new TextDecoder().decode(decodeBase64Url(parts[0])));
-  const claims = JSON.parse(new TextDecoder().decode(decodeBase64Url(parts[1])));
-  if (header.alg !== "RS256" || !header.kid) throw new Error("Your session could not be verified.");
-  if (!claims.sub || !claims.email || !claims.exp || claims.exp * 1000 <= Date.now()) throw new Error("Your session has expired. Please sign in again.");
-  const jwksResponse = await fetch(AUTH_JWKS_URL, { headers: { Accept: "application/json" } });
-  if (!jwksResponse.ok) throw new Error("Could not verify your sign-in. Please try again.");
-  const jwks = await jwksResponse.json();
-  const jwk = (jwks.keys || []).find(key => key.kid === header.kid);
-  if (!jwk) throw new Error("Your sign-in key is no longer valid. Please sign in again.");
-  const publicKey = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
-  const valid = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", publicKey, decodeBase64Url(parts[2]), new TextEncoder().encode(parts[0] + "." + parts[1]));
-  if (!valid) throw new Error("Your sign-in could not be verified.");
-  return { id: String(claims.sub), email: String(claims.email), name: String(claims.name || claims.email) };
+  let payload;
+  try {
+    ({ payload } = await jwtVerify(token, jwks, { algorithms: ["RS256", "ES256", "EdDSA"] }));
+  } catch {
+    throw new Error("Your session is invalid or expired. Please sign in again.");
+  }
+  if (!payload.sub || !payload.email) throw new Error("Your session does not contain a valid student account.");
+  return { id: String(payload.sub), email: String(payload.email), name: String(payload.name || payload.email) };
 }
 
 export function getPaymentDb(env) {
@@ -63,7 +53,7 @@ export async function activateVerifiedPayment(sql, transaction) {
     ON CONFLICT (user_id) DO UPDATE
       SET premium_active = true,
           approved_at = now(),
-          approved_by = 'flutterwave-payment'
+          approved_by = NULL
     RETURNING user_id
   `;
   if (!rows.length) throw new Error("No matching pending Premium payment was found.");
