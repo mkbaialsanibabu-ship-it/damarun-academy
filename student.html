@@ -441,15 +441,57 @@ chatSend.addEventListener("click",sendToDamarunAI);chatInput.addEventListener("k
 // Persistent chat history, prompt library shortcuts and the More menu.
 let CHAT_STORE_KEY="damarun_ai_chats_v1_guest";
 let savedChats=[];let activeChatId=null;
-function persistChat(){try{const item=savedChats.find(x=>x.id===activeChatId);if(item){item.messages=chatHistory.slice();item.updatedAt=Date.now();localStorage.setItem(CHAT_STORE_KEY,JSON.stringify(savedChats));renderChatList();}}catch(e){}}
+let cloudSaveTimer=null;
+async function getAIAuthToken(){
+ const result=await client.auth.token();
+ return typeof result==="string"?result:(result?.data?.token||result?.token||null);
+}
+async function syncCloudChats(){
+ if(!signedInUser)return;
+ try{
+  const token=await getAIAuthToken();if(!token)return;
+  const response=await fetch("/api/chats",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({conversations:savedChats.slice(0,30)})});
+  if(!response.ok)throw new Error("Cloud save failed");
+  setStatus("Your AI conversations are synced to your account.");
+ }catch(error){setStatus("Your conversations are saved on this device. Cloud sync will retry when available.");}
+}
+function persistChat(){
+ try{
+  const item=savedChats.find(x=>x.id===activeChatId);
+  if(item){
+   item.messages=chatHistory.slice();item.updatedAt=Date.now();
+   savedChats.sort((a,b)=>b.updatedAt-a.updatedAt);savedChats=savedChats.slice(0,30);
+   localStorage.setItem(CHAT_STORE_KEY,JSON.stringify(savedChats));renderChatList();
+   if(signedInUser){clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(syncCloudChats,650);}
+  }
+ }catch(e){}
+}
 function renderChatList(){const list=$("aiHistoryList");if(!list)return;list.replaceChildren();savedChats.slice().sort((a,b)=>b.updatedAt-a.updatedAt).slice(0,30).forEach(item=>{const b=document.createElement("button");b.type="button";b.textContent=item.title||"New conversation";b.className=item.id===activeChatId?"active":"";b.addEventListener("click",()=>loadChat(item.id));list.append(b);});if(!savedChats.length){const p=document.createElement("p");p.textContent="No conversations yet.";p.style.cssText="color:#777;font-size:10px;padding:8px";list.append(p);}}
 function startNewChat(){if(chatHistory.length)persistChat();activeChatId="chat_"+Date.now();chatHistory.length=0;chatLog.replaceChildren();savedChats.unshift({id:activeChatId,title:"New conversation",messages:[],updatedAt:Date.now()});persistChat();showAIHome();chatInput.focus();}
 function loadChat(id){const item=savedChats.find(x=>x.id===id);if(!item)return;activeChatId=id;chatHistory.length=0;chatHistory.push(...(item.messages||[]));chatLog.replaceChildren();chatHistory.forEach(m=>addChatMessage(m.role,m.content));renderChatList();showAIHome();}
-function initializeAIStorage(){
+async function initializeAIStorage(){
  CHAT_STORE_KEY="damarun_ai_chats_v1_"+(signedInUser?.id||"guest");
  try{const raw=localStorage.getItem(CHAT_STORE_KEY);savedChats=raw?JSON.parse(raw):[];if(!Array.isArray(savedChats))savedChats=[];}catch(e){savedChats=[];}
+ if(signedInUser){
+  try{
+   const token=await getAIAuthToken();
+   if(token){
+    const response=await fetch("/api/chats",{headers:{"Authorization":"Bearer "+token}});
+    if(response.ok){
+     const data=await response.json();
+     const merged=new Map(savedChats.map(item=>[item.id,item]));
+     for(const item of (data.conversations||[])){
+      const local=merged.get(item.id);
+      if(!local||Number(item.updatedAt)>Number(local.updatedAt))merged.set(item.id,item);
+     }
+     savedChats=[...merged.values()].sort((a,b)=>Number(b.updatedAt)-Number(a.updatedAt)).slice(0,30);
+     setStatus("Your AI conversation history is synced across your devices.");
+    }
+   }
+  }catch(error){setStatus("Showing saved conversations on this device. Cloud sync is temporarily unavailable.");}
+ }
  chatHistory.length=0;chatLog.replaceChildren();
- if(savedChats.length){const latest=savedChats.slice().sort((a,b)=>b.updatedAt-a.updatedAt)[0];activeChatId=latest.id;chatHistory.push(...(latest.messages||[]));chatHistory.forEach(m=>addChatMessage(m.role,m.content));}
+ if(savedChats.length){const latest=savedChats.slice().sort((a,b)=>Number(b.updatedAt)-Number(a.updatedAt))[0];activeChatId=latest.id;chatHistory.push(...(latest.messages||[]));chatHistory.forEach(m=>addChatMessage(m.role,m.content));}
  else{activeChatId="chat_"+Date.now();savedChats.push({id:activeChatId,title:"New conversation",messages:[],updatedAt:Date.now()});}
  renderChatList();persistChat();
 }
@@ -475,7 +517,8 @@ $("aiDeleteChat")?.addEventListener("click",()=>{
  chatHistory.length=0;chatLog.replaceChildren();
  if(savedChats.length){const next=savedChats.slice().sort((a,b)=>b.updatedAt-a.updatedAt)[0];activeChatId=next.id;chatHistory.push(...(next.messages||[]));chatHistory.forEach(m=>addChatMessage(m.role,m.content));}
  else{activeChatId="chat_"+Date.now();savedChats.push({id:activeChatId,title:"New conversation",messages:[],updatedAt:Date.now()});}
- persistChat();renderChatList();$("aiMoreStatus").textContent="Conversation deleted from this device.";
+ persistChat();renderChatList();$("aiMoreStatus").textContent="Conversation deleted.";
+ if(signedInUser){getAIAuthToken().then(token=>token&&fetch("/api/chats",{method:"DELETE",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({id:current?.id||""})})).catch(()=>{});}
 });
 document.addEventListener("click",e=>{if(!$("aiMorePanel")?.contains(e.target)&&e.target!==$("aiMoreButton"))$("aiMorePanel")?.classList.remove("open");});
 
