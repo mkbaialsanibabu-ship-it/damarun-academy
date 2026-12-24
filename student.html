@@ -75,8 +75,9 @@
  <button class="ai-side-action active" data-view="chat">✦ &nbsp; DAMARUN AI</button>
  <div class="ai-side-label">AI CAPABILITIES</div>
  <button class="ai-side-action" data-prompt="Teach me this topic step by step as a beginner: ">◉ &nbsp; AI Tutor & Mentor</button>
- <a class="ai-side-link" href="./project-studio.html">⌘ &nbsp; Build website / mobile app</a>
- <a class="ai-side-link" href="./project-studio.html">⌕ &nbsp; Check and fix my code</a>
+ <button class="ai-side-action" data-task="build">⌘ &nbsp; Build website / mobile app</button>
+ <button class="ai-side-action" data-task="fix">⌕ &nbsp; Check and fix my code</button>
+ <button class="ai-side-action" data-task="explain">◈ &nbsp; Explain my code</button>
  <a class="ai-side-link" href="./project-studio.html">▣ &nbsp; Project Studio & Preview</a>
  <a class="ai-side-link" href="./ai-development.html">✧ &nbsp; AI & No-Code learning</a>
  <div class="ai-side-label">ACADEMY MENU</div>
@@ -102,7 +103,7 @@
  <div class="ai-tools-view" id="aiToolsView"></div>
 </section></div>
 <main class="student-shell" id="legacyDashboard" style="display:none">
-<div class="student-top"><div><div class="eyebrow"><span></span><span>STUDENT DASHBOARD</span></div><h1>Welcome to your<br><em>learning space.</em></h1><p>Follow these three simple steps. Start with a lesson, ask for help when you need it, and build your first project.</p></div><div class="student-actions"><a class="button" href="./classroom.html?course=website-development-starter">Continue learning ↗</a><a class="button button-small" href="./auth.html?view=account" style="background:#25231e;color:#f0d18a">Account settings</a><a class="button button-small admin-dashboard-link" id="adminDashboardButton" href="./admin.html" hidden>♛ Admin Dashboard ↗</a></div></div>
+<div class="student-top"><div><div class="eyebrow"><span></span><span>STUDENT DASHBOARD</span></div><h1>Welcome to your<br><em>learning space.</em></h1><p>Follow these three simple steps. Start with a lesson, ask for help when you need it, and build your first project.</p></div><div class="student-actions"><a class="button" href="./classroom.html?course=website-development-starter">Continue learning ↗</a><a class="button button-small" href="./auth.html?view=account" style="background:#25231e;color:#f0d18a">Account settings</a><a class="button button-small admin-dashboard-link" id="legacyAdminDashboardButton" href="./admin.html" hidden>♛ Admin Dashboard ↗</a></div></div>
 <section class="student-panel student-wide" id="allAcademySections">
 <h2>All Academy Sections · Quick Access</h2>
 <p class="student-muted">Dukkan sassan makarantar suna nan. Danna maballin sashen da kake son shiga kai tsaye.</p>
@@ -206,7 +207,7 @@ try{
   try{const saved=localStorage.getItem(photoKey);if(saved)showPhoto(saved);}catch(error){}
   progressKey=signedInUser?"damarun_lesson_progress_"+signedInUser.id:"damarun_lesson_progress_guest_v1";
  if(signedInUser){
-  if((signedInUser.email||"").trim().toLowerCase()==="mkbaialsanibabu@gmail.com"){$("adminDashboardButton").hidden=false;}
+  if((signedInUser.email||"").trim().toLowerCase()==="mkbaialsanibabu@gmail.com"){$("adminDashboardButton").hidden=false;$("legacyAdminDashboardButton").hidden=false;}
   $("studentName").textContent=signedInUser.name||"Student";$("studentEmail").textContent=signedInUser.email||"";
   $("studentInitials").textContent=(signedInUser.name||signedInUser.email||"DA").trim().slice(0,2).toUpperCase();
   $("accountStatus").textContent="SIGNED-IN STUDENT";
@@ -263,13 +264,15 @@ async function loadGamification(){
 loadGamification();
 // One signed-in AI workspace: the sidebar routes to the academy's existing tools.
 const chatHistory=[];
+let nextAITask="chat";
 const chatInput=$("aiChatInput"),chatSend=$("aiChatSend"),chatLog=$("aiChatHistory");
 function addChatMessage(role,value){const node=document.createElement("div");node.className="ai-message "+role;node.textContent=value;chatLog.append(node);chatLog.scrollTop=chatLog.scrollHeight;return node;}
 function showAcademyDashboard(){const main=$("aiMain"),tools=$("aiToolsView"),dash=$("legacyDashboard");if(main.classList.contains("tools-mode")){main.classList.remove("tools-mode");tools.classList.remove("open");dash.style.display="none";}else{main.classList.add("tools-mode");tools.classList.add("open");dash.style.display="block";tools.replaceChildren(dash);}}
 document.querySelectorAll("[data-view]").forEach(button=>button.addEventListener("click",()=>{if(button.dataset.view==="tools"){showAcademyDashboard();}else{$("aiMain").classList.remove("tools-mode");$("aiToolsView").classList.remove("open");$("legacyDashboard").style.display="none";}}));
-document.querySelectorAll("[data-prompt]").forEach(button=>button.addEventListener("click",()=>{chatInput.value=button.dataset.prompt;chatInput.focus();$("aiMain").classList.remove("tools-mode");$("legacyDashboard").style.display="none";}));
+document.querySelectorAll("[data-prompt]").forEach(button=>button.addEventListener("click",()=>{nextAITask="mentor";chatInput.value=button.dataset.prompt;chatInput.focus();$("aiMain").classList.remove("tools-mode");$("aiToolsView").classList.remove("open");$("legacyDashboard").style.display="none";}));
+document.querySelectorAll("[data-task]").forEach(button=>button.addEventListener("click",()=>{nextAITask=button.dataset.task;const prompts={build:"Help me build a complete responsive website or mobile-friendly web app. Ask only for essential details, then generate working HTML, CSS and JavaScript.",fix:"I will paste my code. Find the errors, explain them simply, and show me the corrected code. Do not claim you ran or tested it.",explain:"I will paste my code. Explain what each important part does in beginner-friendly steps."};chatInput.value=prompts[nextAITask];chatInput.focus();$("aiMain").classList.remove("tools-mode");$("aiToolsView").classList.remove("open");$("legacyDashboard").style.display="none";$("aiSidebar").classList.remove("open");}));
 $("aiMenuToggle").addEventListener("click",()=>$("aiSidebar").classList.toggle("open"));
-async function sendToDamarunAI(){const prompt=chatInput.value.trim();if(!prompt)return;if(!signedInUser){addChatMessage("assistant","Please sign in with Google to use DAMARUN AI.");return;}chatInput.value="";addChatMessage("user",prompt);const waiting=addChatMessage("assistant","DAMARUN AI is thinking…");chatSend.disabled=true;try{const tokenResult=await client.auth.token();const token=typeof tokenResult==="string"?tokenResult:(tokenResult?.data?.token||tokenResult?.token||null);if(!token)throw new Error("Your session expired. Please sign in again.");const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8","Authorization":"Bearer "+token},body:JSON.stringify({messages:[...chatHistory,{role:"user",content:prompt}],replyLanguage:(window.DAMARUN_LANGUAGE?.get?.()==="ha"?"Hausa":"English"),learnerProfile:{level:"Beginner",subject:"Web and mobile app development, AI and no-code",goal:"Learn and build useful digital products",learningStyle:"Step-by-step"}})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"AI request failed ("+response.status+").");const reply=data.reply||"DAMARUN AI returned an empty response.";waiting.textContent=reply;chatHistory.push({role:"user",content:prompt},{role:"assistant",content:reply});while(chatHistory.length>16)chatHistory.shift();}catch(error){waiting.textContent=error.message||"Could not connect to DAMARUN AI. Please try again.";}finally{chatSend.disabled=false;chatInput.focus();}}
+async function sendToDamarunAI(){const prompt=chatInput.value.trim();if(!prompt)return;if(!signedInUser){addChatMessage("assistant","Please sign in with Google to use DAMARUN AI.");return;}chatInput.value="";addChatMessage("user",prompt);const waiting=addChatMessage("assistant","DAMARUN AI is thinking…");chatSend.disabled=true;try{const tokenResult=await client.auth.token();const token=typeof tokenResult==="string"?tokenResult:(tokenResult?.data?.token||tokenResult?.token||null);if(!token)throw new Error("Your session expired. Please sign in again.");const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8","Authorization":"Bearer "+token},body:JSON.stringify({messages:[...chatHistory,{role:"user",content:prompt}],taskType:nextAITask==="build"?"website_generation":nextAITask==="mentor"?"mentor":"chat",replyLanguage:(window.DAMARUN_LANGUAGE?.get?.()==="ha"?"Hausa":"English"),learnerProfile:{level:"Beginner",subject:"Web and mobile app development, AI and no-code",goal:"Learn and build useful digital products",learningStyle:"Step-by-step"}})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"AI request failed ("+response.status+").");const reply=data.reply||"DAMARUN AI returned an empty response.";waiting.textContent=reply;chatHistory.push({role:"user",content:prompt},{role:"assistant",content:reply});while(chatHistory.length>16)chatHistory.shift();nextAITask="chat";}catch(error){waiting.textContent=error.message||"Could not connect to DAMARUN AI. Please try again.";}finally{chatSend.disabled=false;chatInput.focus();}}
 chatSend.addEventListener("click",sendToDamarunAI);chatInput.addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendToDamarunAI();}});
 if(signedInUser){$("aiUserLabel").textContent="Welcome, "+(signedInUser.name||"student");}
 
