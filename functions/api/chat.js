@@ -81,6 +81,27 @@ export async function onRequestPost({ request, env }) {
       for (const file of attachments) contents[contents.length - 1].parts.push({ inlineData: { mimeType: file.mimeType, data: file.data } });
     }
     const latestQuestion = messages.filter(m => m && m.role === "user" && typeof m.content === "string").slice(-1)[0]?.content || "";
+    // Explicit read-only GitHub access; the token remains server-side.
+    const githubRead = /^\s*GitHub\s+read\s*:\s*(.+?)\s*$/i.exec(latestQuestion);
+    if (githubRead) {
+      const githubToken = env.GITHUB_TOKEN;
+      if (!githubToken) return Response.json({ reply: "Ba a saita GITHUB_TOKEN a Cloudflare Pages Secrets ba tukuna." });
+      const filePath = githubRead[1].trim().replace(/^\/+/, "");
+      if (!filePath || filePath.includes("..") || filePath.length > 240) return Response.json({ reply: "Hanyar file ba ta inganta ba. Ka bayar da path kamar functions/api/chat.js." });
+      const githubResponse = await fetch("https://api.github.com/repos/mkbaialsanibabu-ship-it/damarun-academy/contents/" + filePath.split("/").map(encodeURIComponent).join("/"), {
+        headers: { "Authorization": "Bearer " + githubToken, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "DAMARUN-AI" }
+      });
+      if (!githubResponse.ok) {
+        const status = githubResponse.status;
+        const message = status === 401 ? "GitHub token bai inganta ba ko ya ƙare." : status === 403 ? "GitHub ya hana izini. Duba Repository access = damarun-academy da Contents permission." : status === 404 ? "Ba a sami file ɗin ba, ko token ba shi da damar shiga repo." : "GitHub ya dawo da kuskure (HTTP " + status + ").";
+        return Response.json({ reply: message });
+      }
+      const fileData = await githubResponse.json();
+      if (fileData.type !== "file" || !fileData.content) return Response.json({ reply: "Wannan path ɗin ba file ba ne ko babu abin da za a karanta." });
+      let decoded = "";
+      try { decoded = atob(fileData.content.replace(/\n/g, "")); } catch { return Response.json({ reply: "An samu file amma an kasa karanta encoding ɗinsa." }); }
+      return Response.json({ reply: "An karanta file cikin nasara: " + filePath + "\n\n" + decoded.slice(0, 14000) });
+    }
     const wantsLiveSearch = /\b(search (the )?web|web search|bincika (intanet|yanar gizo)|nemo (sabbin|sabon|labarai|farashi|bayani)|latest|current|today|right now|breaking news|news|price of|weather|exchange rate|2026|2027)\b/i.test(latestQuestion);
     let webSearchContext = "";
     let webSearchStatus = null;
