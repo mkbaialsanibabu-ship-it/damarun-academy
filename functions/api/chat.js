@@ -5,7 +5,7 @@ export async function onRequestOptions() {
   return new Response(null, {
     status: 204,
     headers: {
-      "Access-Control-Allow-Origin": "https://damarun-academy.pages.dev",
+      "Access-Control-Allow-Origin": "*",
       "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type, Authorization"
     }
@@ -46,7 +46,8 @@ export async function onRequestPost({ request, env }) {
     const explicitLanguage = /\bin\s+(simple\s+)?(English|Hausa|Arabic|French|Spanish)\b/i.exec(latestQuestion)?.[2];
     const allowedLanguages = ["Hausa", "English", "Arabic", "French", "Spanish"];
     const selectedLanguage = allowedLanguages.includes(body.replyLanguage) ? body.replyLanguage : "the same language as the user";
-    const requestedLanguage = explicitLanguage || selectedLanguage;
+    const hasHausaSignals = /\\b(ina|kana|kina|kake|yaya|me|wane|wace|wannan|wannan|don|saboda|amma|idan|ba|kuwa|nagode|wallahi|hausa)\\b/i.test(latestQuestion);
+    const requestedLanguage = explicitLanguage || (hasHausaSignals ? "Hausa" : selectedLanguage);
     const profile = body.learnerProfile && typeof body.learnerProfile === "object" ? body.learnerProfile : {};
     const level = ["Beginner", "Intermediate", "Advanced"].includes(profile.level) ? profile.level : "Beginner";
     const goal = typeof profile.goal === "string" ? profile.goal.slice(0, 180) : "";
