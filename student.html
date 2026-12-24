@@ -258,6 +258,7 @@ $("removePhoto").addEventListener("click",async()=>{
   localPhoto(null);showPhoto(null);$("photoInput").value="";
  }catch(error){setStatus("Could not remove the account photo. Please try again.");}
 });
+async function initializeStudent(){
 try{
  const {data,error}=await client.auth.getSession();if(error)throw error;
  signedInUser=data?.user||null;
@@ -320,6 +321,9 @@ async function loadGamification(){
  }catch(error){status.textContent="Rewards could not load right now. Your lesson progress is still available.";}
 }
 loadGamification();
+
+}
+initializeStudent();
 // One signed-in AI workspace: the sidebar routes to the academy's existing tools.
 const chatHistory=[];
 let nextAITask="chat";
