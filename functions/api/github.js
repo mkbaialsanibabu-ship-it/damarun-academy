@@ -68,15 +68,40 @@ export async function onRequestPost({ request, env }) {
     const path = body.path;
     if (path.endsWith("/") || path.includes(":")) return json({ error: "Wannan file path bai dace ba." }, 400);
 
+    const repoCheck = await fetch("https://api.github.com/repos/" + REPO, {
+      headers: {
+        "Accept": "application/vnd.github+json",
+        "Authorization": "Bearer " + githubToken,
+        "X-GitHub-Api-Version": "2022-11-28"
+      }
+    });
+    if (!repoCheck.ok) {
+      const checkBody = await repoCheck.json().catch(() => ({}));
+      const details = JSON.stringify({
+        message: checkBody.message || null,
+        errors: checkBody.errors || null,
+        documentation_url: checkBody.documentation_url || null,
+        request_id: repoCheck.headers.get("x-github-request-id"),
+        rate_limit_remaining: repoCheck.headers.get("x-ratelimit-remaining")
+      }).slice(0, 700);
+      return json({ error: "GITHUB_REPO_PREFLIGHT_2026-12-24: GitHub ya hana token damar ganin repo (HTTP " + repoCheck.status + "). Bayani: " + details + " Duba token approval, repository access, da GITHUB_TOKEN secret na Production." }, 502);
+    }
+
     const getResponse = await githubRequest(githubToken, path);
     const fileData = await getResponse.json().catch(() => ({}));
     if (!getResponse.ok) {
       const ghStatus = getResponse.status;
-      const ghMessage = String(fileData.message || "").slice(0, 180);
-      if (ghStatus === 401) return json({ error: "GITHUB_DIAGNOSTIC_2026-12-24: GitHub ya ƙi token (HTTP 401). Token ɗin ba daidai ba ne, ya ƙare, ko an soke shi. Ka sake duba GITHUB_TOKEN a Production." }, 502);
-      if (ghStatus === 403) return json({ error: "GITHUB_DIAGNOSTIC_2026-12-24: GitHub ya hana izini (HTTP 403). Dalili daga GitHub: " + (ghMessage || "Ba a bayar da ƙarin bayani ba.") + " Tabbatar token yana da damar Contents: Read and write kuma yana da damar wannan repo." }, 502);
-      if (ghStatus === 404) return json({ error: "GitHub bai ga repo ko file ba (HTTP 404). Tabbatar token ɗin yana da damar shiga mkbaialsanibabu-ship-it/damarun-academy kuma path ɗin daidai ne. " + ghMessage }, 404);
-      return json({ error: "GitHub API error (HTTP " + ghStatus + "): " + ghMessage }, 502);
+      const details = JSON.stringify({
+        message: fileData.message || null,
+        errors: fileData.errors || null,
+        documentation_url: fileData.documentation_url || null,
+        request_id: getResponse.headers.get("x-github-request-id"),
+        rate_limit_remaining: getResponse.headers.get("x-ratelimit-remaining")
+      }).slice(0, 700);
+      if (ghStatus === 401) return json({ error: "GITHUB_DIAGNOSTIC_2026-12-24: GitHub ya ƙi token (HTTP 401). " + details + " Duba GITHUB_TOKEN a Production." }, 502);
+      if (ghStatus === 403) return json({ error: "GITHUB_CONTENTS_FORBIDDEN_2026-12-24: GitHub ya hana karanta file (HTTP 403). " + details + " Idan repo check ya yi nasara, matsalar tana kan Contents permission ko policy na token." }, 502);
+      if (ghStatus === 404) return json({ error: "GitHub bai ga repo ko file ba (HTTP 404). Tabbatar path ɗin daidai ne. " + details }, 404);
+      return json({ error: "GitHub API error (HTTP " + ghStatus + "): " + details }, 502);
     }
     if (Array.isArray(fileData) || fileData.type !== "file" || fileData.encoding !== "base64") {
       return json({ error: "Wannan ba text file ba ne. A tura cikakken file path na text file." }, 400);
