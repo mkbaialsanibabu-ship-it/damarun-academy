@@ -462,9 +462,9 @@ async function runGitHubCommand(command, token){
  const response=await fetch("/api/github",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify(command)});
  const data=await response.json().catch(()=>({}));
  if(!response.ok)throw new Error(data.error||"GitHub action failed.");
- if(command.action==="read")return "GITHUB FILE: "+data.path+"\\n\\n"+data.content;
+ if(command.action==="read")return "GITHUB FILE: "+data.path+"\n\n"+data.content;
  if(data.changed===false)return "Ba a yi wani canji ba: "+data.message;
- return "An gyara file: "+data.path+"\\n"+data.message+"\\nCommit: "+(data.commit||"saved");
+ return "An gyara file: "+data.path+"\n"+data.message+"\nCommit: "+(data.commit||"saved");
 }
 async function sendToDamarunAI(){
  const prompt=chatInput.value.trim();
@@ -473,7 +473,7 @@ async function sendToDamarunAI(){
  const files=selectedAIFiles.slice();
  const userPrompt=prompt||(files.length?"Please inspect the attached file(s) and explain what you find.":"");
  chatInput.value="";
- addChatMessage("user",userPrompt+(files.length?"\\n[Attached: "+files.map(f=>f.name).join(", ")+"]":""));
+ addChatMessage("user",userPrompt+(files.length?"\n[Attached: "+files.map(f=>f.name).join(", ")+"]":""));
  const waiting=addChatMessage("assistant","DAMARUN AI is thinking…");
  chatSend.disabled=true;
  try{
@@ -509,8 +509,8 @@ async function sendToDamarunAI(){
   const activeConversation=savedChats.find(x=>x.id===activeChatId);
   if(generatedArtifact&&activeConversation){activeConversation.builderArtifact=generatedArtifact;attachBuilderArtifact(waiting,generatedArtifact);}
 
-  if(data.imageQuota?.used!==undefined)waiting.textContent+="\\n\\nFree image allowance: "+data.imageQuota.used+"/10 used in the last 24 hours.";
-  if(data.imageQuota?.unlimited)waiting.textContent+="\\n\\nPremium image uploads: unlimited.";
+  if(data.imageQuota?.used!==undefined)waiting.textContent+="\n\nFree image allowance: "+data.imageQuota.used+"/10 used in the last 24 hours.";
+  if(data.imageQuota?.unlimited)waiting.textContent+="\n\nPremium image uploads: unlimited.";
   chatHistory.push({role:"user",content:userPrompt+(files.length?" [Attached: "+files.map(f=>f.name).join(", ")+"]":"")},{role:"assistant",content:reply});
   while(chatHistory.length>16)chatHistory.shift();
   selectedAIFiles=[];renderAIAttachments();
@@ -589,7 +589,7 @@ $("aiOpenLibrary")?.addEventListener("click",()=>openWorkspacePage("./prompt-lib
 $("aiUpgrade")?.addEventListener("click",()=>openWorkspacePage("./premium.html","Premium"));
 $("aiExportChat")?.addEventListener("click",()=>{
  if(!chatHistory.length){$("aiMoreStatus").textContent="This conversation is empty.";return;}
- const transcript=chatHistory.map(m=>(m.role==="user"?"YOU":"DAMARUN AI")+"\\n"+m.content).join("\\n\\n");
+ const transcript=chatHistory.map(m=>(m.role==="user"?"YOU":"DAMARUN AI")+"\n"+m.content).join("\n\n");
  const blob=new Blob([transcript],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),link=document.createElement("a");
  const current=savedChats.find(x=>x.id===activeChatId);
  link.href=url;link.download=((current?.title||"damarun-conversation").replace(/[^a-z0-9-_]+/gi,"-").slice(0,48)||"damarun-conversation")+".txt";
