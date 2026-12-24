@@ -40,6 +40,8 @@ export async function onRequestPost({ request, env }) {
     if (!contents.length || contents[contents.length - 1].role !== "user") {
       return Response.json({ error: "Send a user message." }, { status: 400 });
     }
+    const total = contents.reduce((n, m) => n + m.parts[0].text.length, 0);
+    if (total > 18000) return Response.json({ error: "Please shorten your message and try again." }, { status: 413 });
     const rawAttachments = Array.isArray(body.attachments) ? body.attachments : [];
     if (rawAttachments.length > 5) return Response.json({ error: "Attach up to 5 files per message." }, { status: 400 });
     const allowedMimeTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf"]);
@@ -96,8 +98,6 @@ export async function onRequestPost({ request, env }) {
     const isCodeExplanation = body.taskType === "code_explanation";
     const isCodeReview = body.taskType === "code_review";
     const systemInstruction = BASE_SYSTEM + " Reply in " + requestedLanguage + ". An explicit language request in the latest user message overrides the interface setting. Support Hausa, English, Arabic and other languages." + learnerContext + (isMentor ? " You are in personal mentor mode. Explain concepts in small numbered steps, connect each explanation to the supplied project code, give one short practical exercise, and finish with one check-for-understanding question. Never claim you edited, ran, or tested the project." : "") + (isWebsiteGeneration ? " This is a website code-generation task. Output exactly three fenced code blocks in this order: html, css, javascript. The HTML block must contain body content only. Produce complete working code, not explanations or placeholders." : "") + (isCodeFix ? " This is a code debugging task. Inspect the code the learner provides, identify concrete errors, explain why they occur, and return corrected code in clearly labelled fenced code blocks. Never claim you executed or tested it." : "") + (isCodeExplanation ? " This is a code explanation task. Explain the learner-provided code section by section in beginner-friendly language, with short examples. Do not claim you executed it." : "") + (isCodeReview ? " This is a code review task. Review only the code supplied. Report concrete bugs, security and accessibility risks, mobile responsiveness issues, and practical improvements. Separate confirmed issues from suggestions. Never claim to have executed or tested the code. Do not rewrite the whole project unless explicitly requested." : "");
-    const total = contents.reduce((n, m) => n + m.parts[0].text.length, 0);
-    if (total > 18000) return Response.json({ error: "Please shorten your message and try again." }, { status: 413 });
     const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + encodeURIComponent(key), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
