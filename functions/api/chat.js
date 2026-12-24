@@ -46,7 +46,7 @@ export async function onRequestPost({ request, env }) {
     const explicitLanguage = /\bin\s+(simple\s+)?(English|Hausa|Arabic|French|Spanish)\b/i.exec(latestQuestion)?.[2];
     const allowedLanguages = ["Hausa", "English", "Arabic", "French", "Spanish"];
     const selectedLanguage = allowedLanguages.includes(body.replyLanguage) ? body.replyLanguage : "the same language as the user";
-    const hasHausaSignals = /\\b(ina|kana|kina|kake|yaya|me|wane|wace|wannan|wannan|don|saboda|amma|idan|ba|kuwa|nagode|wallahi|hausa)\\b/i.test(latestQuestion);
+    const hasHausaSignals = /\b(ina|kana|kina|kake|yaya|me|wane|wace|wannan|wannan|don|saboda|amma|idan|ba|kuwa|nagode|wallahi|hausa)\b/i.test(latestQuestion);
     const requestedLanguage = explicitLanguage || (hasHausaSignals ? "Hausa" : selectedLanguage);
     const profile = body.learnerProfile && typeof body.learnerProfile === "object" ? body.learnerProfile : {};
     const level = ["Beginner", "Intermediate", "Advanced"].includes(profile.level) ? profile.level : "Beginner";
