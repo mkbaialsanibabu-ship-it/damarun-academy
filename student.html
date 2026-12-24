@@ -165,6 +165,7 @@ body{background:#000!important;color:#f5f5f5!important}
 <aside class="ai-sidebar" id="aiSidebar"><button class="ai-sidebar-close" id="aiSidebarClose" type="button" aria-label="Close menu">×</button>
  <div class="ai-side-brand">D DAMARUN AI<small>ONE AI · ONE WORKSPACE</small></div>
  <div class="ai-conversation-tools"><button type="button" class="primary" id="aiNewChat">＋ &nbsp; New chat</button></div>
+ <button type="button" class="ai-side-action" id="aiSidebarMore">☷ &nbsp; More · AI tools</button>
  <div class="ai-side-label">CHAT HISTORY</div>
  <div class="ai-history-list" id="aiHistoryList"><p style="color:#777;font-size:10px;padding:8px">Your saved chats will appear here.</p></div>
  <button type="button" class="ai-side-action" id="aiLogout" style="margin-top:auto;border-top:1px solid #333;border-radius:0;padding-top:16px;color:#e7b6a9">↪ &nbsp; Log out</button>
@@ -528,6 +529,7 @@ async function initializeAIStorage(){
 $("aiLogout")?.addEventListener("click",async()=>{const button=$("aiLogout");button.disabled=true;button.textContent="Signing out…";try{await client.auth.signOut();window.location.replace("./auth.html");}catch(error){button.disabled=false;button.textContent="↪  Log out";addChatMessage("assistant","Could not sign out: "+(error?.message||"Please try again."));}});
 $("aiNewChat")?.addEventListener("click",startNewChat);
 $("aiMoreButton")?.addEventListener("click",()=>{$("aiMorePanel")?.classList.toggle("open");});
+$("aiSidebarMore")?.addEventListener("click",()=>{closeAISidebar();$("aiMorePanel")?.classList.add("open");});
 $("aiSavePrompt")?.addEventListener("click",()=>{const text=chatInput.value.trim()||[...chatHistory].reverse().find(m=>m.role==="user")?.content;if(!text){$("aiMoreStatus").textContent="Type a prompt first, or send a message to save it.";return;}try{const key="damarun_prompt_library_v1_"+(signedInUser?.id||"guest");const items=JSON.parse(localStorage.getItem(key)||"[]");items.unshift({prompt:text,savedAt:Date.now()});localStorage.setItem(key,JSON.stringify(items.slice(0,100)));$("aiMoreStatus").textContent="Prompt saved in this browser's Library."; }catch(e){$("aiMoreStatus").textContent="Could not save this prompt on this device."; }});
 $("aiOpenLibrary")?.addEventListener("click",()=>openWorkspacePage("./prompt-library.html","Prompt Library"));
 $("aiUpgrade")?.addEventListener("click",()=>openWorkspacePage("./premium.html","Premium"));
