@@ -48,7 +48,7 @@ export async function activateVerifiedPayment(sql, transaction) {
       RETURNING user_id
     )
     INSERT INTO public.student_entitlements (user_id, premium_active, approved_at, approved_by)
-    SELECT user_id, true, now(), 'flutterwave-payment'
+    SELECT user_id, true, now(), NULL
     FROM paid
     ON CONFLICT (user_id) DO UPDATE
       SET premium_active = true,
