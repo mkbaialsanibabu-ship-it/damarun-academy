@@ -124,6 +124,16 @@ body{background:#000!important;color:#f5f5f5!important}
 }
 
 
+/* AI-generated project artifacts inside the chat */
+.ai-builder-artifact{margin-top:14px;width:min(100%,820px);border:1px solid #514326;border-radius:14px;background:#111;padding:12px}
+.ai-builder-artifact-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;color:#f0d18a;font-size:11px;font-weight:800}
+.ai-builder-artifact iframe{display:block;width:100%;height:390px;border:1px solid #393939;border-radius:9px;background:#fff}
+.ai-builder-artifact-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ai-builder-artifact button{border:1px solid #4a4a4a;border-radius:8px;padding:9px 11px;background:#242424;color:#eee;font-size:10px;font-weight:700}
+.ai-builder-artifact details{margin-top:10px}.ai-builder-artifact summary{cursor:pointer;color:#d8bd7e;font-size:11px}
+.ai-builder-artifact pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;background:#080808;border:1px solid #333;border-radius:8px;padding:10px;color:#ddd;font:10px/1.6 monospace}
+@media(max-width:600px){.ai-builder-artifact iframe{height:330px}.ai-builder-artifact{padding:9px}}
+
 /* Unified assistant controls */
 .ai-conversation-tools{display:grid;gap:7px;margin:4px 0 10px}
 .ai-conversation-tools button,.ai-more-panel button{width:100%;text-align:left;padding:11px 12px;border:1px solid #383838;border-radius:10px;background:#222;color:#eee;font:600 11px 'DM Sans';cursor:pointer}
@@ -394,6 +404,26 @@ function readAIFile(file){
   reader.readAsDataURL(file);
  });
 }
+function extractBuilderArtifact(reply){
+ const blocks={};const pattern=/\x60\x60\x60\s*(html|css|javascript|js)\s*\n([\\s\\S]*?)\x60\x60\x60/gi;let match;
+ while((match=pattern.exec(String(reply||"")))){const key=match[1].toLowerCase();blocks[key==="js"?"javascript":key]=match[2].trim();}
+ return blocks.html&&blocks.css!==undefined&&blocks.javascript!==undefined?{html:blocks.html,css:blocks.css,js:blocks.javascript}:null;
+}
+function attachBuilderArtifact(messageNode,artifact){
+ const card=document.createElement("section");card.className="ai-builder-artifact";
+ const head=document.createElement("div");head.className="ai-builder-artifact-head";head.textContent="✦ LIVE PROJECT PREVIEW";
+ const label=document.createElement("span");label.textContent="HTML · CSS · JS";head.append(label);
+ const frame=document.createElement("iframe");frame.title="DAMARUN AI generated website preview";frame.setAttribute("sandbox","allow-scripts");
+ const safeCss=String(artifact.css||"").replace(/<\\/style/gi,"<\\\\/style");
+ const safeJs=String(artifact.js||"").replace(/<\\/script/gi,"<\\\\/script");
+ frame.srcdoc='<!doctype html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+safeCss+'</style></head><body>'+artifact.html+'<script>'+safeJs+'<\\/script></body></html>';
+ const actions=document.createElement("div");actions.className="ai-builder-artifact-actions";
+ const download=document.createElement("button");download.type="button";download.textContent="↓ Download website";
+ download.addEventListener("click",()=>{const blob=new Blob([frame.srcdoc],{type:"text/html;charset=utf-8"});const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="damarun-ai-website.html";document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+ const codeDetails=document.createElement("details");const summary=document.createElement("summary");summary.textContent="View generated code";codeDetails.append(summary);
+ [["HTML",artifact.html],["CSS",artifact.css],["JavaScript",artifact.js]].forEach(([name,value])=>{const title=document.createElement("p");title.textContent=name;title.style.cssText="color:#d8bd7e;font-size:10px;font-weight:800";const pre=document.createElement("pre");pre.textContent=value;codeDetails.append(title,pre);});
+ actions.append(download);card.append(head,frame,actions,codeDetails);messageNode.append(card);
+}
 async function sendToDamarunAI(){
  const prompt=chatInput.value.trim();
  if(!prompt&&!selectedAIFiles.length)return;
@@ -415,7 +445,7 @@ async function sendToDamarunAI(){
    body:JSON.stringify({
     messages:[...chatHistory,{role:"user",content:userPrompt}],
     attachments,
-    taskType:nextAITask==="build"?"website_generation":nextAITask==="mentor"?"mentor":nextAITask==="fix"?"code_fix":nextAITask==="explain"?"code_explanation":"chat",
+    taskType:(nextAITask==="build"||Boolean(savedChats.find(x=>x.id===activeChatId)?.builderArtifact))?"website_generation":nextAITask==="mentor"?"mentor":nextAITask==="fix"?"code_fix":nextAITask==="explain"?"code_explanation":"chat",
     replyLanguage:(window.DAMARUN_LANGUAGE?.get?.()==="ha"?"Hausa":"English"),
     learnerProfile:{level:"Beginner",subject:"Web and mobile app development, AI and no-code",goal:"Learn and build useful digital products",learningStyle:"Step-by-step"}
    })
@@ -424,6 +454,10 @@ async function sendToDamarunAI(){
   if(!response.ok)throw new Error((data.error||"AI request failed ("+response.status+").")+(data.imageQuota?.resets_in_seconds?" Please try again in about "+Math.ceil(data.imageQuota.resets_in_seconds/3600)+" hour(s).":""));
   const reply=data.reply||"DAMARUN AI returned an empty response.";
   waiting.textContent=reply;
+  const generatedArtifact=extractBuilderArtifact(reply);
+  const activeConversation=savedChats.find(x=>x.id===activeChatId);
+  if(generatedArtifact&&activeConversation){activeConversation.builderArtifact=generatedArtifact;attachBuilderArtifact(waiting,generatedArtifact);}
+
   if(data.imageQuota?.used!==undefined)waiting.textContent+="\\n\\nFree image allowance: "+data.imageQuota.used+"/10 used in the last 24 hours.";
   if(data.imageQuota?.unlimited)waiting.textContent+="\\n\\nPremium image uploads: unlimited.";
   chatHistory.push({role:"user",content:userPrompt+(files.length?" [Attached: "+files.map(f=>f.name).join(", ")+"]":"")},{role:"assistant",content:reply});
@@ -468,7 +502,7 @@ function persistChat(){
 }
 function renderChatList(){const list=$("aiHistoryList");if(!list)return;list.replaceChildren();savedChats.slice().sort((a,b)=>b.updatedAt-a.updatedAt).slice(0,30).forEach(item=>{const b=document.createElement("button");b.type="button";b.textContent=item.title||"New conversation";b.className=item.id===activeChatId?"active":"";b.addEventListener("click",()=>loadChat(item.id));list.append(b);});if(!savedChats.length){const p=document.createElement("p");p.textContent="No conversations yet.";p.style.cssText="color:#777;font-size:10px;padding:8px";list.append(p);}}
 function startNewChat(){if(chatHistory.length)persistChat();activeChatId="chat_"+Date.now();chatHistory.length=0;chatLog.replaceChildren();savedChats.unshift({id:activeChatId,title:"New conversation",messages:[],updatedAt:Date.now()});persistChat();showAIHome();chatInput.focus();}
-function loadChat(id){const item=savedChats.find(x=>x.id===id);if(!item)return;activeChatId=id;chatHistory.length=0;chatHistory.push(...(item.messages||[]));chatLog.replaceChildren();chatHistory.forEach(m=>addChatMessage(m.role,m.content));renderChatList();showAIHome();}
+function loadChat(id){const item=savedChats.find(x=>x.id===id);if(!item)return;activeChatId=id;chatHistory.length=0;chatHistory.push(...(item.messages||[]));chatLog.replaceChildren();chatHistory.forEach(m=>{const node=addChatMessage(m.role,m.content);if(m.role==="assistant"){const artifact=extractBuilderArtifact(m.content);if(artifact)attachBuilderArtifact(node,artifact);}});renderChatList();showAIHome();}
 async function initializeAIStorage(){
  CHAT_STORE_KEY="damarun_ai_chats_v1_"+(signedInUser?.id||"guest");
  try{const raw=localStorage.getItem(CHAT_STORE_KEY);savedChats=raw?JSON.parse(raw):[];if(!Array.isArray(savedChats))savedChats=[];}catch(e){savedChats=[];}
@@ -491,7 +525,7 @@ async function initializeAIStorage(){
   }catch(error){setStatus("Showing saved conversations on this device. Cloud sync is temporarily unavailable.");}
  }
  chatHistory.length=0;chatLog.replaceChildren();
- if(savedChats.length){const latest=savedChats.slice().sort((a,b)=>Number(b.updatedAt)-Number(a.updatedAt))[0];activeChatId=latest.id;chatHistory.push(...(latest.messages||[]));chatHistory.forEach(m=>addChatMessage(m.role,m.content));}
+ if(savedChats.length){const latest=savedChats.slice().sort((a,b)=>Number(b.updatedAt)-Number(a.updatedAt))[0];activeChatId=latest.id;chatHistory.push(...(latest.messages||[]));chatHistory.forEach(m=>{const node=addChatMessage(m.role,m.content);if(m.role==="assistant"){const artifact=extractBuilderArtifact(m.content);if(artifact)attachBuilderArtifact(node,artifact);}});}
  else{activeChatId="chat_"+Date.now();savedChats.push({id:activeChatId,title:"New conversation",messages:[],updatedAt:Date.now()});}
  renderChatList();persistChat();
 }
