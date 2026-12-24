@@ -123,6 +123,21 @@ body{background:#000!important;color:#f5f5f5!important}
  .ai-tools-view{padding:12px}
 }
 
+
+/* Unified assistant controls */
+.ai-conversation-tools{display:grid;gap:7px;margin:4px 0 10px}
+.ai-conversation-tools button,.ai-more-panel button{width:100%;text-align:left;padding:11px 12px;border:1px solid #383838;border-radius:10px;background:#222;color:#eee;font:600 11px 'DM Sans';cursor:pointer}
+.ai-conversation-tools button.primary{background:#f0d18a;color:#15120b;border-color:#f0d18a}
+.ai-history-list{display:grid;gap:5px;max-height:32vh;overflow:auto}
+.ai-history-list button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:transparent;border:1px solid transparent;color:#bbb;text-align:left;padding:9px;border-radius:8px;font-size:11px}
+.ai-history-list button.active,.ai-history-list button:hover{background:#292929;border-color:#444;color:#fff}
+.ai-more-panel{position:fixed;z-index:40;right:14px;top:62px;width:min(270px,calc(100vw - 28px));padding:10px;background:#191919;border:1px solid #444;border-radius:14px;box-shadow:0 16px 45px #000b;display:none}
+.ai-more-panel.open{display:grid;gap:7px}
+.ai-more-panel p{font-size:10px;color:#aaa;margin:4px 6px}
+.ai-message-tools{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+.ai-message-tools button{background:#222;border:1px solid #444;color:#ddd;border-radius:8px;padding:7px 9px;font-size:10px}
+@media(min-width:801px){.ai-more-panel{right:24px;top:70px}}
+
 </style>
 </head>
 <body>
@@ -130,7 +145,7 @@ body{background:#000!important;color:#f5f5f5!important}
 <div class="ai-shell">
 <aside class="ai-sidebar" id="aiSidebar">
  <div class="ai-side-brand">D DAMARUN ACADEMY<small>ONE AI · ONE WORKSPACE</small></div>
- <button class="ai-side-action active" data-view="chat">✦ &nbsp; DAMARUN AI</button>
+ <div class="ai-conversation-tools"><button type="button" class="primary" id="aiNewChat">＋ &nbsp; New chat</button></div><button class="ai-side-action active" data-view="chat">✦ &nbsp; DAMARUN AI</button><div class="ai-side-label">RECENT CHATS</div><div class="ai-history-list" id="aiHistoryList"><p style="color:#777;font-size:10px;padding:8px">Your saved chats will appear here.</p></div>
  <div class="ai-side-label">AI CAPABILITIES</div>
  <button class="ai-side-action" data-prompt="Teach me this topic step by step as a beginner: ">◉ &nbsp; AI Tutor & Mentor</button>
  <button class="ai-side-action" data-task="build">⌘ &nbsp; Build website / mobile app</button>
@@ -153,6 +168,7 @@ body{background:#000!important;color:#f5f5f5!important}
 </aside>
 <section class="ai-main" id="aiMain">
  <header class="ai-topbar"><div style="display:flex;align-items:center;gap:12px"><button class="ai-menu-toggle" id="aiMenuToggle" type="button" aria-label="Open menu">Menu</button><div><strong>DAMARUN AI</strong><br><small id="aiUserLabel">Your learning assistant</small></div></div><div class="ai-top-actions"><button class="ai-round-action" id="aiVoiceButton" type="button" aria-label="Voice input">▥</button><button class="ai-round-action" id="aiMoreButton" type="button" aria-label="More options">⋮</button></div></header>
+ <div class="ai-more-panel" id="aiMorePanel"><p>MORE FROM DAMARUN AI</p><button type="button" id="aiSavePrompt">＋ Save current message as prompt</button><button type="button" id="aiOpenLibrary">▤ Open Prompt Library</button><button type="button" id="aiUpgrade">★ Upgrade to Premium</button><p id="aiMoreStatus">Tools and connected plugins will appear here as they are enabled.</p></div>
  <div class="ai-chat-wrap" id="aiChatWrap">
   <div class="ai-welcome"><div class="ai-orb">D</div><h1>What shall we <em>build today?</em></h1><p>One assistant for learning, planning, coding guidance and creating digital projects. Tell DAMARUN AI what you want to achieve.</p></div>
   <div class="ai-chat-history" id="aiChatHistory" aria-live="polite"></div>
@@ -343,8 +359,26 @@ $("aiPlusButton").addEventListener("click",()=>$("aiSidebar").classList.toggle("
 $("navMenu").addEventListener("click",()=>$("aiSidebar").classList.toggle("open"));
 $("navHome").addEventListener("click",()=>{$("aiMain").classList.remove("tools-mode");$("aiToolsView").classList.remove("open");$("legacyDashboard").style.display="none";$("aiSidebar").classList.remove("open");});
 $("aiVoiceButton").addEventListener("click",()=>{const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Recognition){addChatMessage("assistant","Voice typing is not supported by this browser. You can type your message instead.");return;}const recognition=new Recognition();recognition.lang=window.DAMARUN_LANGUAGE?.get?.()==="ha"?"ha-NG":"en-US";recognition.onresult=event=>{chatInput.value=(chatInput.value+" "+event.results[0][0].transcript).trim();chatInput.focus();};recognition.onerror=()=>addChatMessage("assistant","Voice input stopped. Please try again or type your message.");recognition.start();});
-async function sendToDamarunAI(){const prompt=chatInput.value.trim();if(!prompt)return;if(!signedInUser){addChatMessage("assistant","Please sign in with Google to use DAMARUN AI.");return;}chatInput.value="";addChatMessage("user",prompt);const waiting=addChatMessage("assistant","DAMARUN AI is thinking…");chatSend.disabled=true;try{const tokenResult=await client.auth.token();const token=typeof tokenResult==="string"?tokenResult:(tokenResult?.data?.token||tokenResult?.token||null);if(!token)throw new Error("Your session expired. Please sign in again.");const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({messages:[...chatHistory,{role:"user",content:prompt}],taskType:nextAITask==="build"?"website_generation":nextAITask==="mentor"?"mentor":"chat",replyLanguage:(window.DAMARUN_LANGUAGE?.get?.()==="ha"?"Hausa":"English"),learnerProfile:{level:"Beginner",subject:"Web and mobile app development, AI and no-code",goal:"Learn and build useful digital products",learningStyle:"Step-by-step"}})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"AI request failed ("+response.status+").");const reply=data.reply||"DAMARUN AI returned an empty response.";waiting.textContent=reply;chatHistory.push({role:"user",content:prompt},{role:"assistant",content:reply});while(chatHistory.length>16)chatHistory.shift();nextAITask="chat";}catch(error){waiting.textContent=(error&&error.message==="Failed to fetch")?"Ba a samu damar haɗuwa da DAMARUN AI ba. Duba intanet ɗinka ka sake gwadawa.":(error.message||"Could not connect to DAMARUN AI. Please try again.");}finally{chatSend.disabled=false;chatInput.focus();}}
+async function sendToDamarunAI(){const prompt=chatInput.value.trim();if(!prompt)return;if(!signedInUser){addChatMessage("assistant","Please sign in with Google to use DAMARUN AI.");return;}chatInput.value="";addChatMessage("user",prompt);const waiting=addChatMessage("assistant","DAMARUN AI is thinking…");chatSend.disabled=true;try{const tokenResult=await client.auth.token();const token=typeof tokenResult==="string"?tokenResult:(tokenResult?.data?.token||tokenResult?.token||null);if(!token)throw new Error("Your session expired. Please sign in again.");const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({messages:[...chatHistory,{role:"user",content:prompt}],taskType:nextAITask==="build"?"website_generation":nextAITask==="mentor"?"mentor":"chat",replyLanguage:(window.DAMARUN_LANGUAGE?.get?.()==="ha"?"Hausa":"English"),learnerProfile:{level:"Beginner",subject:"Web and mobile app development, AI and no-code",goal:"Learn and build useful digital products",learningStyle:"Step-by-step"}})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"AI request failed ("+response.status+").");const reply=data.reply||"DAMARUN AI returned an empty response.";waiting.textContent=reply;chatHistory.push({role:"user",content:prompt},{role:"assistant",content:reply});while(chatHistory.length>16)chatHistory.shift();const chatItem=savedChats.find(x=>x.id===activeChatId);if(chatItem&&chatItem.title==="New conversation")chatItem.title=prompt.slice(0,42);persistChat();nextAITask="chat";}catch(error){waiting.textContent=(error&&error.message==="Failed to fetch")?"Ba a samu damar haɗuwa da DAMARUN AI ba. Duba intanet ɗinka ka sake gwadawa.":(error.message||"Could not connect to DAMARUN AI. Please try again.");}finally{chatSend.disabled=false;chatInput.focus();}}
 chatSend.addEventListener("click",sendToDamarunAI);chatInput.addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendToDamarunAI();}});
+
+// Persistent chat history, prompt library shortcuts and the More menu.
+const CHAT_STORE_KEY="damarun_ai_chats_v1_"+(signedInUser?.id||"guest");
+let savedChats=[];let activeChatId=null;
+function persistChat(){try{const item=savedChats.find(x=>x.id===activeChatId);if(item){item.messages=chatHistory.slice();item.updatedAt=Date.now();localStorage.setItem(CHAT_STORE_KEY,JSON.stringify(savedChats));renderChatList();}}catch(e){}}
+function renderChatList(){const list=$("aiHistoryList");if(!list)return;list.replaceChildren();savedChats.slice().sort((a,b)=>b.updatedAt-a.updatedAt).slice(0,30).forEach(item=>{const b=document.createElement("button");b.type="button";b.textContent=item.title||"New conversation";b.className=item.id===activeChatId?"active":"";b.addEventListener("click",()=>loadChat(item.id));list.append(b);});if(!savedChats.length){const p=document.createElement("p");p.textContent="No conversations yet.";p.style.cssText="color:#777;font-size:10px;padding:8px";list.append(p);}}
+function startNewChat(){if(chatHistory.length)persistChat();activeChatId="chat_"+Date.now();chatHistory.length=0;chatLog.replaceChildren();savedChats.unshift({id:activeChatId,title:"New conversation",messages:[],updatedAt:Date.now()});persistChat();showAIHome();chatInput.focus();}
+function loadChat(id){const item=savedChats.find(x=>x.id===id);if(!item)return;activeChatId=id;chatHistory.length=0;chatHistory.push(...(item.messages||[]));chatLog.replaceChildren();chatHistory.forEach(m=>addChatMessage(m.role,m.content));renderChatList();showAIHome();}
+try{const raw=localStorage.getItem(CHAT_STORE_KEY);savedChats=raw?JSON.parse(raw):[];if(!Array.isArray(savedChats))savedChats=[];}catch(e){savedChats=[];}
+if(savedChats.length){const latest=savedChats.slice().sort((a,b)=>b.updatedAt-a.updatedAt)[0];activeChatId=latest.id;chatHistory.push(...(latest.messages||[]));chatHistory.forEach(m=>addChatMessage(m.role,m.content));}else{activeChatId="chat_"+Date.now();savedChats.push({id:activeChatId,title:"New conversation",messages:[],updatedAt:Date.now()});}
+renderChatList();persistChat();
+$("aiNewChat")?.addEventListener("click",startNewChat);
+$("aiMoreButton")?.addEventListener("click",()=>{$("aiMorePanel")?.classList.toggle("open");});
+$("aiSavePrompt")?.addEventListener("click",()=>{const text=chatInput.value.trim()||[...chatHistory].reverse().find(m=>m.role==="user")?.content;if(!text){$("aiMoreStatus").textContent="Type a prompt first, or send a message to save it.";return;}try{const key="damarun_prompt_library_v1_"+(signedInUser?.id||"guest");const items=JSON.parse(localStorage.getItem(key)||"[]");items.unshift({prompt:text,savedAt:Date.now()});localStorage.setItem(key,JSON.stringify(items.slice(0,100)));$("aiMoreStatus").textContent="Prompt saved in this browser's Library."; }catch(e){$("aiMoreStatus").textContent="Could not save this prompt on this device."; }});
+$("aiOpenLibrary")?.addEventListener("click",()=>openWorkspacePage("./prompt-library.html","Prompt Library"));
+$("aiUpgrade")?.addEventListener("click",()=>openWorkspacePage("./premium.html","Premium"));
+document.addEventListener("click",e=>{if(!$("aiMorePanel")?.contains(e.target)&&e.target!==$("aiMoreButton"))$("aiMorePanel")?.classList.remove("open");});
+
 if(signedInUser){$("aiUserLabel").textContent="Welcome, "+(signedInUser.name||"student");}
 
 
