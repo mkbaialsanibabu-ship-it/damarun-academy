@@ -154,27 +154,20 @@ body{background:#000!important;color:#f5f5f5!important}
 <div class="announcement"><span class="live-dot"></span>YOUR PERSONAL LEARNING SPACE</div>
 <div class="ai-shell">
 <aside class="ai-sidebar" id="aiSidebar">
- <div class="ai-side-brand">D DAMARUN ACADEMY<small>ONE AI · ONE WORKSPACE</small></div>
- <div class="ai-conversation-tools"><button type="button" class="primary" id="aiNewChat">＋ &nbsp; New chat</button></div><button class="ai-side-action active" data-view="chat">✦ &nbsp; DAMARUN AI</button><div class="ai-side-label">RECENT CHATS</div><div class="ai-history-list" id="aiHistoryList"><p style="color:#777;font-size:10px;padding:8px">Your saved chats will appear here.</p></div>
+ <div class="ai-side-brand">D DAMARUN AI<small>ONE AI · ONE WORKSPACE</small></div>
+ <div class="ai-conversation-tools"><button type="button" class="primary" id="aiNewChat">＋ &nbsp; New chat</button></div>
+ <button class="ai-side-action active" data-view="chat">✦ &nbsp; DAMARUN AI</button>
+ <div class="ai-side-label">CHAT HISTORY</div>
+ <div class="ai-history-list" id="aiHistoryList"><p style="color:#777;font-size:10px;padding:8px">Your saved chats will appear here.</p></div>
  <div class="ai-side-label">AI CAPABILITIES</div>
  <button class="ai-side-action" data-prompt="Teach me this topic step by step as a beginner: ">◉ &nbsp; AI Tutor & Mentor</button>
  <button class="ai-side-action" data-task="build">⌘ &nbsp; Build website / mobile app</button>
  <button class="ai-side-action" data-task="fix">⌕ &nbsp; Check and fix my code</button>
  <button class="ai-side-action" data-task="explain">◈ &nbsp; Explain my code</button>
- <a class="ai-side-link" href="./project-studio.html">▣ &nbsp; Project Studio & Preview</a>
- <a class="ai-side-link" href="./ai-development.html">✧ &nbsp; AI & No-Code learning</a>
- <div class="ai-side-label">ACADEMY MENU</div>
- <button class="ai-side-action" data-view="tools">▤ &nbsp; My Dashboard</button>
- <a class="ai-side-link" href="./courses.html">▦ &nbsp; Courses</a>
- <a class="ai-side-link" href="./lessons.html">▤ &nbsp; Lessons</a>
- <a class="ai-side-link" href="./classroom.html">▣ &nbsp; Classroom</a>
- <a class="ai-side-link" href="./daily-challenge.html">◎ &nbsp; Daily Challenge</a>
- <a class="ai-side-link" href="./prompt-library.html">⌗ &nbsp; Prompt Library</a>
- <a class="ai-side-link" href="./rewards.html">♛ &nbsp; Rewards & Badges</a>
+ <div class="ai-side-label">YOUR ACCOUNT</div>
  <a class="ai-side-link" href="./premium.html">★ &nbsp; Premium</a>
  <a class="ai-side-link" href="./auth.html?view=account">⚙ &nbsp; Account settings</a>
  <a class="ai-side-link admin-dashboard-link" id="adminDashboardButton" href="./admin.html" hidden>♜ &nbsp; Admin Dashboard</a>
- <a class="ai-side-link" href="./index.html">⌂ &nbsp; Public Home</a>
 </aside>
 <section class="ai-main" id="aiMain">
  <header class="ai-topbar"><div style="display:flex;align-items:center;gap:12px"><button class="ai-menu-toggle" id="aiMenuToggle" type="button" aria-label="Open menu">Menu</button><div><strong>DAMARUN AI</strong><br><small id="aiUserLabel">Your learning assistant</small></div></div><div class="ai-top-actions"><button class="ai-round-action" id="aiVoiceButton" type="button" aria-label="Voice input">▥</button><button class="ai-round-action" id="aiMoreButton" type="button" aria-label="More options">⋮</button></div></header>
@@ -185,7 +178,7 @@ body{background:#000!important;color:#f5f5f5!important}
   <div class="ai-attachment-list" id="aiAttachmentList" aria-live="polite"></div><input id="aiFileInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf" multiple hidden><div class="ai-chat-box"><textarea id="aiChatInput" placeholder="Message DAMARUN AI" rows="2"></textarea><div class="ai-chat-actions"><button class="ai-round-action" id="aiPlusButton" type="button" aria-label="Attach images or PDF" style="width:38px;height:38px">＋</button><small>Free: 10 images / 24h · Premium: unlimited</small><button class="ai-chat-send" id="aiChatSend" type="button">Send</button></div></div>
  </div>
  <div class="ai-tools-view" id="aiToolsView"></div>
-</section><nav class="ai-bottom-nav" aria-label="Workspace navigation"><button class="active" id="navHome" type="button">⌂<span>Home</span></button><a href="./project-studio.html">▧<span>Studio</span></a><button id="navMenu" type="button">☷<span>Menu</span></button></nav></div>
+</section><nav class="ai-bottom-nav" aria-label="Workspace navigation"><button class="active" id="navHome" type="button">⌂<span>AI Home</span></button><button id="navMenu" type="button">☷<span>Menu</span></button></nav></div>
 <main class="student-shell" id="legacyDashboard" style="display:none">
 <div class="student-top"><div><div class="eyebrow"><span></span><span>STUDENT DASHBOARD</span></div><h1>Welcome to your<br><em>learning space.</em></h1><p>Follow these three simple steps. Start with a lesson, ask for help when you need it, and build your first project.</p></div><div class="student-actions"><a class="button" href="./classroom.html?course=website-development-starter">Continue learning ↗</a><a class="button button-small" href="./auth.html?view=account" style="background:#25231e;color:#f0d18a">Account settings</a><a class="button button-small admin-dashboard-link" id="legacyAdminDashboardButton" href="./admin.html" hidden>♛ Admin Dashboard ↗</a></div></div>
 <section class="student-panel student-wide" id="allAcademySections">
@@ -359,8 +352,8 @@ function showAcademyDashboard(){const main=$("aiMain"),tools=$("aiToolsView"),da
 function showAIHome(){const main=$("aiMain"),tools=$("aiToolsView"),dash=$("legacyDashboard");main.classList.remove("tools-mode");tools.classList.remove("open","workspace-page");tools.replaceChildren();dash.style.display="none";$("aiSidebar").classList.remove("open");}
 function openWorkspacePage(url,label){if(!url||/^https?:/i.test(url)&&!url.startsWith(location.origin))return;const main=$("aiMain"),tools=$("aiToolsView");main.classList.add("tools-mode");tools.classList.add("open","workspace-page");const head=document.createElement("div");head.className="workspace-page-head";const back=document.createElement("button");back.type="button";back.textContent="← DAMARUN AI";back.addEventListener("click",showAIHome);const title=document.createElement("strong");title.textContent=label||"Academy tool";head.append(back,title);const frame=document.createElement("iframe");frame.className="workspace-page-frame";frame.title=label||"DAMARUN Academy tool";frame.src=url;frame.setAttribute("allow","clipboard-read; clipboard-write");tools.replaceChildren(head,frame);$("aiSidebar").classList.remove("open");}
 document.querySelectorAll(".ai-sidebar a.ai-side-link").forEach(link=>link.addEventListener("click",event=>{const href=link.getAttribute("href");if(!href||href==="#")return;event.preventDefault();openWorkspacePage(href,link.textContent.trim());}));
-document.querySelector(".ai-bottom-nav a[href]")?.addEventListener("click",event=>{event.preventDefault();openWorkspacePage("./project-studio.html","Project Studio");});
-document.querySelectorAll("[data-view]").forEach(button=>button.addEventListener("click",()=>{if(button.dataset.view==="tools"){showAcademyDashboard();}else{showAIHome();}}));
+
+document.querySelectorAll("[data-view]").forEach(button=>button.addEventListener("click",()=>{showAIHome();}));
 document.querySelectorAll("[data-prompt]").forEach(button=>button.addEventListener("click",()=>{nextAITask="mentor";chatInput.value=button.dataset.prompt;chatInput.focus();showAIHome();}));
 document.querySelectorAll("[data-task]").forEach(button=>button.addEventListener("click",()=>{nextAITask=button.dataset.task;const prompts={build:"Help me build a complete responsive website or mobile-friendly web app. Ask only for essential details, then generate working HTML, CSS and JavaScript.",fix:"I will paste my code. Find the errors, explain them simply, and show me the corrected code. Do not claim you ran or tested it.",explain:"I will paste my code. Explain what each important part does in beginner-friendly steps."};chatInput.value=prompts[nextAITask];chatInput.focus();$("aiMain").classList.remove("tools-mode");$("aiToolsView").classList.remove("open");$("legacyDashboard").style.display="none";$("aiSidebar").classList.remove("open");}));
 $("aiMenuToggle").addEventListener("click",()=>$("aiSidebar").classList.toggle("open"));
