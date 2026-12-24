@@ -71,8 +71,12 @@ export async function onRequestPost({ request, env }) {
     const getResponse = await githubRequest(githubToken, path);
     const fileData = await getResponse.json().catch(() => ({}));
     if (!getResponse.ok) {
-      const status = getResponse.status === 404 ? 404 : 502;
-      return json({ error: getResponse.status === 404 ? "Ba a sami wannan file a DAMARUN ACADEMY repo ba." : "GitHub bai iya buɗe file ɗin ba. Duba token permissions." }, status);
+      const ghStatus = getResponse.status;
+      const ghMessage = String(fileData.message || "").slice(0, 180);
+      if (ghStatus === 401) return json({ error: "GitHub ya ƙi token (HTTP 401). Token ɗin ba daidai ba ne, ya ƙare, ko an soke shi. Ka tabbatar ka manna Fine-grained token ɗin daidai a GITHUB_TOKEN." }, 502);
+      if (ghStatus === 403) return json({ error: "GitHub ya hana izini (HTTP 403). Duba Contents permission da repo access; idan token yana jiran approval, sai an amince da shi. " + ghMessage }, 502);
+      if (ghStatus === 404) return json({ error: "GitHub bai ga repo ko file ba (HTTP 404). Tabbatar token ɗin yana da damar shiga mkbaialsanibabu-ship-it/damarun-academy kuma path ɗin daidai ne. " + ghMessage }, 404);
+      return json({ error: "GitHub API error (HTTP " + ghStatus + "): " + ghMessage }, 502);
     }
     if (Array.isArray(fileData) || fileData.type !== "file" || fileData.encoding !== "base64") {
       return json({ error: "Wannan ba text file ba ne. A tura cikakken file path na text file." }, 400);
