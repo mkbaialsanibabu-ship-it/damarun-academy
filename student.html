@@ -437,10 +437,25 @@ function attachBuilderArtifact(messageNode,artifact){
 }
 function parseGitHubCommand(text){
  const value=String(text||"").trim();
- let match=value.match(/^(?:github\\s+read|read\\s+github|karanta\\s+github\\s+file)\\s*:?\\s*([A-Za-z0-9_./-]+)$/i);
- if(match)return {action:"read",path:match[1]};
- match=value.match(/^(?:github\\s+edit|edit\\s+github|gyara\\s+github\\s+file)\\s*:?\\s*([A-Za-z0-9_./-]+)\\s*(?:::|—|-)\\s*([\\s\\S]+)$/i);
- if(match)return {action:"edit",path:match[1],instruction:match[2].trim()};
+ const readPrefixes=["github read:","read github:","karanta github file:"];
+ for(const prefix of readPrefixes){
+  if(value.toLowerCase().startsWith(prefix)){
+   const path=value.slice(prefix.length).trim();
+   if(path)return {action:"read",path};
+  }
+ }
+ const editPrefixes=["github edit:","edit github:","gyara github file:"];
+ for(const prefix of editPrefixes){
+  if(value.toLowerCase().startsWith(prefix)){
+   const rest=value.slice(prefix.length).trim();
+   const split=rest.indexOf(" ::")>=0?rest.indexOf(" ::"):rest.indexOf(" —");
+   if(split>0){
+    const path=rest.slice(0,split).trim();
+    const instruction=rest.slice(split+3).trim();
+    if(path&&instruction)return {action:"edit",path,instruction};
+   }
+  }
+ }
  return null;
 }
 async function runGitHubCommand(command, token){
