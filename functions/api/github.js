@@ -73,8 +73,8 @@ export async function onRequestPost({ request, env }) {
     if (!getResponse.ok) {
       const ghStatus = getResponse.status;
       const ghMessage = String(fileData.message || "").slice(0, 180);
-      if (ghStatus === 401) return json({ error: "GitHub ya ƙi token (HTTP 401). Token ɗin ba daidai ba ne, ya ƙare, ko an soke shi. Ka tabbatar ka manna Fine-grained token ɗin daidai a GITHUB_TOKEN." }, 502);
-      if (ghStatus === 403) return json({ error: "GitHub ya hana izini (HTTP 403). Duba Contents permission da repo access; idan token yana jiran approval, sai an amince da shi. " + ghMessage }, 502);
+      if (ghStatus === 401) return json({ error: "GITHUB_DIAGNOSTIC_2026-12-24: GitHub ya ƙi token (HTTP 401). Token ɗin ba daidai ba ne, ya ƙare, ko an soke shi. Ka sake duba GITHUB_TOKEN a Production." }, 502);
+      if (ghStatus === 403) return json({ error: "GITHUB_DIAGNOSTIC_2026-12-24: GitHub ya hana izini (HTTP 403). Dalili daga GitHub: " + (ghMessage || "Ba a bayar da ƙarin bayani ba.") + " Tabbatar token yana da damar Contents: Read and write kuma yana da damar wannan repo." }, 502);
       if (ghStatus === 404) return json({ error: "GitHub bai ga repo ko file ba (HTTP 404). Tabbatar token ɗin yana da damar shiga mkbaialsanibabu-ship-it/damarun-academy kuma path ɗin daidai ne. " + ghMessage }, 404);
       return json({ error: "GitHub API error (HTTP " + ghStatus + "): " + ghMessage }, 502);
     }
