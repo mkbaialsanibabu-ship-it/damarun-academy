@@ -100,18 +100,32 @@ export async function onRequestPost({ request, env }) {
     const isCodeExplanation = body.taskType === "code_explanation";
     const isCodeReview = body.taskType === "code_review";
     const systemInstruction = BASE_SYSTEM + " Reply in " + requestedLanguage + ". An explicit language request in the latest user message overrides the interface setting. Support Hausa, English, Arabic and other languages." + learnerContext + (isMentor ? " You are in personal mentor mode. Explain concepts in small numbered steps, connect each explanation to the supplied project code, give one short practical exercise, and finish with one check-for-understanding question. Never claim you edited, ran, or tested the project." : "") + (isWebsiteGeneration ? " You are now in BUILD MODE, not tutoring mode. The learner explicitly wants a WEBSITE/WEB APP, so this overrides any earlier Mobile App Builder or Flutter preset. Build the requested website immediately; do not ask about Flutter, installing software, or using a computer. Ask at most one essential question only if a missing fact makes implementation impossible; otherwise choose sensible defaults and proceed. Output exactly three complete, runnable fenced code blocks in this order: html, css, javascript. The HTML block must contain body content only. Include polished responsive UI, working interactions, validation, and realistic sample data. Do not use placeholders such as TODO. For payment by bank transfer, create a clear pending-payment/order flow and state that an admin must manually verify the transfer before fulfilment; never pretend a transfer or payment has been verified. Do not claim live VTU/data delivery, bank integration, deployment, or backend security unless the required provider/API and server backend are actually supplied. If no VTU provider API is supplied, make the customer order and admin-verification workflow functional as a front-end prototype and clearly identify the provider integration still needed. Explain briefly after the code what is functional and what external integration remains. If earlier conversation messages contain an existing project, apply the latest requested changes while returning all three complete updated code blocks." : "") + (isCodeFix ? " This is a code debugging task. Inspect the code the learner provides, identify concrete errors, explain why they occur, and return corrected code in clearly labelled fenced code blocks. Never claim you executed or tested it." : "") + (isCodeExplanation ? " This is a code explanation task. Explain the learner-provided code section by section in beginner-friendly language, with short examples. Do not claim you executed it." : "") + (isMobileAppGeneration ? " This is a mobile application development task. Prefer Flutter and Dart unless the learner specifies another stack. First provide a concise project structure, then provide complete code for each required file in separately labelled fenced code blocks (include file paths as headings). Include setup and run instructions. Do not output HTML/CSS/JavaScript unless the learner requests a web app. Never claim to have compiled or tested the app." : "") + (isCodeReview ? " This is a code review task. Review only the code supplied. Report concrete bugs, security and accessibility risks, mobile responsiveness issues, and practical improvements. Separate confirmed issues from suggestions. Never claim to have executed or tested the code. Do not rewrite the whole project unless explicitly requested." : "");
-    const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + encodeURIComponent(key), {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: systemInstruction }] },
-        contents,
-        generationConfig: { temperature: (isWebsiteGeneration || isMobileAppGeneration) ? 0.65 : 0.7, maxOutputTokens: (isWebsiteGeneration || isMobileAppGeneration) ? 6000 : 1800 }
-      })
-    });
-    const data = await upstream.json().catch(() => ({}));
+    const geminiUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + encodeURIComponent(key);
+    const geminiPayload = {
+      systemInstruction: { parts: [{ text: systemInstruction }] },
+      contents,
+      generationConfig: { temperature: (isWebsiteGeneration || isMobileAppGeneration) ? 0.65 : 0.7, maxOutputTokens: (isWebsiteGeneration || isMobileAppGeneration) ? 6000 : 1800 }
+    };
+    let upstream;
+    let data = {};
+    // Gemini may briefly return 429/503 during demand spikes. Retry twice before showing an error.
+    for (let attempt = 0; attempt < 3; attempt++) {
+      upstream = await fetch(geminiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(geminiPayload)
+      });
+      data = await upstream.json().catch(() => ({}));
+      if (upstream.ok || ![429, 500, 503].includes(upstream.status) || attempt === 2) break;
+      await new Promise(resolve => setTimeout(resolve, 700 * (attempt + 1)));
+    }
     if (!upstream.ok) {
-      return Response.json({ error: data?.error?.message || "Gemini could not complete the request." }, { status: upstream.status === 429 ? 429 : 502 });
+      const busy = [429, 500, 503].includes(upstream.status);
+      return Response.json({
+        error: busy
+          ? "Gemini AI is temporarily busy. Your message is safe; please tap Send again in a moment."
+          : (data?.error?.message || "Gemini could not complete the request.")
+      }, { status: busy ? 503 : 502 });
     }
     const reply = (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("").trim();
     if (!reply) return Response.json({ error: "The AI returned an empty response. Please try again." }, { status: 502 });
