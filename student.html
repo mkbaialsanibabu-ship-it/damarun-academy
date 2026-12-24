@@ -421,7 +421,7 @@ async function sendToDamarunAI(){
    })
   });
   const data=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(data.error||"AI request failed ("+response.status+").");
+  if(!response.ok)throw new Error((data.error||"AI request failed ("+response.status+").")+(data.imageQuota?.resets_in_seconds?" Please try again in about "+Math.ceil(data.imageQuota.resets_in_seconds/3600)+" hour(s).":""));
   const reply=data.reply||"DAMARUN AI returned an empty response.";
   waiting.textContent=reply;
   if(data.imageQuota?.used!==undefined)waiting.textContent+="\\n\\nFree image allowance: "+data.imageQuota.used+"/10 used in the last 24 hours.";
