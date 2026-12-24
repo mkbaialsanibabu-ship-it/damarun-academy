@@ -1,151 +1,23 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#090909" />
-  <meta name="description" content="Learn website and mobile app development with DAMARUN ACADEMY. Build real skills and create your future." />
-  <title>DAMARUN ACADEMY — Build Your Skills</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="DAMARUN AI — one workspace for learning, coding and building digital products.">
+<title>DAMARUN AI — One AI Workspace</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#080808;color:#f5f5f5;font:15px/1.6 system-ui,sans-serif}.card{text-align:center;padding:32px;max-width:440px}.mark{width:58px;height:58px;margin:0 auto 18px;display:grid;place-items:center;border-radius:17px;background:linear-gradient(145deg,#f0d18a,#947039);color:#111;font-size:28px;font-weight:900}.muted{color:#aaa}.link{display:inline-block;margin-top:16px;padding:11px 18px;border-radius:10px;background:#f0d18a;color:#111;text-decoration:none;font-weight:800}
+</style>
+<script>window.location.replace("./auth.html");</script>
 </head>
 <body>
-  <div class="damarun-intro" id="damarunIntro" aria-label="DAMARUN ACADEMY introduction">
-    <div class="intro-glow"></div>
-<div class="intro-tools" aria-label="Technology tools">
-      <div class="intro-tool intro-tool-chatgpt" title="ChatGPT" aria-label="ChatGPT"><svg viewBox="0 0 48 48" role="img" aria-hidden="true"><path d="M24 5.5a9.1 9.1 0 0 1 8.7 6.4 9 9 0 0 1 7.2 13.8 9.1 9.1 0 0 1-4.2 13.5 9.1 9.1 0 0 1-15.2 3.2 9.1 9.1 0 0 1-13.1-9.8 9.1 9.1 0 0 1 1.1-15.1A9.1 9.1 0 0 1 24 5.5Zm0 4.2a4.9 4.9 0 0 0-4.8 3.9l-.4 1.7-1.7.1a4.9 4.9 0 0 0-3.5 8.2l1.1 1.3-.8 1.5a4.9 4.9 0 0 0 5.9 6.9l1.7-.5 1.1 1.3a4.9 4.9 0 0 0 8.5-2.4l.4-1.7 1.7-.1a4.9 4.9 0 0 0 3.5-8.2l-1.1-1.3.8-1.5a4.9 4.9 0 0 0-5.9-6.9l-1.7.5-1.1-1.3A4.9 4.9 0 0 0 24 9.7Z" fill="currentColor"/><path d="m16 18 16 9M32 18l-16 9m8-13v20" stroke="currentColor" stroke-width="2.1" fill="none" stroke-linecap="round"/></svg><span>ChatGPT</span></div>
-      <div class="intro-tool intro-tool-gemini" title="Gemini" aria-label="Gemini"><svg viewBox="0 0 48 48" role="img" aria-hidden="true"><path d="M24 3C27.1 14.5 33.5 20.9 45 24 33.5 27.1 27.1 33.5 24 45 20.9 33.5 14.5 27.1 3 24 14.5 20.9 20.9 14.5 24 3Z" fill="currentColor"/></svg><span>Gemini</span></div>
-      <div class="intro-tool intro-tool-vercel" title="Vercel" aria-label="Vercel"><svg viewBox="0 0 48 48" role="img" aria-hidden="true"><path d="M24 6 46 43H2L24 6Z" fill="currentColor"/></svg><span>Vercel</span></div>
-      <div class="intro-tool intro-tool-github" title="GitHub" aria-label="GitHub"><svg viewBox="0 0 48 48" role="img" aria-hidden="true"><path d="M24 4.5a19.5 19.5 0 0 0-6.2 38c1 .2 1.3-.4 1.3-.9v-3.4c-5.3 1.2-6.4-2.2-6.4-2.2-.9-2.2-2.1-2.8-2.1-2.8-1.7-1.2.1-1.2.1-1.2 1.9.1 2.9 2 2.9 2 1.7 2.9 4.4 2.1 5.5 1.6.2-1.2.7-2.1 1.2-2.6-4.2-.5-8.6-2.1-8.6-9.6 0-2.1.8-3.8 2-5.1-.2-.5-.9-2.4.2-5 0 0 1.6-.5 5.2 2a18 18 0 0 1 9.5 0c3.6-2.5 5.2-2 5.2-2 1.1 2.6.4 4.5.2 5 1.3 1.3 2 3 2 5.1 0 7.5-4.4 9.1-8.6 9.6.7.6 1.3 1.8 1.3 3.6v5.3c0 .5.3 1.1 1.3.9A19.5 19.5 0 0 0 24 4.5Z" fill="currentColor"/></svg><span>GitHub</span></div>
-    </div>
-    <div class="intro-cursor" aria-hidden="true">➤</div>
-    <div class="intro-brand">
-      <div class="intro-emblem">D</div>
-      <div class="intro-wordmark"><span id="introTypedText"></span><i class="intro-caret"></i></div>
-      <p>BUILD YOUR SKILLS. CREATE YOUR FUTURE.</p>
-    </div>
-    <button class="intro-skip" id="introSkip" type="button">SKIP INTRO ↗</button>
-  </div>
-  <div class="announcement"><span class="live-dot"></span><span data-i18n="announcement">Your journey into technology starts here.</span></div>
-  <header class="nav wrap">
-    <a class="brand" href="#"><span class="brand-mark">D</span><span>DAMARUN <b>ACADEMY</b></span></a>
-    <nav aria-label="Main navigation"><a href="./courses.html">Start learning</a><a href="./ai-tutor.html">AI Teacher</a><a href="./premium.html">Premium</a><a href="./prompt-library.html">Prompt Library</a><a href="./student.html">My dashboard</a><a href="./auth.html">Sign in</a></nav>
-    <div class="nav-actions"><a class="profile-nav" href="./student.html" aria-label="Open your student profile"><span class="profile-nav-icon">◎</span><span>Profile</span></a><button class="lang" id="languageBtn" aria-label="Change language">EN / HA</button><a class="button button-small" href="#paths" data-i18n="start">Get started</a></div>
-  </header>
-  <nav class="mobile-quick-access wrap" aria-label="Quick access">
-    <a href="./courses.html"><span class="mobile-link-icon">⌘</span><strong>Start learning</strong><small>Courses and lessons</small></a>
-    <a class="mobile-ai-link" href="./ai-tutor.html"><span class="mobile-link-icon">✳</span><strong>AI Teacher</strong><small>Ask and learn with AI</small></a>
-    <a class="mobile-premium-link" href="./premium.html"><span class="mobile-link-icon">✦</span><strong>Premium</strong><small>Unlock all learning benefits</small></a>
-    <a href="./prompt-library.html"><span class="mobile-link-icon">▤</span><strong>Prompt Library</strong><small>Prompts and templates</small></a>
-    <a href="./student.html"><span class="mobile-link-icon">◎</span><strong>My dashboard</strong><small>Your learning space</small></a>
-    <a href="./auth.html"><span class="mobile-link-icon">↗</span><strong>Sign in</strong><small>Open your account</small></a>
-  </nav>
-  <main>
-    <section class="hero wrap">
-      <div class="hero-copy">
-        <div class="eyebrow"><span></span><span data-i18n="eyebrow">THE FUTURE IS BUILT, NOT WAITED FOR</span></div>
-        <h1 data-i18n="heroTitle">BUILD YOUR SKILLS.<br><em>CREATE YOUR FUTURE.</em></h1>
-        <p data-i18n="heroText">Learn to build websites and mobile apps through practical lessons, real projects, and the tools shaping tomorrow.</p>
-        <div class="hero-actions"><a class="button" href="#paths" data-i18n="explore">Explore learning paths <span>↗</span></a><a class="text-link" href="#method" data-i18n="discover">Discover our approach ↓</a></div>
-        <div class="hero-proof"><div class="proof-icon">✦</div><span data-i18n="proof">Learn at your pace. Build something real.</span></div>
-      </div>
-      <div class="hero-art" aria-label="Abstract technology illustration">
-        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div>
-        <div class="core"><span class="core-symbol">&lt;/&gt;</span><small>CREATE · LEARN · BUILD</small></div>
-        <div class="float-card card-code"><span class="mini-dot"></span> YOUR FIRST PROJECT <b>01 / 05</b></div>
-        <div class="float-card card-ai">✧ AI + HUMAN CREATIVITY</div>
-        <div class="art-caption">IDEAS INTO<br><strong>REALITY.</strong></div>
-      </div>
-    </section>
-    <section class="quick-start wrap" aria-label="How to start"><div class="quick-start-heading"><span class="eyebrow"><span></span><span>NEW HERE? START WITH THESE 3 STEPS</span></span><h2>Your learning journey, <em>made simple.</em></h2><p>You do not need experience. Just follow one step at a time.</p></div><div class="quick-start-grid"><a href="./courses.html"><b>01</b><strong>Choose a course</strong><span>Pick what you want to learn.</span><i>Start here ↗</i></a><a href="./lessons.html"><b>02</b><strong>Learn and practise</strong><span>Follow short lessons and try each task.</span><i>Open lessons ↗</i></a><a href="./ai-tutor.html"><b>03</b><strong>Ask your AI Teacher</strong><span>Get help whenever something is unclear.</span><i>Ask a question ↗</i></a></div></section><section class="stats wrap"><div><strong>01</strong><span data-i18n="stat1">Learn the foundations</span></div><div><strong>02</strong><span data-i18n="stat2">Practice with projects</span></div><div><strong>03</strong><span data-i18n="stat3">Build your portfolio</span></div></section>
-    <section class="section wrap" id="paths">
-      <div class="section-head"><div><div class="eyebrow"><span></span><span data-i18n="pathsEyebrow">CHOOSE YOUR DIRECTION</span></div><h2 data-i18n="pathsTitle">Find your <em>learning path.</em></h2></div><p data-i18n="pathsText">Start from the basics or strengthen what you already know. Every path is designed around making things.</p></div>
-      <div class="path-grid">
-        <article class="path-card"><div class="path-top"><span class="path-number">01 / WEB</span><span class="path-icon">⌘</span></div><h3 data-i18n="webTitle">Website Development</h3><p data-i18n="webText">Learn HTML, CSS, JavaScript and modern tools to create responsive websites.</p><div class="tags"><span>HTML & CSS</span><span>JavaScript</span><span>Frontend</span></div><a href="./courses.html#web" class="card-link" data-i18n="viewPath">Explore path ↗</a></article>
-        <article class="path-card featured"><div class="path-top"><span class="path-number">02 / MOBILE</span><span class="path-icon">▣</span></div><h3 data-i18n="mobileTitle">Mobile App Development</h3><p data-i18n="mobileText">Understand app design, development, testing and publishing for mobile devices.</p><div class="tags"><span>App UI</span><span>Flutter</span><span>Android</span></div><a href="./courses.html#mobile" class="card-link" data-i18n="viewPath">Explore path ↗</a></article>
-        <article class="path-card"><div class="path-top"><span class="path-number">03 / AI TOOLS</span><span class="path-icon">✳</span></div><h3 data-i18n="aiTitle">AI & No-Code Building</h3><p data-i18n="aiText">Use AI responsibly and no-code platforms to turn ideas into working products.</p><div class="tags"><span>AI workflows</span><span>No-code</span><span>Automation</span></div><a href="./courses.html#ai" class="card-link" data-i18n="viewPath">Explore path ↗</a></article>
-      </div>
-    </section>
-    <section class="wrap" style="padding:0 0 75px">
-      <article class="path-card featured" style="display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:unset;flex-wrap:wrap">
-        <div><div class="path-number">INDEPENDENT PRACTICAL COURSE</div><h3 style="margin:12px 0 8px">AI Web & App Development</h3><p style="margin:0;max-width:650px">Learn step by step how to build real websites and apps with ChatGPT and Google AI Studio, connect plugins and APIs, test, secure and publish your project.</p></div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="button" href="./ai-development.html">Open full course ↗</a><a class="button" href="./project-studio.html" style="background:#211b10;color:#f0d18a;border:1px solid #6c542d">Try Project Studio ↗</a></div>
-      </article>
-    </section>
-
-    <section class="africa-section" id="africa">
-      <div class="wrap">
-        <div class="africa-intro">
-          <div>
-            <div class="eyebrow"><span></span><span>MADE FOR AFRICA'S NEXT GENERATION</span></div>
-            <h2>AFRICA DOESN'T<br><em>HAVE TO WAIT.</em></h2>
-          </div>
-          <p>Talent is everywhere. Opportunity should be, too. DAMARUN ACADEMY is building a practical learning space where African learners can gain digital skills, create real projects and prepare for a changing world.</p>
-        </div>
-        <div class="africa-grid">
-          <article class="africa-tile africa-main">
-            <span class="africa-index">01 — ACCESS</span><div class="africa-symbol">◎</div>
-            <h3>Learning without borders.</h3>
-            <p>Mobile-first lessons designed to make practical digital education easier to access across African communities.</p>
-            <span class="africa-foot">LEARN FROM WHERE YOU ARE</span>
-          </article>
-          <article class="africa-tile">
-            <span class="africa-index">02 — SKILLS</span><div class="africa-symbol">⌘</div>
-            <h3>Skills that become things.</h3>
-            <p>Move beyond watching. Practice by building websites, apps, digital products and a portfolio.</p>
-            <span class="africa-foot">LEARN · PRACTICE · BUILD</span>
-          </article>
-          <article class="africa-tile">
-            <span class="africa-index">03 — LANGUAGES</span><div class="africa-symbol">文</div>
-            <h3>Local voices. Global ambition.</h3>
-            <p>Start with English and Hausa, then grow toward more African languages as the academy expands.</p>
-            <span class="africa-foot">KNOWLEDGE FOR EVERYONE</span>
-          </article>
-          <article class="africa-tile">
-            <span class="africa-index">04 — COMMUNITY</span><div class="africa-symbol">✳</div>
-            <h3>Build a stronger network.</h3>
-            <p>A long-term vision for peer learning, practical challenges and collaboration across the continent.</p>
-            <span class="africa-foot">GROW TOGETHER</span>
-          </article>
-        </div>
-        <div class="africa-manifesto"><span>OUR BELIEF</span><p>AFRICA LEARNS. <em>AFRICA BUILDS.</em> AFRICA LEADS.</p><a href="./courses.html" class="text-link">Explore the academy ↗</a></div>
-      </div>
-    </section>
-    <section class="premium wrap" id="premium">
-      <div class="premium-copy">
-        <div class="eyebrow"><span></span><span data-i18n="premiumEyebrow">GO FURTHER</span></div>
-        <h2 data-i18n="premiumTitle">Unlock your <em>Premium journey.</em></h2>
-        <p data-i18n="premiumText">Get access to premium learning content after your bank transfer is checked and approved by the academy admin.</p>
-        <ul class="premium-benefits">
-          <li data-i18n="premiumBenefit1">Advanced lessons and guided projects</li>
-          <li data-i18n="premiumBenefit2">More practical learning resources</li>
-          <li>DAMARUN AI Tutor with guided explanations and study help</li>
-          <li>Premium courses, video lessons, PDFs and downloadable materials</li>
-          <li>Advanced quizzes, practice tests and learning assessments</li>
-          <li>Premium Prompt Library: exclusive app templates, ready-to-use prompts and project blueprints</li>
-          <li>Course certificates when the certification system is released</li>
-          <li data-i18n="premiumBenefit3">Manual approval — no automatic payment claims</li>
-        </ul>
-      </div>
-      <div class="payment-card">
-        <span class="payment-label" data-i18n="transferLabel">BANK TRANSFER</span>
-        <h3>OPay</h3>
-        <div class="payment-detail premium-fee"><small>PREMIUM ACCESS FEE</small><strong>₦3,000</strong></div>
-        <div class="premium-includes"><strong>WHAT YOU GET AFTER APPROVAL</strong><ul><li>DAMARUN AI Tutor</li><li>Premium courses, video lessons and PDFs</li><li>Advanced quizzes and practice tests</li><li>Full Prompt Library with app templates, ready-to-use prompts and project blueprints</li><li>Certificates when available</li></ul></div>
-        <div class="payment-detail"><small data-i18n="accountName">Account name</small><strong>YUSUF AMINU</strong></div>
-        <div class="payment-detail"><small data-i18n="accountNumber">Account number</small><strong class="account-number">6590429286</strong><button class="copy-account" id="copyAccountBtn" type="button" data-i18n="copyAccount">Copy account number</button><span class="copy-status" id="copyStatus" role="status" aria-live="polite"></span></div>
-        <p class="payment-note" data-i18n="paymentNote">Premium costs ₦3,000. After transferring, send your full name and transfer reference or proof to the admin. Your access stays pending until the admin verifies the payment.</p>
-        <a class="button payment-button" href="https://wa.me/2349123683340?text=Hello%20DAMARUN%20ACADEMY%20Admin%2C%20I%20want%20to%20upgrade%20to%20Premium.%20My%20full%20name%3A%20%5BYour%20name%5D.%20Transfer%20reference%3A%20%5BReference%5D.%20I%20will%20attach%20my%20payment%20proof." target="_blank" rel="noopener" data-i18n="paymentCta">Message admin on WhatsApp ↗</a>
-        <span class="pending-note" data-i18n="pendingNote">Payment does not unlock Premium automatically.</span>
-      </div>
-    </section>
-    <section class="method" id="method"><div class="wrap method-inner"><div><div class="eyebrow"><span></span><span data-i18n="methodEyebrow">LEARN BY DOING</span></div><h2 data-i18n="methodTitle">Knowledge is good.<br><em>What you build is better.</em></h2><p data-i18n="methodText">Move from short lessons to guided practice, then create projects that demonstrate what you can do.</p></div><div class="steps"><div><b>01</b><span><strong data-i18n="step1">Learn</strong><small data-i18n="step1Text">Clear lessons, one concept at a time.</small></span></div><div><b>02</b><span><strong data-i18n="step2">Practice</strong><small data-i18n="step2Text">Quizzes and hands-on challenges.</small></span></div><div><b>03</b><span><strong data-i18n="step3">Create</strong><small data-i18n="step3Text">Build projects and grow your portfolio.</small></span></div></div></div></section>
-    <section class="closing wrap" id="about"><div class="closing-mark">D.</div><div><div class="eyebrow"><span></span><span data-i18n="aboutEyebrow">YOUR NEXT CHAPTER</span></div><h2 data-i18n="closingTitle">Start curious.<br><em>Leave capable.</em></h2><p data-i18n="closingText">A practical learning space for the next generation of creators.</p></div><a class="button" href="#paths" data-i18n="begin">Begin learning ↗</a></section>
-  </main>
-  <footer class="footer wrap"><a class="brand" href="#"><span class="brand-mark">D</span><span>DAMARUN <b>ACADEMY</b></span></a><span>BUILD YOUR SKILLS. CREATE YOUR FUTURE.</span><span>© <span id="year"></span> DAMARUN ACADEMY</span></footer>
-  <script src="./language.js"></script>
-  <script src="./app.js"></script>
+<main class="card">
+<div class="mark">D</div>
+<h1>DAMARUN AI</h1>
+<p class="muted">One AI. One workspace. Learn, create and build.</p>
+<p class="muted">Opening your secure sign-in…</p>
+<a class="link" href="./auth.html">Continue to DAMARUN AI</a>
+</main>
 </body>
 </html>
