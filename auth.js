@@ -49,7 +49,6 @@ async function renderSession() {
       window.location.replace("./student.html");
       return;
     }
-    $("premiumName").value = user.name || "";
     try {
       await client.from("student_profiles").insert({
         user_id: user.id,
@@ -63,33 +62,6 @@ async function renderSession() {
     console.error("Session check failed", error);
   }
 }
-$("premiumForm").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const button = event.submitter;
-  button.disabled = true;
-  button.textContent = "Sending request…";
-  show("premiumStatus", "");
-  try {
-    const { data } = await client.auth.getSession();
-    const user = data?.user;
-    if (!user) throw new Error("Please sign in again.");
-    const { error } = await client.from("premium_requests").insert({
-      user_id: user.id,
-      full_name: $("premiumName").value.trim(),
-      transfer_reference: $("premiumReference").value.trim(),
-      status: "pending"
-    });
-    if (error) throw error;
-    show("premiumStatus", "Your request was submitted and is pending admin verification. Payment is not confirmed automatically.");
-    $("premiumForm").reset();
-    $("premiumName").value = user.name || "";
-  } catch (error) {
-    show("premiumStatus", message(error));
-  } finally {
-    button.disabled = false;
-    button.textContent = "Send Premium request";
-  }
-});
 $("signoutBtn").addEventListener("click", async () => {
   try { await client.auth.signOut(); window.location.reload(); }
   catch (error) { show("premiumStatus", message(error)); }
