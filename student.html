@@ -682,13 +682,24 @@ imageFile?.addEventListener("change",()=>{
  $("aiImageFileName").textContent=file?file.name+" · "+(file.size/1024/1024).toFixed(2)+" MB":"Ba a zaɓi hoto ba. Idan babu hoto, AI zai ƙirƙiri sabo daga rubutunka.";
  $("aiImageResult").style.display="none";$("aiImageDownload").style.display="none";
 });
-function readImageStudioFile(file){
- return new Promise((resolve,reject)=>{
-  const reader=new FileReader();
-  reader.onload=()=>resolve(String(reader.result||"").split(",")[1]||"");
-  reader.onerror=()=>reject(new Error("An kasa karanta hoton."));
-  reader.readAsDataURL(file);
- });
+async function readImageStudioFile(file){
+ try{
+  const bitmap=await createImageBitmap(file);
+  const scale=Math.min(1,511/Math.max(bitmap.width,bitmap.height));
+  const canvas=document.createElement("canvas");
+  canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+  canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  canvas.getContext("2d").drawImage(bitmap,0,0,canvas.width,canvas.height);
+  bitmap.close();
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+  if(!blob)throw new Error("An kasa shirya hoton.");
+  return await new Promise((resolve,reject)=>{
+   const reader=new FileReader();
+   reader.onload=()=>resolve(String(reader.result||"").split(",")[1]||"");
+   reader.onerror=()=>reject(new Error("An kasa karanta hoton."));
+   reader.readAsDataURL(blob);
+  });
+ }catch(error){throw new Error(error?.message||"This browser could not prepare the image for editing.");}
 }
 $("aiImageGenerate")?.addEventListener("click",async()=>{
  const prompt=imagePrompt.value.trim(),file=imageFile.files?.[0],button=$("aiImageGenerate"),status=$("aiImageStatus");
