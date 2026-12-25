@@ -634,7 +634,7 @@ async function sendToDamarunAI(){
   chatHistory.push({role:"user",content:userPrompt+(files.length?" [Attached: "+files.map(f=>f.name).join(", ")+"]":"")},{role:"assistant",content:reply});
   while(chatHistory.length>24)chatHistory.shift();
   const memoryUserTurns=chatHistory.filter(m=>m.role==="user").length;
-  if(signedInUser&&(memoryUserTurns===2||memoryUserTurns%3===0||/\b(remember|save this|keep this in memory|kar ka manta|ki tuna|a tuna)\b/i.test(userPrompt)))getAIAuthToken().then(token=>token&&fetch("/api/memory",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({messages:chatHistory.slice(-16),force:/\\b(remember|save this|keep this in memory|kar ka manta|ki tuna|a tuna)\\b/i.test(userPrompt)})})).catch(()=>{});
+  if(signedInUser&&(memoryUserTurns===2||memoryUserTurns%3===0||/\b(remember|save this|keep this in memory|kar ka manta|ki tuna|a tuna)\b/i.test(userPrompt)))getAIAuthToken().then(token=>token&&fetch("/api/memory",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({messages:chatHistory.slice(-16),force:/\b(remember|save this|keep this in memory|kar ka manta|ki tuna|a tuna)\b/i.test(userPrompt)})})).catch(()=>{});
   selectedAIFiles=[];renderAIAttachments();
   const chatItem=savedChats.find(x=>x.id===activeChatId);
   if(chatItem&&chatItem.title==="New conversation")chatItem.title=userPrompt.slice(0,42)||files[0]?.name||"File analysis";
