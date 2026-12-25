@@ -671,6 +671,33 @@ async function runGitHubCommand(command, token){
  if(data.changed===false)return "Ba a yi wani canji ba: "+data.message;
  return "An gyara file: "+data.path+"\n"+data.message+"\nCommit: "+(data.commit||"saved");
 }
+async function addAppVisualPreview(messageNode,userPrompt,token){
+ const card=document.createElement("section");
+ card.className="ai-app-visual-preview";
+ const heading=document.createElement("strong");
+ heading.textContent="📱 APP DESIGN PREVIEW";
+ const note=document.createElement("p");
+ note.textContent="DAMARUN AI is creating a visual example of your app design…";
+ const image=document.createElement("img");
+ image.alt="AI-generated visual example of the requested mobile app design";
+ image.loading="lazy";
+ image.style.cssText="display:none;width:100%;height:auto;max-height:620px;object-fit:contain;border-radius:12px;background:#fff";
+ card.append(heading,note,image);
+ messageNode.append(card);
+ try{
+  const visualPrompt="Create one polished, high-fidelity mobile app UI concept image as a visual design reference. Show a realistic modern smartphone app screen (not a phone held by a person), professional spacing, readable interface hierarchy, cohesive colors, realistic buttons and cards. App requested: "+String(userPrompt||"mobile application").slice(0,700)+". Make the screen look like a real production app design. Do not show code, device mockup collage, watermarks, or explanatory text outside the app interface.";
+  const response=await fetch("/api/image",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({prompt:visualPrompt})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||"Visual preview is temporarily unavailable.");
+  image.src=data.image;
+  image.style.display="block";
+  note.textContent="Visual example only — this is the design reference, not the working app. The app code and live preview are provided separately when supported.";
+  if(data.imageQuota?.used!==undefined)note.textContent+=" Free image allowance: "+data.imageQuota.used+"/10 used in the last 24 hours.";
+  else if(data.imageQuota?.unlimited)note.textContent+=" Premium image allowance: unlimited.";
+ }catch(error){
+  note.textContent="Ba a iya ƙirƙirar hoton misali yanzu ba. "+(error?.message||"Sake gwadawa daga baya.");
+ }
+}
 async function sendToDamarunAI(){
  const prompt=chatInput.value.trim();
  if(!prompt&&!selectedAIFiles.length)return;
@@ -695,13 +722,15 @@ async function sendToDamarunAI(){
    return;
   }
   const attachments=await Promise.all(files.map(readAIFile));
+  const isMobileAppRequest=nextAITask==="mobile"||/\b(build|create|make|develop|design)\b.{0,45}\b(app|application|android app|mobile app)\b|\b(gina|kirkiro|ƙirƙiro)\b.{0,45}\b(app|manhaja)\b/i.test(userPrompt);
+  const taskType=(nextAITask==="build"||((Boolean(savedChats.find(x=>x.id===activeChatId)?.builderArtifact)||chatHistory.some(m=>m.role==="assistant"&&extractBuilderArtifact(m.content)))&&/\b(change|update|edit|modify|add|remove|delete|fix|improve|redesign|continue|finish|make|gyara|kara|ƙara|cire|sake|canza)\b/i.test(userPrompt)))?"website_generation":nextAITask==="mobile"?"mobile_app_generation":nextAITask==="mentor"?"mentor":nextAITask==="fix"?"code_fix":nextAITask==="explain"?"code_explanation":nextAITask==="review"?"code_review":"chat";
   const response=await fetch("/api/chat",{
    method:"POST",
    headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
    body:JSON.stringify({
     messages:[...chatHistory,{role:"user",content:userPrompt}],
     attachments,
-    taskType:(nextAITask==="build"||((Boolean(savedChats.find(x=>x.id===activeChatId)?.builderArtifact)||chatHistory.some(m=>m.role==="assistant"&&extractBuilderArtifact(m.content)))&&/\b(change|update|edit|modify|add|remove|delete|fix|improve|redesign|continue|finish|make|gyara|kara|ƙara|cire|sake|canza)\b/i.test(userPrompt)))?"website_generation":nextAITask==="mobile"?"mobile_app_generation":nextAITask==="mentor"?"mentor":nextAITask==="fix"?"code_fix":nextAITask==="explain"?"code_explanation":nextAITask==="review"?"code_review":"chat",
+    taskType,
     replyLanguage:(window.DAMARUN_LANGUAGE?.get?.()==="ha"?"Hausa":"English"),
     learnerProfile:{level:"Beginner",subject:"Web and mobile app development, AI and no-code",goal:"Learn and build useful digital products",learningStyle:"Step-by-step"},
     memory:aiLongTermMemory
@@ -746,6 +775,7 @@ async function sendToDamarunAI(){
   setAIMessageText(waiting,reply);
   addVoiceOutput(waiting,reply);
   addAIMessageActions(waiting);
+  if(isMobileAppRequest&&!files.length)await addAppVisualPreview(waiting,userPrompt,token);
   const generatedArtifact=extractBuilderArtifact(reply);
   const activeConversation=savedChats.find(x=>x.id===activeChatId);
   if(generatedArtifact&&activeConversation){activeConversation.builderArtifact=generatedArtifact;attachBuilderArtifact(waiting,generatedArtifact);}
