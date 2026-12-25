@@ -419,15 +419,9 @@ function escapeAIHTML(value){
  return String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 }
 function cleanAIFormattingNoise(value){
- return String(value??"")
-  .replace(/\[\[[\[\]:'",#*\\/_<>;|!?.=~-]{2,}\]\]/g,"")
-  .replace(/\[\s*[:'",#*_[\]<>;|!?.=-]{3,}/g,"")
-  .replace(/^[\[\]:'",#*\\/_<>;|!?.=~ -]{2,}$/g,"")
-  .replace(/<<\s*>>|<\s*<\s*>\s*>/g,"")
-  .replace(/(^|\s)\/\/(?=\s|$)/g,"$1")
-  .replace(/:{2,}|'{2,}|"{2,}|,{2,}|#{3,}/g," ")
-  .replace(/[ \t]{2,}/g," ")
-  .trim();
+ // Preserve the assistant's actual words, punctuation, code and spacing.
+ // Aggressive symbol stripping was corrupting valid text such as //, _, < and >.
+ return String(value??"").replace(/\\r\\n?/g,"\\n").trim();
 }
 function renderAIFormattedText(value){
  const source=String(value??"").replace(/\r\n?/g,"\n");
@@ -462,18 +456,24 @@ function renderAIFormattedText(value){
  return html;
 }
 function formatInline(value){
- let text=escapeAIHTML(value);
+ // Keep inline code completely untouched by Markdown emphasis parsing.
+ const raw=String(value??"");
  const tick=String.fromCharCode(96);
- text=text.replace(new RegExp(tick+"([^"+tick+"]+)"+tick,"g"),'<code class="ai-inline-code">$1</code>');
- text=text.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
- text=text.replace(/(^|[\s(])(https?:\/\/[^\s<]+)/gi,(all,prefix,raw)=>{const clean=raw.replace(/[),.;!?]+$/,"");return prefix+'<a href="'+clean+'" target="_blank" rel="noopener noreferrer">'+clean+'</a>'+raw.slice(clean.length);});
- text=text.replace(/\*{3,}(.+?)\*{3,}/g,"<strong><em>$1</em></strong>");
- text=text.replace(/\*{2,}(.+?)\*{2,}/g,"<strong>$1</strong>");
- text=text.replace(/_{3,}(.+?)_{3,}/g,"<strong><em>$1</em></strong>");
- text=text.replace(/_{2,}(.+?)_{2,}/g,"<strong>$1</strong>");
- text=text.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g,"$1<em>$2</em>");
- text=text.replace(/(^|[^_])_([^_\n]+)_(?!_)/g,"$1<em>$2</em>");
- text=text.replace(/(?<!\*)\*{2,}(?!\*)|(?<!_)_{2,}(?!_)/g,"");
+ const codeParts=[];
+ const protectedText=raw.replace(new RegExp(tick+"([^"+tick+"]+)"+tick,"g"),match=>{
+  const code=match.slice(1,-1);
+  const marker="DAMARUNCODETOKEN"+codeParts.length+"END";
+  codeParts.push('<code class="ai-inline-code">'+escapeAIHTML(code)+'</code>');
+  return marker;
+ });
+ let text=escapeAIHTML(protectedText);
+ text=text.replace(/\\[([^\\]]+)\\]\\((https?:\\/\\/[^)\\s]+)\\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+ text=text.replace(/(^|[\\s(])(https?:\\/\\/[^\\s<]+)/gi,(all,prefix,rawUrl)=>{const clean=rawUrl.replace(/[),.;!?]+$/,"");return prefix+'<a href="'+clean+'" target="_blank" rel="noopener noreferrer">'+clean+'</a>'+rawUrl.slice(clean.length);});
+ text=text.replace(/\\*{3}(.+?)\\*{3}/g,"<strong><em>$1</em></strong>");
+ text=text.replace(/\\*{2}(.+?)\\*{2}/g,"<strong>$1</strong>");
+ text=text.replace(/(^|[^*])\\*([^*\\n]+)\\*(?!\\*)/g,"$1<em>$2</em>");
+ text=text.replace(/(^|[^\\w])_([^_\\n]+)_(?![\\w])/g,"$1<em>$2</em>");
+ codeParts.forEach((html,index)=>{text=text.replace("DAMARUNCODETOKEN"+index+"END",html);});
  return text;
 }
 function addAIMessageActions(node){
