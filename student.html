@@ -418,8 +418,17 @@ const chatInput=$("aiChatInput"),chatSend=$("aiChatSend"),chatLog=$("aiChatHisto
 function escapeAIHTML(value){
  return String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 }
+function cleanAIFormattingNoise(value){
+ return String(value??"")
+  .replace(/\[\[[\[\]:'",#*\\/_<>;|!?.=~-]{2,}\]\]/g,"")
+  .replace(/<<\s*>>|<\s*<\s*>\s*>/g,"")
+  .replace(/(^|\\s)\\/\\/(?=\\s|$)/g,"$1")
+  .replace(/:{2,}|'{2,}|"{2,}|,{2,}|#{3,}/g," ")
+  .replace(/[ \\t]{2,}/g," ")
+  .trim();
+}
 function renderAIFormattedText(value){
- const source=String(value??"").replace(/\r\n?/g,"\n");
+ const source=String(value??"").replace(/\\r\\n?/g,"\\n");
  const fence=String.fromCharCode(96).repeat(3);
  const lines=source.split("\n");
  let html="",paragraph=[],listType=null,listItems=[];
@@ -443,7 +452,7 @@ function renderAIFormattedText(value){
   const bullet=line.match(/^(?:[-+*])\s+(.+)$/);
   const numbered=line.match(/^\d+[.)]\s+(.+)$/);
   if(bullet||numbered){flushParagraph();const type=bullet?"ul":"ol";if(listType&&listType!==type)flushList();listType=type;listItems.push((bullet||numbered)[1]);continue;}
-  flushList();paragraph.push(line);
+  flushList();paragraph.push(cleanedLine);
  }
  flush();
  return html;
