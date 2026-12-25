@@ -179,38 +179,50 @@ export async function onRequestPost({ request, env }) {
     };
     let upstream;
     let data = {};
-    const transientStatuses = [429, 500, 502, 503, 504];
+    const transientStatuses = [408, 429, 500, 502, 503, 504];
     const requestGemini = async (url, attempts) => {
-      let response;
+      let response = null;
       let responseData = {};
+      let networkError = null;
       for (let attempt = 0; attempt < attempts; attempt++) {
-        response = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(geminiPayload)
-        });
-        responseData = await response.json().catch(() => ({}));
-        if (response.ok || !transientStatuses.includes(response.status) || attempt === attempts - 1) break;
-        // Exponential backoff gives a busy model time to recover without holding the request too long.
-        await new Promise(resolve => setTimeout(resolve, 800 * (2 ** attempt)));
+        try {
+          response = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(geminiPayload)
+          });
+          responseData = await response.json().catch(() => ({}));
+          networkError = null;
+          if (response.ok || !transientStatuses.includes(response.status) || attempt === attempts - 1) break;
+        } catch (error) {
+          networkError = error;
+          if (attempt === attempts - 1) break;
+        }
+        // Retry transient overloads and network interruptions with bounded exponential backoff.
+        await new Promise(resolve => setTimeout(resolve, 900 * (2 ** attempt)));
       }
-      return { response, responseData };
+      return { response, responseData, networkError };
     };
 
-    // Retry temporary overloads, then switch to the lighter stable model if the main model is unavailable.
+    // Try the preferred model first, then use Google's lighter Flash-Lite model if it is unavailable or overloaded.
     ({ response: upstream, responseData: data } = await requestGemini(geminiUrl, 3));
-    if (!upstream.ok && ([403, 404].includes(upstream.status) || transientStatuses.includes(upstream.status))) {
+    if (!upstream || !upstream.ok && ([403, 404].includes(upstream.status) || transientStatuses.includes(upstream.status))) {
       const fallbackModel = "gemini-3.5-flash-lite";
       const fallbackUrl = "https://generativelanguage.googleapis.com/v1beta/models/" + fallbackModel + ":generateContent?key=" + encodeURIComponent(key);
-      ({ response: upstream, responseData: data } = await requestGemini(fallbackUrl, 2));
+      ({ response: upstream, responseData: data } = await requestGemini(fallbackUrl, 3));
     }
-    if (!upstream.ok) {
-      const busy = [429, 500, 503].includes(upstream.status);
+    if (!upstream || !upstream.ok) {
+      const status = upstream?.status || 503;
+      const googleMessage = String(data?.error?.message || "");
+      const quotaExceeded = status === 429 && /quota|resource_exhausted|rate limit exceeded/i.test(googleMessage);
+      const busy = !upstream || transientStatuses.includes(status);
       return Response.json({
-        error: busy
-          ? "Gemini AI is temporarily busy. Your message is safe; please tap Send again in a moment."
-          : (data?.error?.message || "Gemini could not complete the request.")
-      }, { status: busy ? 503 : 502 });
+        error: quotaExceeded
+          ? "Gemini API quota or request limit has been reached for now. Your message has been restored so you can retry later."
+          : busy
+            ? "Gemini is temporarily unavailable after automatic retries. Your message has been restored so you can tap Send to retry."
+            : (googleMessage || "Gemini could not complete the request.")
+      }, { status: quotaExceeded ? 429 : busy ? 503 : 502 });
     }
     const reply = (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("").trim();
     if (!reply) return Response.json({ error: "The AI returned an empty response. Please try again." }, { status: 502 });
