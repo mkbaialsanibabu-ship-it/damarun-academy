@@ -369,18 +369,19 @@ function addVoiceOutput(messageNode,text){
  const button=document.createElement("button");
  button.type="button";button.className="ai-speak-button";button.textContent="🔊 Read aloud";
  button.addEventListener("click",()=>{
+  if(button.dataset.speaking==="true"){
+   window.speechSynthesis.cancel();button.dataset.speaking="false";button.textContent="🔊 Read aloud";return;
+  }
   try{
    window.speechSynthesis.cancel();
    const utterance=new SpeechSynthesisUtterance(text);
-   const hausa=/[\\u0600-\\u06FF]/.test(text)||/\\b(ina|kana|kina|yaya|wannan|nagode|sannu|kuma|amma|Allah|lafiya|muje|toh)\\b/i.test(text);
-   utterance.lang=hausa?"ha-NG":"en-US";
-   utterance.rate=0.95;
-   utterance.onerror=()=>{button.textContent="Voice unavailable";};
-   utterance.onend=()=>{button.textContent="🔊 Read aloud";};
-   button.textContent="■ Stop reading";
+   const hausa=/\\b(ina|kana|kina|yaya|wannan|nagode|sannu|kuma|amma|Allah|lafiya|muje|toh|abunda|akwai)\\b/i.test(text);
+   utterance.lang=hausa?"ha-NG":"en-US";utterance.rate=0.95;
+   utterance.onend=()=>{button.dataset.speaking="false";button.textContent="🔊 Read aloud";};
+   utterance.onerror=()=>{button.dataset.speaking="false";button.textContent="Voice unavailable";};
+   button.dataset.speaking="true";button.textContent="■ Stop reading";
    window.speechSynthesis.speak(utterance);
-   button.onclick=()=>{window.speechSynthesis.cancel();button.textContent="🔊 Read aloud";button.onclick=null;button.replaceWith(button.cloneNode(true));};
-  }catch{button.textContent="Voice unavailable";}
+  }catch{button.dataset.speaking="false";button.textContent="Voice unavailable";}
  });
  messageNode.append(document.createElement("br"),button);
 }
