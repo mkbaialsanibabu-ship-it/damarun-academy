@@ -19,7 +19,7 @@ This project is deployed from the GitHub `main` branch.
 - Build output directory: `/`
 - Deployments are triggered by commits pushed to `main`.
 
-After changing a Cloudflare Pages secret, trigger a new deployment so the runtime receives the updated value.
+After changing a Cloudflare Pages secret, trigger a new deployment so the runtime receives the updated value. GitHub commits do not store or transfer Cloudflare secret values.
 
 ## Server-side secrets
 
