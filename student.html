@@ -286,7 +286,7 @@ body{background:#000!important;color:#f5f5f5!important}
 <section class="student-panel student-wide"><h2>How learning works</h2><div class="student-feature-grid"><div class="student-feature"><b>01 / LEARN</b><span>Study the foundations through structured beginner lessons.</span></div><div class="student-feature"><b>02 / PRACTISE</b><span>Complete quizzes and hands-on challenges to test your understanding.</span></div><div class="student-feature"><b>03 / SHOWCASE</b><span>Build projects and grow a portfolio that demonstrates your skills.</span></div></div><div class="student-note"><strong>Account and progress note:</strong> Your sign-in status is checked using DAMARUN ACADEMY's student authentication. Your lesson progress and profile photo sync to your student account when signed in. Guest uploads stay on this device only. Certificates and project portfolio publishing are planned features, not active services yet.</div></section>
 </main>
 <script type="module">
-import { createClient } from "https://esm.sh/@neon/neon-js";
+import { createClient } from "https://esm.sh/@neon/neon-js/supabase";
 const client=createClient({auth:{url:"https://ep-wispy-mud-bjemc8t9.neonauth.c-3.eu-west-2.aws.neon.tech/damarun_academy/auth"},dataApi:{url:"https://ep-wispy-mud-bjemc8t9.apirest.c-3.eu-west-2.aws.neon.tech/damarun_academy/rest/v1"}});
 const $=id=>document.getElementById(id);
 let photoKey="damarun_student_profile_photo_guest_v1";
