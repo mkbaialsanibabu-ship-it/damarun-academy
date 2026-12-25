@@ -67,24 +67,64 @@ export async function onRequestPost({ request, env }) {
       }
     }
 
-    const form = new FormData();
-    form.set("prompt", prompt);
-    form.set("width", "1024");
-    form.set("height", "1024");
+    let generated = null;
+    let usedModel = "@cf/black-forest-labs/flux-2-klein-4b";
+    let primaryError = null;
+
     if (imageData) {
+      // FLUX.2 Klein supports image editing; keep edits on this model.
+      const form = new FormData();
+      form.set("prompt", prompt);
+      form.set("width", "1024");
+      form.set("height", "1024");
       const binary = Uint8Array.from(atob(imageData), char => char.charCodeAt(0));
       form.set("input_image_0", new Blob([binary], { type: mimeType }), "source-image");
-    }
-    const multipartRequest = new Response(form);
-    const contentType = multipartRequest.headers.get("content-type");
-    const result = await env.AI.run("@cf/black-forest-labs/flux-2-klein-4b", {
-      multipart: { body: multipartRequest.body, contentType }
-    });
+      const multipartRequest = new Response(form);
+      const contentType = multipartRequest.headers.get("content-type");
+      const result = await env.AI.run(usedModel, {
+        multipart: { body: multipartRequest.body, contentType }
+      });
+      generated = result?.image;
+    } else {
+      // Primary generator: FLUX.2 Klein 4B.
+      try {
+        const form = new FormData();
+        form.set("prompt", prompt);
+        form.set("width", "1024");
+        form.set("height", "1024");
+        const multipartRequest = new Response(form);
+        const contentType = multipartRequest.headers.get("content-type");
+        const result = await env.AI.run(usedModel, {
+          multipart: { body: multipartRequest.body, contentType }
+        });
+        generated = result?.image || null;
+      } catch (error) {
+        primaryError = error;
+      }
 
-    const generated = result?.image;
-    if (!generated) {
-      return Response.json({ error: "The image model did not return an image. Please try a simpler prompt." }, { status: 502 });
+      // Automatic text-to-image fallback: FLUX.1 Schnell.
+      if (!generated) {
+        usedModel = "@cf/black-forest-labs/flux-1-schnell";
+        try {
+          const fallback = await env.AI.run(usedModel, {
+            prompt: prompt.slice(0, 2048),
+            steps: 4
+          });
+          generated = fallback?.image || null;
+        } catch (fallbackError) {
+          const combined = String(fallbackError?.message || primaryError?.message || "");
+          throw new Error(combined || "Both image models are temporarily unavailable.");
+        }
+      }
     }
+
+    if (!generated) {
+      return Response.json({ error: imageData
+        ? "FLUX.2 could not edit this image right now. Please try again."
+        : "Both image generators are temporarily unavailable. Please try again later."
+      }, { status: 502 });
+    }
+
     let imageBase64;
     if (typeof generated === "string") {
       imageBase64 = generated.replace(/^data:image\/[a-zA-Z0-9.+-]+;base64,/, "");
@@ -103,6 +143,7 @@ export async function onRequestPost({ request, env }) {
       ok: true,
       image: "data:image/png;base64," + imageBase64,
       mode: imageData ? "edit" : "generate",
+      generator: usedModel.endsWith("flux-1-schnell") ? "FLUX.1 Schnell (backup)" : "FLUX.2 Klein 4B",
       imageQuota: premiumActive ? { unlimited: true } : imageQuota
     });
   } catch (error) {
