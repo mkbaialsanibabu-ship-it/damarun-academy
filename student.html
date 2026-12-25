@@ -179,6 +179,7 @@ body{background:#000!important;color:#f5f5f5!important}
   <button type="button" data-task="mobile">▱ Mobile App Builder</button>
   <button type="button" data-task="explain">⌕ Explain Project</button>
   <button type="button" data-task="review">✓ Code Review</button>
+  <button type="button" id="aiSidebarImageStudio">🎨 AI Image Studio</button>
  </div>
  <div class="ai-side-label">CHAT HISTORY</div>
  <div class="ai-history-list" id="aiHistoryList"><p style="color:#777;font-size:10px;padding:8px">Your saved chats will appear here.</p></div>
@@ -187,13 +188,45 @@ body{background:#000!important;color:#f5f5f5!important}
 <div class="ai-sidebar-backdrop" id="aiSidebarBackdrop" aria-hidden="true"></div>
 <section class="ai-main" id="aiMain">
  <header class="ai-topbar"><div style="display:flex;align-items:center;gap:12px"><button class="ai-menu-toggle" id="aiMenuToggle" type="button" aria-label="Open menu">Menu</button><div><strong>DAMARUN AI</strong><br><small id="aiUserLabel">Your learning assistant</small></div></div><div class="ai-top-actions"><button class="ai-round-action" id="aiVoiceButton" type="button" aria-label="Voice input">▥</button><button class="ai-round-action" id="aiMoreButton" type="button" aria-label="More options">⋮</button></div></header>
- <div class="ai-more-panel" id="aiMorePanel"><p>AI TOOLS</p><button type="button" data-task="mentor">✦ AI Tutor & Mentor</button><button type="button" data-task="fix">⌘ Error Doctor — Fix code</button><button type="button" data-task="build">▣ App Factory — Build website</button><button type="button" data-task="mobile">▱ Mobile App Builder</button><button type="button" data-task="explain">⌕ Explain Project</button><button type="button" data-task="review">✓ Code Review</button><p>LIBRARY & ACCOUNT</p><button type="button" id="aiSavePrompt">＋ Save current message as prompt</button><button type="button" id="aiOpenLibrary">▤ Open Prompt Library</button><button type="button" id="aiUpgrade">★ Upgrade to Premium</button><button type="button" id="aiExportChat">↓ Export this conversation</button><button type="button" id="aiDeleteChat">⌫ Delete this conversation</button><p id="aiMoreStatus">Tools and connected plugins will appear here as they are enabled.</p></div>
+ <div class="ai-more-panel" id="aiMorePanel"><p>AI TOOLS</p><button type="button" data-task="mentor">✦ AI Tutor & Mentor</button><button type="button" data-task="fix">⌘ Error Doctor — Fix code</button><button type="button" data-task="build">▣ App Factory — Build website</button><button type="button" data-task="mobile">▱ Mobile App Builder</button><button type="button" data-task="explain">⌕ Explain Project</button><button type="button" data-task="review">✓ Code Review</button><p>LIBRARY & ACCOUNT</p><button type="button" id="aiSavePrompt">＋ Save current message as prompt</button><button type="button" id="aiOpenLibrary">▤ Open Prompt Library</button><button type="button" id="aiUpgrade">★ Upgrade to Premium</button><button type="button" id="aiExportChat">↓ Export this conversation</button><button type="button" id="aiDeleteChat">⌫ Delete this conversation</button><button type="button" id="aiOpenImageStudio">🎨 Open AI Image Studio</button><p id="aiMoreStatus">Tools and connected plugins will appear here as they are enabled.</p></div>
  <div class="ai-chat-wrap" id="aiChatWrap">
   <div class="ai-welcome"><div class="ai-orb">D</div><h1>What shall we <em>build today?</em></h1><p>One assistant for learning, planning, coding guidance and creating digital projects. Tell DAMARUN AI what you want to achieve.</p></div>
   <div class="ai-chat-history" id="aiChatHistory" aria-live="polite"></div>
   <div class="ai-attachment-list" id="aiAttachmentList" aria-live="polite"></div><input id="aiFileInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf" multiple hidden><div class="ai-chat-box"><textarea id="aiChatInput" placeholder="Message DAMARUN AI" rows="2"></textarea><div class="ai-chat-actions"><button class="ai-round-action" id="aiPlusButton" type="button" aria-label="Attach images or PDF" style="width:38px;height:38px">＋</button><small>Free: 10 images / 24h · Premium: unlimited</small><button class="ai-chat-send" id="aiChatSend" type="button">Send</button></div></div>
  </div>
  <div class="ai-tools-view" id="aiToolsView"></div>
+<div id="aiImageStudio" class="ai-image-modal" aria-hidden="true">
+ <style>
+ .ai-image-modal{display:none;position:fixed;inset:0;z-index:100;background:#000c;align-items:center;justify-content:center;padding:14px}
+ .ai-image-modal.open{display:flex}
+ .ai-image-card{width:min(560px,100%);max-height:92vh;overflow:auto;background:#141411;border:1px solid #65502c;border-radius:18px;padding:20px;color:#eee8dc;box-shadow:0 24px 80px #000b}
+ .ai-image-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+ .ai-image-head h2{font:800 19px Manrope;margin:0;color:#f0d18a}
+ .ai-image-close{border:1px solid #514632;background:#211e17;color:#fff;border-radius:9px;padding:7px 11px}
+ .ai-image-card p{font-size:11px;line-height:1.7;color:#aaa293}
+ .ai-image-card textarea{width:100%;min-height:100px;background:#0c0c0b;border:1px solid #514632;border-radius:10px;color:#fff;padding:12px;font:13px/1.6 'DM Sans';resize:vertical}
+ .ai-image-card input[type=file]{width:100%;font-size:11px;color:#c9c1b2;margin:10px 0}
+ .ai-image-generate{width:100%;border:0;border-radius:10px;background:#e2bd70;color:#17130b;padding:13px;font-weight:800;margin-top:10px}
+ .ai-image-generate:disabled{opacity:.55}
+ .ai-image-result{display:none;width:100%;height:auto;max-height:55vh;object-fit:contain;border:1px solid #514632;border-radius:12px;margin-top:14px;background:#090909}
+ .ai-image-download{display:none;margin-top:10px;color:#f0d18a;font-size:12px;font-weight:700}
+ .ai-image-status{min-height:20px;color:#f0d18a!important}
+ </style>
+ <section class="ai-image-card">
+  <div class="ai-image-head"><h2>🎨 DAMARUN AI Image Studio</h2><button type="button" class="ai-image-close" id="aiImageStudioClose">Close ×</button></div>
+  <p>Ƙirƙiri sabon hoto ta rubutu, ko ɗora hoto domin AI ya gyara shi. Free allowance: hotuna 10 cikin awa 24, tare da sauran amfani da hotuna a DAMARUN AI.</p>
+  <label for="aiImagePrompt">Me kake son AI ya ƙirƙira ko ya gyara?</label>
+  <textarea id="aiImagePrompt" maxlength="1200" placeholder="Misali: Create a beautiful realistic portrait of a young African entrepreneur in a modern office, cinematic lighting..."></textarea>
+  <label for="aiImageFile">Ɗora hoto idan kana son gyara (na zaɓi)</label>
+  <input id="aiImageFile" type="file" accept="image/jpeg,image/png,image/webp">
+  <p id="aiImageFileName">Ba a zaɓi hoto ba. Idan babu hoto, AI zai ƙirƙiri sabo daga rubutunka.</p>
+  <button type="button" class="ai-image-generate" id="aiImageGenerate">✨ Create image</button>
+  <p class="ai-image-status" id="aiImageStatus" aria-live="polite"></p>
+  <img id="aiImageResult" class="ai-image-result" alt="AI generated image">
+  <a id="aiImageDownload" class="ai-image-download" download="damarun-ai-image.png">↓ Download image</a>
+ </section>
+</div>
+
 </section><nav class="ai-bottom-nav" aria-label="Workspace navigation"><button class="active" id="navHome" type="button">⌂<span>AI Home</span></button><button id="navMenu" type="button">☷<span>Menu</span></button></nav></div>
 <main class="student-shell" id="legacyDashboard" style="display:none">
 <div class="student-top"><div><div class="eyebrow"><span></span><span>STUDENT DASHBOARD</span></div><h1>Welcome to your<br><em>learning space.</em></h1><p>Follow these three simple steps. Start with a lesson, ask for help when you need it, and build your first project.</p></div><div class="student-actions"><a class="button" href="./classroom.html?course=website-development-starter">Continue learning ↗</a><a class="button button-small" href="./auth.html?view=account" style="background:#25231e;color:#f0d18a">Account settings</a><a class="button button-small admin-dashboard-link" id="legacyAdminDashboardButton" href="./admin.html" hidden>♛ Admin Dashboard ↗</a></div></div>
@@ -634,5 +667,57 @@ document.addEventListener("click",e=>{if(!$("aiMorePanel")?.contains(e.target)&&
 if(signedInUser){$("aiUserLabel").textContent="Welcome, "+(signedInUser.name||"student");}
 
 
+const imageStudio=$("aiImageStudio"),imagePrompt=$("aiImagePrompt"),imageFile=$("aiImageFile");
+function openImageStudio(){
+ imageStudio?.classList.add("open");imageStudio?.setAttribute("aria-hidden","false");
+ $("aiMorePanel")?.classList.remove("open");$("aiSidebar")?.classList.remove("open");
+}
+function closeImageStudio(){imageStudio?.classList.remove("open");imageStudio?.setAttribute("aria-hidden","true");}
+$("aiOpenImageStudio")?.addEventListener("click",openImageStudio);
+$("aiSidebarImageStudio")?.addEventListener("click",openImageStudio);
+$("aiImageStudioClose")?.addEventListener("click",closeImageStudio);
+imageStudio?.addEventListener("click",event=>{if(event.target===imageStudio)closeImageStudio();});
+imageFile?.addEventListener("change",()=>{
+ const file=imageFile.files?.[0];
+ $("aiImageFileName").textContent=file?file.name+" · "+(file.size/1024/1024).toFixed(2)+" MB":"Ba a zaɓi hoto ba. Idan babu hoto, AI zai ƙirƙiri sabo daga rubutunka.";
+ $("aiImageResult").style.display="none";$("aiImageDownload").style.display="none";
+});
+function readImageStudioFile(file){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>resolve(String(reader.result||"").split(",")[1]||"");
+  reader.onerror=()=>reject(new Error("An kasa karanta hoton."));
+  reader.readAsDataURL(file);
+ });
+}
+$("aiImageGenerate")?.addEventListener("click",async()=>{
+ const prompt=imagePrompt.value.trim(),file=imageFile.files?.[0],button=$("aiImageGenerate"),status=$("aiImageStatus");
+ if(!prompt){status.textContent="Da fatan za ka rubuta bayanin hoton da kake so.";imagePrompt.focus();return;}
+ if(file&&(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024)){status.textContent="Zaɓi JPG, PNG ko WEBP mai ƙasa da 5 MB.";return;}
+ if(!signedInUser){status.textContent="Da fatan ka shiga da Google kafin amfani da Image Studio.";return;}
+ button.disabled=true;button.textContent="⏳ AI is creating...";
+ status.textContent="Ana ƙirƙira hotonka. Wannan na iya ɗaukar ɗan lokaci...";
+ $("aiImageResult").style.display="none";$("aiImageDownload").style.display="none";
+ try{
+  const token=await getAIAuthToken();if(!token)throw new Error("Your session expired. Please sign in again.");
+  const payload={prompt};
+  if(file){payload.imageData=await readImageStudioFile(file);payload.mimeType=file.type;}
+  const response=await fetch("/api/image",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify(payload)});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||"Image generation failed.");
+  const result=$("aiImageResult"),download=$("aiImageDownload");
+  result.src=data.image;result.style.display="block";
+  download.href=data.image;download.style.display="inline-block";
+  status.textContent=data.mode==="edit"?"An gyara hotonka cikin nasara.":"An ƙirƙiri sabon hotonka cikin nasara.";
+  if(data.imageQuota?.used!==undefined)status.textContent+=" Free image use: "+data.imageQuota.used+"/10.";
+  imageFile.value="";
+  $("aiImageFileName").textContent="An gama. Za ka iya sake ɗora wani hoto domin ƙarin gyara.";
+ }catch(error){status.textContent=error.message||"An samu kuskure. Sake gwadawa.";}
+ finally{button.disabled=false;button.textContent="✨ Create image";}
+});
+
+
+</script><script src="./language.js"></script>
+</body></html>
 </script><script src="./language.js"></script>
 </body></html>
