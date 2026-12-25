@@ -1,0 +1,117 @@
+export async function onRequestOptions() {
+  return new Response(null, {
+    status: 204,
+    headers: {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization"
+    }
+  });
+}
+
+export async function onRequestPost({ request, env }) {
+  try {
+    const authorization = request.headers.get("Authorization") || "";
+    const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
+    if (!token) return Response.json({ error: "Sign in with Google to use Image Studio." }, { status: 401 });
+    if (!env.AI || typeof env.AI.run !== "function") {
+      return Response.json({ error: "Image Studio is not connected yet. The Workers AI binding must be enabled for this deployment." }, { status: 503 });
+    }
+
+    const entitlementResponse = await fetch(
+      "https://ep-wispy-mud-bjemc8t9.apirest.c-3.eu-west-2.aws.neon.tech/damarun_academy/rest/v1/student_entitlements?select=premium_active&limit=1",
+      { headers: { "Authorization": "Bearer " + token, "Accept": "application/json" } }
+    );
+    if (!entitlementResponse.ok) {
+      return Response.json({ error: "Could not verify your account. Please sign in again." }, { status: 401 });
+    }
+    const entitlementRows = await entitlementResponse.json().catch(() => []);
+    const premiumActive = Array.isArray(entitlementRows) && entitlementRows[0]?.premium_active === true;
+
+    let body;
+    try { body = await request.json(); }
+    catch { return Response.json({ error: "Invalid request." }, { status: 400 }); }
+
+    const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
+    if (!prompt || prompt.length > 1200) {
+      return Response.json({ error: "Write a clear prompt (maximum 1,200 characters)." }, { status: 400 });
+    }
+
+    const imageData = typeof body.imageData === "string" ? body.imageData : "";
+    const mimeType = typeof body.mimeType === "string" ? body.mimeType : "";
+    const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+    if (imageData && (!allowedTypes.has(mimeType) || imageData.length > 7_000_000 || !/^[A-Za-z0-9+/]+={0,2}$/.test(imageData))) {
+      return Response.json({ error: "Upload a JPG, PNG or WEBP image smaller than 5 MB." }, { status: 400 });
+    }
+    if (!imageData && mimeType) return Response.json({ error: "The uploaded image data is missing." }, { status: 400 });
+
+    let imageQuota = null;
+    if (!premiumActive) {
+      const quotaResponse = await fetch(
+        "https://ep-wispy-mud-bjemc8t9.apirest.c-3.eu-west-2.aws.neon.tech/damarun_academy/rest/v1/rpc/consume_ai_image_upload",
+        {
+          method: "POST",
+          headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify({ p_count: 1 })
+        }
+      );
+      if (!quotaResponse.ok) {
+        return Response.json({ error: "Could not check your free image allowance. Please try again." }, { status: 503 });
+      }
+      imageQuota = await quotaResponse.json().catch(() => null);
+      if (!imageQuota || imageQuota.allowed !== true) {
+        return Response.json({
+          error: "Ka kai amfani da hotuna 10 na kyauta cikin awa 24. Jira allowance ya sabunta ko ka koma Premium.",
+          imageQuota
+        }, { status: 429 });
+      }
+    }
+
+    const form = new FormData();
+    form.set("prompt", prompt);
+    form.set("width", "1024");
+    form.set("height", "1024");
+    if (imageData) {
+      const binary = Uint8Array.from(atob(imageData), char => char.charCodeAt(0));
+      form.set("input_image_0", new Blob([binary], { type: mimeType }), "source-image");
+    }
+    const multipartRequest = new Response(form);
+    const contentType = multipartRequest.headers.get("content-type");
+    const result = await env.AI.run("@cf/black-forest-labs/flux-2-klein-4b", {
+      multipart: { body: multipartRequest.body, contentType }
+    });
+
+    const generated = result?.image;
+    if (!generated) {
+      return Response.json({ error: "The image model did not return an image. Please try a simpler prompt." }, { status: 502 });
+    }
+    let imageBase64;
+    if (typeof generated === "string") {
+      imageBase64 = generated.replace(/^data:image\/[a-zA-Z0-9.+-]+;base64,/, "");
+    } else if (generated instanceof Uint8Array || generated instanceof ArrayBuffer) {
+      const bytes = generated instanceof Uint8Array ? generated : new Uint8Array(generated);
+      let binary = "";
+      for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+        binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+      }
+      imageBase64 = btoa(binary);
+    } else {
+      return Response.json({ error: "The image model returned an unsupported image format." }, { status: 502 });
+    }
+
+    return Response.json({
+      ok: true,
+      image: "data:image/png;base64," + imageBase64,
+      mode: imageData ? "edit" : "generate",
+      imageQuota: premiumActive ? { unlimited: true } : imageQuota
+    });
+  } catch (error) {
+    const message = String(error?.message || "");
+    const isLimit = /quota|limit|neuron|billing|daily/i.test(message);
+    return Response.json({
+      error: isLimit
+        ? "An gama iyakar amfani da Workers AI na yau. Za a iya sake ƙirƙira idan rabon kyauta ya sabunta."
+        : "Ba a iya ƙirƙirar hoton yanzu ba. Sake gwadawa da ɗan gajeren bayani."
+    }, { status: isLimit ? 429 : 502 });
+  }
+}
