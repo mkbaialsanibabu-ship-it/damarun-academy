@@ -634,7 +634,7 @@ async function sendToDamarunAI(){
   chatHistory.push({role:"user",content:userPrompt+(files.length?" [Attached: "+files.map(f=>f.name).join(", ")+"]":"")},{role:"assistant",content:reply});
   while(chatHistory.length>24)chatHistory.shift();
   const memoryUserTurns=chatHistory.filter(m=>m.role==="user").length;
-  if(signedInUser&&(memoryUserTurns===2||memoryUserTurns%3===0))getAIAuthToken().then(token=>token&&fetch("/api/memory",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({messages:chatHistory.slice(-16)})})).catch(()=>{});
+  if(signedInUser&&(memoryUserTurns===2||memoryUserTurns%3===0||/\\b(remember|save this|keep this in memory|kar ka manta|ki tuna|a tuna)\\b/i.test(userPrompt)))getAIAuthToken().then(token=>token&&fetch("/api/memory",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({messages:chatHistory.slice(-16)})})).catch(()=>{});
   selectedAIFiles=[];renderAIAttachments();
   const chatItem=savedChats.find(x=>x.id===activeChatId);
   if(chatItem&&chatItem.title==="New conversation")chatItem.title=userPrompt.slice(0,42)||files[0]?.name||"File analysis";
@@ -708,6 +708,7 @@ async function initializeAIStorage(){
  if(savedChats.length){const latest=savedChats.slice().sort((a,b)=>Number(b.updatedAt)-Number(a.updatedAt))[0];activeChatId=latest.id;chatHistory.push(...(latest.messages||[]));chatHistory.forEach(m=>{const node=addChatMessage(m.role,m.content);if(m.role==="assistant"){const artifact=extractBuilderArtifact(m.content);if(artifact)attachBuilderArtifact(node,artifact);}});}
  else{activeChatId="chat_"+Date.now();savedChats.push({id:activeChatId,title:"New conversation",messages:[],updatedAt:Date.now()});}
  renderChatList();persistChat();
+ if(signedInUser&&!aiLongTermMemory&&chatHistory.filter(m=>m.role==="user").length>=2)getAIAuthToken().then(token=>token&&fetch("/api/memory",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({messages:chatHistory.slice(-16)})})).catch(()=>{});
 }
 $("aiLogout")?.addEventListener("click",async()=>{const button=$("aiLogout");button.disabled=true;button.textContent="Signing out…";try{await client.auth.signOut();window.location.replace("./auth.html");}catch(error){button.disabled=false;button.textContent="↪  Log out";addChatMessage("assistant","Could not sign out: "+(error?.message||"Please try again."));}});
 $("aiNewChat")?.addEventListener("click",startNewChat);
