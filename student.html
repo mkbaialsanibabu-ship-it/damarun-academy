@@ -589,7 +589,7 @@ async function sendToDamarunAI(){
  const files=selectedAIFiles.slice();
  const userPrompt=prompt||(files.length?"Please inspect the attached file(s) and explain what you find.":"");
  chatInput.value="";
- addChatMessage("user",userPrompt+(files.length?"\n[Attached: "+files.map(f=>f.name).join(", ")+"]":""));
+ const userNode=addChatMessage("user",userPrompt+(files.length?"\n[Attached: "+files.map(f=>f.name).join(", ")+"]":""));
  const waiting=addChatMessage("assistant","DAMARUN AI is thinking…");
  chatSend.disabled=true;
  try{
@@ -635,7 +635,12 @@ async function sendToDamarunAI(){
   if(chatItem&&chatItem.title==="New conversation")chatItem.title=userPrompt.slice(0,42)||files[0]?.name||"File analysis";
   persistChat();nextAITask="chat";
  }catch(error){
-  waiting.textContent=(error&&error.message==="Failed to fetch")?"Ba a samu damar haɗuwa da DAMARUN AI ba. Duba intanet ɗinka ka sake gwadawa.":(error.message||"Could not connect to DAMARUN AI. Please try again.");
+  // Keep the learner's prompt available when Gemini, the network, or another API service fails.
+  userNode.remove();
+  if(!chatInput.value.trim())chatInput.value=userPrompt;
+  waiting.textContent=(error&&error.message==="Failed to fetch")
+   ?"Ba a samu haɗin intanet ba. An mayar da saƙonka cikin akwatin rubutu; ka sake danna Send idan intanet ya dawo."
+   :(error.message||"DAMARUN AI could not complete this request. Your message has been restored; tap Send to retry.");
  }finally{chatSend.disabled=false;chatInput.focus();}
 }
 chatSend.addEventListener("click",sendToDamarunAI);chatInput.addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendToDamarunAI();}});
