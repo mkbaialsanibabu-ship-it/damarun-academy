@@ -364,6 +364,26 @@ const chatHistory=[];
 let nextAITask="chat";
 const chatInput=$("aiChatInput"),chatSend=$("aiChatSend"),chatLog=$("aiChatHistory");
 function addChatMessage(role,value){const node=document.createElement("div");node.className="ai-message "+role;node.textContent=value;chatLog.append(node);chatLog.scrollTop=chatLog.scrollHeight;return node;}
+function addVoiceOutput(messageNode,text){
+ if(!messageNode||!text||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;
+ const button=document.createElement("button");
+ button.type="button";button.className="ai-speak-button";button.textContent="🔊 Read aloud";
+ button.addEventListener("click",()=>{
+  try{
+   window.speechSynthesis.cancel();
+   const utterance=new SpeechSynthesisUtterance(text);
+   const hausa=/[\\u0600-\\u06FF]/.test(text)||/\\b(ina|kana|kina|yaya|wannan|nagode|sannu|kuma|amma|Allah|lafiya|muje|toh)\\b/i.test(text);
+   utterance.lang=hausa?"ha-NG":"en-US";
+   utterance.rate=0.95;
+   utterance.onerror=()=>{button.textContent="Voice unavailable";};
+   utterance.onend=()=>{button.textContent="🔊 Read aloud";};
+   button.textContent="■ Stop reading";
+   window.speechSynthesis.speak(utterance);
+   button.onclick=()=>{window.speechSynthesis.cancel();button.textContent="🔊 Read aloud";button.onclick=null;button.replaceWith(button.cloneNode(true));};
+  }catch{button.textContent="Voice unavailable";}
+ });
+ messageNode.append(document.createElement("br"),button);
+}
 function showAcademyDashboard(){const main=$("aiMain"),tools=$("aiToolsView"),dash=$("legacyDashboard");main.classList.add("tools-mode");tools.classList.add("open");tools.classList.remove("workspace-page");tools.replaceChildren(dash);dash.style.display="block";}
 function closeAISidebar(){ $("aiSidebar").classList.remove("open"); $("aiSidebarBackdrop")?.classList.remove("open"); }
 function toggleAISidebar(){ const opening=!$("aiSidebar").classList.contains("open"); $("aiSidebar").classList.toggle("open",opening); $("aiSidebarBackdrop")?.classList.toggle("open",opening); }
@@ -427,7 +447,8 @@ function attachBuilderArtifact(messageNode,artifact){
  const frame=document.createElement("iframe");frame.title="DAMARUN AI generated website preview";frame.setAttribute("sandbox","allow-scripts");
  const safeCss=String(artifact.css||"").replace(/<\/style/gi,"<\\/style");
  const safeJs=String(artifact.js||"").replace(/<\/script/gi,"<\\/script");
- frame.srcdoc='<!doctype html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+safeCss+'</style></head><body>'+artifact.html+'<script>'+safeJs+'<\/script></body></html>';
+ frame.srcdoc='<!doctype html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+safeCss+'.ai-speak-button{display:inline-flex;align-items:center;margin-top:9px;padding:7px 11px;border:1px solid rgba(214,174,88,.45);border-radius:10px;background:#211b10;color:#f0d18a;font-size:12px;font-weight:700;cursor:pointer}.ai-speak-button:active{transform:scale(.98)}
+</style></head><body>'+artifact.html+'<script>'+safeJs+'<\/script></body></html>';
  const actions=document.createElement("div");actions.className="ai-builder-artifact-actions";
  const download=document.createElement("button");download.type="button";download.textContent="↓ Download website";
  download.addEventListener("click",()=>{const blob=new Blob([frame.srcdoc],{type:"text/html;charset=utf-8"});const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="damarun-ai-website.html";document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);});
@@ -505,6 +526,7 @@ async function sendToDamarunAI(){
   if(!response.ok)throw new Error((data.error||"AI request failed ("+response.status+").")+(data.imageQuota?.resets_in_seconds?" Please try again in about "+Math.ceil(data.imageQuota.resets_in_seconds/3600)+" hour(s).":""));
   const reply=data.reply||"DAMARUN AI returned an empty response.";
   waiting.textContent=reply;
+  addVoiceOutput(waiting,reply);
   const generatedArtifact=extractBuilderArtifact(reply);
   const activeConversation=savedChats.find(x=>x.id===activeChatId);
   if(generatedArtifact&&activeConversation){activeConversation.builderArtifact=generatedArtifact;attachBuilderArtifact(waiting,generatedArtifact);}
