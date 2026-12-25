@@ -425,6 +425,7 @@ function renderAIFormattedText(value){
 function formatInline(value){
  let text=escapeAIHTML(value);
  text=text.replace(/`([^`]+)`/g,'<code class="ai-inline-code">$1</code>');
+ text=text.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
  text=text.replace(/\*\*\*(.+?)\*\*\*/g,"<strong><em>$1</em></strong>");
  text=text.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>");
  text=text.replace(/__(.+?)__/g,"<strong>$1</strong>");
@@ -612,7 +613,7 @@ async function sendToDamarunAI(){
    body:JSON.stringify({
     messages:[...chatHistory,{role:"user",content:userPrompt}],
     attachments,
-    taskType:(nextAITask==="build"||Boolean(savedChats.find(x=>x.id===activeChatId)?.builderArtifact)||chatHistory.some(m=>m.role==="assistant"&&extractBuilderArtifact(m.content)))?"website_generation":nextAITask==="mobile"?"mobile_app_generation":nextAITask==="mentor"?"mentor":nextAITask==="fix"?"code_fix":nextAITask==="explain"?"code_explanation":nextAITask==="review"?"code_review":"chat",
+    taskType:(nextAITask==="build"||((Boolean(savedChats.find(x=>x.id===activeChatId)?.builderArtifact)||chatHistory.some(m=>m.role==="assistant"&&extractBuilderArtifact(m.content)))&&/\b(change|update|edit|modify|add|remove|delete|fix|improve|redesign|continue|finish|make|gyara|kara|ƙara|cire|sake|canza)\b/i.test(userPrompt)))?"website_generation":nextAITask==="mobile"?"mobile_app_generation":nextAITask==="mentor"?"mentor":nextAITask==="fix"?"code_fix":nextAITask==="explain"?"code_explanation":nextAITask==="review"?"code_review":"chat",
     replyLanguage:(window.DAMARUN_LANGUAGE?.get?.()==="ha"?"Hausa":"English"),
     learnerProfile:{level:"Beginner",subject:"Web and mobile app development, AI and no-code",goal:"Learn and build useful digital products",learningStyle:"Step-by-step"}
    })
