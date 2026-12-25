@@ -726,7 +726,7 @@ async function sendToDamarunAI(){
   }
   const attachments=await Promise.all(files.map(readAIFile));
   const isMobileAppRequest=nextAITask==="mobile"||/\b(build|create|make|develop|design)\b.{0,45}\b(app|application|android app|mobile app)\b|\b(gina|kirkiro|ƙirƙiro)\b.{0,45}\b(app|manhaja)\b/i.test(userPrompt);
-  const taskType=(nextAITask==="build"||((Boolean(savedChats.find(x=>x.id===activeChatId)?.builderArtifact)||chatHistory.some(m=>m.role==="assistant"&&extractBuilderArtifact(m.content)))&&/\b(change|update|edit|modify|add|remove|delete|fix|improve|redesign|continue|finish|make|gyara|kara|ƙara|cire|sake|canza)\b/i.test(userPrompt)))?"website_generation":isMobileAppRequest?"mobile_app_generation":nextAITask==="mentor"?"mentor":nextAITask==="fix"?"code_fix":nextAITask==="explain"?"code_explanation":nextAITask==="review"?"code_review":"chat";
+  const taskType=isMobileAppRequest?"mobile_app_generation":(nextAITask==="build"||((Boolean(savedChats.find(x=>x.id===activeChatId)?.builderArtifact)||chatHistory.some(m=>m.role==="assistant"&&extractBuilderArtifact(m.content)))&&/\b(change|update|edit|modify|add|remove|delete|fix|improve|redesign|continue|finish|make|gyara|kara|ƙara|cire|sake|canza)\b/i.test(userPrompt)))?"website_generation":nextAITask==="mentor"?"mentor":nextAITask==="fix"?"code_fix":nextAITask==="explain"?"code_explanation":nextAITask==="review"?"code_review":"chat";
   const response=await fetch("/api/chat",{
    method:"POST",
    headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
