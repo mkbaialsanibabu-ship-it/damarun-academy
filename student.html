@@ -461,13 +461,32 @@ aiFileInput?.addEventListener("change",()=>{
  if(total>15*1024*1024){selectedAIFiles=[];addChatMessage("assistant","Attachments exceed the 15 MB total limit. Please choose smaller files.");}
  renderAIAttachments();aiFileInput.value="";
 });
-function readAIFile(file){
- return new Promise((resolve,reject)=>{
-  const reader=new FileReader();
-  reader.onload=()=>{const result=String(reader.result||"");resolve({name:file.name,mimeType:file.type,data:result.split(",")[1]||""});};
-  reader.onerror=()=>reject(new Error("Could not read "+file.name));
-  reader.readAsDataURL(file);
- });
+function getAIMimeType(file){
+ const known={jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",gif:"image/gif",pdf:"application/pdf"};
+ const ext=String(file.name||"").split(".").pop().toLowerCase();
+ return file.type||known[ext]||"application/octet-stream";
+}
+async function blobToBase64(blob){
+ // Prefer Blob.arrayBuffer(): it is more reliable with Android document-picker files.
+ try{
+  const bytes=new Uint8Array(await blob.arrayBuffer());
+  let binary="";
+  for(let offset=0;offset<bytes.length;offset+=0x8000)binary+=String.fromCharCode(...bytes.subarray(offset,offset+0x8000));
+  return btoa(binary);
+ }catch(arrayError){
+  return await new Promise((resolve,reject)=>{
+   const reader=new FileReader();
+   reader.onload=()=>{const value=String(reader.result||"");const encoded=value.split(",")[1]||"";encoded?resolve(encoded):reject(arrayError);};
+   reader.onerror=()=>reject(new Error("Could not read "+(blob.name||"the selected file")+". Please save it to your device and choose it again."));
+   try{reader.readAsDataURL(blob);}catch(error){reject(error);}
+  });
+ }
+}
+async function readAIFile(file){
+ const mimeType=getAIMimeType(file);
+ const data=await blobToBase64(file);
+ if(!data)throw new Error("The selected file is empty or could not be read: "+file.name);
+ return {name:file.name,mimeType,data};
 }
 function extractBuilderArtifact(reply){
  const blocks={};const pattern=/\x60\x60\x60\s*(html|css|javascript|js)\s*\n([\s\S]*?)\x60\x60\x60/gi;let match;
@@ -682,13 +701,10 @@ imageFile?.addEventListener("change",()=>{
  $("aiImageFileName").textContent=file?file.name+" · "+(file.size/1024/1024).toFixed(2)+" MB":"Ba a zaɓi hoto ba. Idan babu hoto, AI zai ƙirƙiri sabo daga rubutunka.";
  $("aiImageResult").style.display="none";$("aiImageDownload").style.display="none";
 });
-function readImageStudioFile(file){
- return new Promise((resolve,reject)=>{
-  const reader=new FileReader();
-  reader.onload=()=>resolve(String(reader.result||"").split(",")[1]||"");
-  reader.onerror=()=>reject(new Error("An kasa karanta hoton."));
-  reader.readAsDataURL(file);
- });
+async function readImageStudioFile(file){
+ const data=await blobToBase64(file);
+ if(!data)throw new Error("Hoton babu bayanai ko ba a iya karantawa ba. Ajiye shi a wayarka sannan ka sake zaɓarsa.");
+ return data;
 }
 $("aiImageGenerate")?.addEventListener("click",async()=>{
  const prompt=imagePrompt.value.trim(),file=imageFile.files?.[0],button=$("aiImageGenerate"),status=$("aiImageStatus");
