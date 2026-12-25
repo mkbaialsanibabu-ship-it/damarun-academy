@@ -31,7 +31,7 @@ export async function onRequestPost({ request, env }) {
     const entitlementRows = await entitlementResponse.json().catch(() => []);
     const premiumActive = Array.isArray(entitlementRows) && entitlementRows[0]?.premium_active === true;
     const key = env.GEMINI_API_KEY;
-    if (!key && !env.GROQ_API_KEY) return Response.json({ error: "No AI provider is configured. Please configure GEMINI_API_KEY or GROQ_API_KEY." }, { status: 503 });
+    if (!key && !env.GROQ_API_KEY && !env.OPENROUTER_API_KEY) return Response.json({ error: "No AI provider is configured. Please configure at least one AI provider key." }, { status: 503 });
     let body;
     try { body = await request.json(); } catch { return Response.json({ error: "Invalid JSON request." }, { status: 400 }); }
     const messages = Array.isArray(body.messages) ? body.messages : [];
@@ -225,17 +225,55 @@ export async function onRequestPost({ request, env }) {
         });
       } catch { return null; }
     };
+    const makeOpenRouterStream = async () => {
+      if (!env.OPENROUTER_API_KEY || attachments.length) return null;
+      try {
+        const routerMessages = [
+          { role: "system", content: systemInstruction },
+          ...contents.map(message => ({
+            role: message.role === "model" ? "assistant" : "user",
+            content: message.parts.map(part => part.text || "").join("\n")
+          }))
+        ];
+        return await fetch("https://openrouter.ai/api/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + env.OPENROUTER_API_KEY,
+            "Content-Type": "application/json",
+            "HTTP-Referer": "https://damarun-academy.pages.dev",
+            "X-Title": "DAMARUN AI"
+          },
+          body: JSON.stringify({
+            model: "z-ai/glm-5.3:free",
+            messages: routerMessages,
+            temperature: 0.4,
+            max_tokens: 1200,
+            stream: true
+          }),
+          signal: AbortSignal.timeout(30000)
+        });
+      } catch { return null; }
+    };
     let upstream = useGroq ? await makeGroqStream() : null;
-    let provider = upstream?.ok ? "groq" : "gemini";
+    let provider = upstream?.ok ? "groq" : "";
+    if ((!upstream || !upstream.ok || !upstream.body) && useGroq) {
+      upstream = await makeOpenRouterStream();
+      provider = upstream?.ok ? "openrouter" : "";
+    }
     if (!upstream || !upstream.ok || !upstream.body) {
       upstream = await requestGemini("gemini-3.8-flash");
+      provider = upstream?.ok ? "gemini" : "";
       if (!upstream || !upstream.ok || !upstream.body) {
         const status = upstream?.status || 503;
         if ([403, 404, 408, 429, 500, 502, 503, 504].includes(status)) {
           upstream = await requestGemini("gemini-3.5-flash-lite");
+          provider = upstream?.ok ? "gemini" : "";
         }
       }
-      provider = "gemini";
+    }
+    if ((!upstream || !upstream.ok || !upstream.body) && !attachments.length && !useGroq) {
+      upstream = await makeOpenRouterStream();
+      provider = upstream?.ok ? "openrouter" : "";
     }
     if (!upstream || !upstream.ok || !upstream.body) {
       const status = upstream?.status || 503;
@@ -249,7 +287,7 @@ export async function onRequestPost({ request, env }) {
       }, { status: quotaExceeded ? 429 : 503 });
     }
     let responseBody = upstream.body;
-    if (provider === "groq") {
+    if (provider === "groq" || provider === "openrouter") {
       const reader = upstream.body.getReader();
       const encoder = new TextEncoder();
       const decoder = new TextDecoder();
