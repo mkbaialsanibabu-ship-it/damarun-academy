@@ -402,47 +402,45 @@ function escapeAIHTML(value){
  return String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 }
 function renderAIFormattedText(value){
- const source=String(value??"").replace(/\r\n?/g,"\n");
- const blocks=source.split(/```/);
- let html="";
+ const source=String(value??"").replace(/\r\n?/g,"\n");const fence=String.fromCharCode(96).repeat(3);const blocks=source.split(fence);let html="";
  blocks.forEach((part,index)=>{
-  if(index%2===1){const first=part.match(/^([\w+-]+)?\n/);const code=first?part.slice(first[0].length):part;html+='<pre class="ai-formatted-code"><code>'+escapeAIHTML(code.replace(/\n$/,""))+'</code></pre>';return;}
-  const lines=part.split("\n");let listType=null,listItems=[];
-  const flush=()=>{if(listItems.length){html+="<"+listType+">"+listItems.map(x=>"<li>"+formatInline(x)+"</li>").join("")+"</"+listType+">";listItems=[];listType=null;}};
-  for(const raw of lines){
-   const line=raw.trim();
-   if(!line){flush();continue;}
-   if(/^(-{3,}|\*{3,}|_{3,})$/.test(line)){flush();html+="<hr>";continue;}
-   const heading=line.match(/^(#{1,6})\s+(.+)$/);
-   if(heading){flush();const level=Math.min(heading[1].length+1,4);html+="<h"+level+">"+formatInline(heading[2])+"</h"+level+">";continue;}
-   const bullet=line.match(/^(?:[-+*])\s+(.+)$/);
-   const numbered=line.match(/^\d+[.)]\s+(.+)$/);
-   if(bullet||numbered){const type=bullet?"ul":"ol";if(listType&&listType!==type)flush();listType=type;listItems.push((bullet||numbered)[1]);continue;}
-   flush();html+="<p>"+formatInline(line)+"</p>";
-  }
-  flush();
- });
- return html;
+  if(index%2===1){const first=part.match(/^([\w+-]+)?\n/);const code=first?part.slice(first[0].length):part;html+='<div class="ai-code-wrap"><button type="button" class="ai-copy-button" data-ai-copy-code>Copy code</button><pre class="ai-formatted-code"><code>'+escapeAIHTML(code.replace(/\n$/,""))+'</code></pre></div>';return;}
+  const lines=part.split("\n");let listType=null,listItems=[];const flush=()=>{if(listItems.length){html+="<"+listType+">"+listItems.map(x=>"<li>"+formatInline(x)+"</li>").join("")+"</"+listType+">";listItems=[];listType=null;}};
+  for(const raw of lines){const line=raw.trim();if(!line){flush();continue;}if(/^(-{3,}|\*{3,}|_{3,})$/.test(line)){flush();html+="<hr>";continue;}
+   const heading=line.match(/^(#{1,6})\s+(.+)$/);if(heading){flush();const level=Math.min(heading[1].length+1,4);html+="<h"+level+">"+formatInline(heading[2])+"</h"+level+">";continue;}
+   const bullet=line.match(/^(?:[-+*])\s+(.+)$/);const numbered=line.match(/^\d+[.)]\s+(.+)$/);if(bullet||numbered){const type=bullet?"ul":"ol";if(listType&&listType!==type)flush();listType=type;listItems.push((bullet||numbered)[1]);continue;}flush();html+="<p>"+formatInline(line)+"</p>";
+  }flush();
+ });return html;
 }
 function formatInline(value){
- let text=escapeAIHTML(value);
- text=text.replace(/`([^`]+)`/g,'<code class="ai-inline-code">$1</code>');
+ let text=escapeAIHTML(value);const tick=String.fromCharCode(96);text=text.replace(new RegExp(tick+"([^"+tick+"]+)"+tick,"g"),'<code class="ai-inline-code">$1</code>');
  text=text.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
- text=text.replace(/\*\*\*(.+?)\*\*\*/g,"<strong><em>$1</em></strong>");
- text=text.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>");
- text=text.replace(/__(.+?)__/g,"<strong>$1</strong>");
- text=text.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g,"$1<em>$2</em>");
- text=text.replace(/(^|[^_])_([^_\n]+)_(?!_)/g,"$1<em>$2</em>");
- return text;
+ text=text.replace(/(^|[\s(])(https?:\/\/[^\s<]+)/gi,(all,prefix,raw)=>{const clean=raw.replace(/[),.;!?]+$/,"");return prefix+'<a href="'+clean+'" target="_blank" rel="noopener noreferrer">'+clean+'</a>'+raw.slice(clean.length);});
+ text=text.replace(/\*\*\*(.+?)\*\*\*/g,"<strong><em>$1</em></strong>").replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/__(.+?)__/g,"<strong>$1</strong>");
+ text=text.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g,"$1<em>$2</em>").replace(/(^|[^_])_([^_\n]+)_(?!_)/g,"$1<em>$2</em>");return text;
 }
+function addAIMessageActions(node){
+ if(!node||node.querySelector(":scope > .ai-message-actions"))return;
+ const actions=document.createElement("div");actions.className="ai-message-actions";const copy=document.createElement("button");copy.type="button";copy.className="ai-copy-button";copy.dataset.aiCopyAnswer="true";copy.textContent="Copy answer";actions.append(copy);node.append(actions);
+}
+async function copyAIText(text,button){
+ try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(text);else{const area=document.createElement("textarea");area.value=text;area.style.position="fixed";area.style.opacity="0";document.body.append(area);area.select();const copied=document.execCommand("copy");area.remove();if(!copied)throw new Error("Copy unavailable");}
+  const previous=button.textContent;button.textContent="Copied";setTimeout(()=>{button.textContent=previous;},1400);
+ }catch{button.textContent="Select and copy manually";}
+}
+chatLog.addEventListener("click",event=>{
+ const codeButton=event.target.closest("[data-ai-copy-code]");const answerButton=event.target.closest("[data-ai-copy-answer]");
+ if(codeButton){copyAIText(codeButton.closest(".ai-code-wrap")?.querySelector("pre code")?.textContent||"",codeButton);}
+ else if(answerButton){const clone=answerButton.closest(".ai-message")?.cloneNode(true);clone?.querySelectorAll("button,.ai-message-actions,.ai-speak-button").forEach(el=>el.remove());copyAIText(clone?.innerText||"",answerButton);}
+});
 (function addAIMessageStyles(){
  if(document.getElementById("aiFormattedMessageStyles"))return;
  const style=document.createElement("style");style.id="aiFormattedMessageStyles";
- style.textContent=`.ai-message.assistant{line-height:1.72;font-size:15px;overflow-wrap:anywhere}.ai-message.assistant p{margin:0 0 11px}.ai-message.assistant p:last-child{margin-bottom:0}.ai-message.assistant h2,.ai-message.assistant h3,.ai-message.assistant h4{font-weight:750;line-height:1.3;margin:19px 0 9px;color:inherit}.ai-message.assistant h2{font-size:1.25em}.ai-message.assistant h3{font-size:1.13em}.ai-message.assistant h4{font-size:1.04em}.ai-message.assistant strong{font-weight:750}.ai-message.assistant ul,.ai-message.assistant ol{padding-left:24px;margin:7px 0 13px}.ai-message.assistant li{padding-left:3px;margin:5px 0}.ai-message.assistant hr{border:0;border-top:1px solid currentColor;opacity:.2;margin:14px 0}.ai-message.assistant .ai-inline-code{padding:2px 5px;border-radius:5px;background:rgba(127,127,127,.16);font-family:monospace;font-size:.92em}.ai-message.assistant .ai-formatted-code{white-space:pre-wrap;overflow-x:auto;padding:12px;border-radius:9px;background:rgba(127,127,127,.13);font-size:13px;line-height:1.5;margin:10px 0}`;
+ style.textContent=\`.ai-message.assistant{line-height:1.72;font-size:15px;overflow-wrap:anywhere}.ai-message.assistant p{margin:0 0 11px}.ai-message.assistant p:last-child{margin-bottom:0}.ai-message.assistant h2,.ai-message.assistant h3,.ai-message.assistant h4{font-weight:750;line-height:1.3;margin:19px 0 9px;color:inherit}.ai-message.assistant h2{font-size:1.25em}.ai-message.assistant h3{font-size:1.13em}.ai-message.assistant h4{font-size:1.04em}.ai-message.assistant strong{font-weight:750}.ai-message.assistant ul,.ai-message.assistant ol{padding-left:24px;margin:7px 0 13px}.ai-message.assistant li{padding-left:3px;margin:5px 0}.ai-message.assistant hr{border:0;border-top:1px solid currentColor;opacity:.2;margin:14px 0}.ai-message.assistant a{color:#d8b45c;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}.ai-message.assistant .ai-inline-code{padding:2px 5px;border-radius:5px;background:rgba(127,127,127,.16);font-family:monospace;font-size:.92em}.ai-code-wrap{position:relative;margin:12px 0 15px;border:1px solid rgba(216,180,92,.25);border-radius:10px;background:rgba(127,127,127,.08);overflow:hidden}.ai-message.assistant .ai-formatted-code{white-space:pre;overflow-x:auto;padding:14px;margin:0;background:transparent;font-size:13px;line-height:1.55}.ai-copy-button{display:inline-flex;align-items:center;justify-content:center;padding:7px 11px;border:1px solid rgba(216,180,92,.4);border-radius:8px;background:#211b10;color:#f0d18a;font-size:11px;font-weight:700;cursor:pointer}.ai-code-wrap>.ai-copy-button{display:flex;margin:9px 9px 0 auto}.ai-message-actions{display:flex;justify-content:flex-end;margin-top:10px}.ai-message-actions .ai-copy-button{background:transparent}\`;
  document.head.append(style);
 })();
 function setAIMessageText(node,value){node.innerHTML=renderAIFormattedText(value);}
-function addChatMessage(role,value){const node=document.createElement("div");node.className="ai-message "+role;if(role==="assistant")setAIMessageText(node,value);else node.textContent=value;chatLog.append(node);chatLog.scrollTop=chatLog.scrollHeight;return node;}
+function addChatMessage(role,value){const node=document.createElement("div");node.className="ai-message "+role;if(role==="assistant"){setAIMessageText(node,value);addAIMessageActions(node);}else node.textContent=value;chatLog.append(node);chatLog.scrollTop=chatLog.scrollHeight;return node;}
 function addVoiceOutput(messageNode,text){
  if(!messageNode||!text||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;
  const button=document.createElement("button");
@@ -659,6 +657,7 @@ async function sendToDamarunAI(){
   const reply=streamedReply.trim()||"DAMARUN AI returned an empty response.";
   setAIMessageText(waiting,reply);
   addVoiceOutput(waiting,reply);
+  addAIMessageActions(waiting);
   const generatedArtifact=extractBuilderArtifact(reply);
   const activeConversation=savedChats.find(x=>x.id===activeChatId);
   if(generatedArtifact&&activeConversation){activeConversation.builderArtifact=generatedArtifact;attachBuilderArtifact(waiting,generatedArtifact);}
