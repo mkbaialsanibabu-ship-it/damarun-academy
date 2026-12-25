@@ -350,7 +350,7 @@ export async function onRequestPost({ request, env }) {
       }, { status: quotaExceeded ? 429 : 503 });
     }
     let responseBody = upstream.body;
-    if (provider === "groq" || provider === "openrouter") {
+    if (provider === "groq" || provider === "openrouter" || provider === "sambanova") {
       const reader = upstream.body.getReader();
       const encoder = new TextEncoder();
       const decoder = new TextDecoder();
