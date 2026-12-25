@@ -31,7 +31,7 @@ export async function onRequestPost({ request, env }) {
     const entitlementRows = await entitlementResponse.json().catch(() => []);
     const premiumActive = Array.isArray(entitlementRows) && entitlementRows[0]?.premium_active === true;
     const key = env.GEMINI_API_KEY;
-    if (!key) return Response.json({ error: "GEMINI_API_KEY is missing from Cloudflare Pages secrets." }, { status: 503 });
+    if (!key && !env.GROQ_API_KEY) return Response.json({ error: "No AI provider is configured. Please configure GEMINI_API_KEY or GROQ_API_KEY." }, { status: 503 });
     let body;
     try { body = await request.json(); } catch { return Response.json({ error: "Invalid JSON request." }, { status: 400 }); }
     const messages = Array.isArray(body.messages) ? body.messages : [];
@@ -192,6 +192,7 @@ export async function onRequestPost({ request, env }) {
       generationConfig: { temperature: (isWebsiteGeneration || isMobileAppGeneration) ? 0.55 : 0.4, maxOutputTokens: (isWebsiteGeneration || isMobileAppGeneration) ? 8000 : 1200 }
     };
     const requestGemini = async model => {
+      if (!key) return null;
       try {
         return await fetch(makeGeminiUrl(model), {
           method: "POST",
