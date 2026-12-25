@@ -13,6 +13,7 @@ export async function onRequestGet({ request, env }) {
              (extract(epoch from updated_at) * 1000)::bigint AS "updatedAt"
       FROM public.ai_conversations
       WHERE user_id = ${user.id}::uuid
+        AND conversation_id <> 'chat_memory_v1'
       ORDER BY updated_at DESC
       LIMIT 30
     `;
