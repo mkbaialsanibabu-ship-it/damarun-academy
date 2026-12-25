@@ -29,11 +29,12 @@ export async function onRequestPost({ request, env }) {
     const user = await authenticateStudent(request);
     const body = await request.json().catch(() => null);
     const messages = Array.isArray(body?.messages) ? body.messages : [];
-    if (messages.length < 4 || messages.length > 30) return json({ skipped: true });
+    const forceMemory = body?.force === true;
+    if ((!forceMemory && messages.length < 4) || messages.length > 30) return json({ skipped: true });
     const safeMessages = messages.slice(-16).filter(m =>
       m && ["user", "assistant"].includes(m.role) && typeof m.content === "string"
     ).map(m => ({ role: m.role, content: m.content.slice(0, 2400) }));
-    if (safeMessages.filter(m => m.role === "user").length < 2) return json({ skipped: true });
+    if (!forceMemory && safeMessages.filter(m => m.role === "user").length < 2) return json({ skipped: true });
 
     const key = env.GEMINI_API_KEY;
     if (!key) return json({ error: "Memory service is not configured." }, 503);
