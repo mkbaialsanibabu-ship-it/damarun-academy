@@ -674,10 +674,13 @@ async function runGitHubCommand(command, token){
 async function addAppVisualPreview(messageNode,userPrompt,token){
  const card=document.createElement("section");
  card.className="ai-app-visual-preview";
+ card.style.cssText="display:grid;gap:9px;margin-top:14px;padding:12px;border:1px solid #574626;border-radius:14px;background:rgba(20,18,14,.92)";
  const heading=document.createElement("strong");
  heading.textContent="📱 APP DESIGN PREVIEW";
+ heading.style.cssText="color:#f0d18a;font-size:12px;letter-spacing:.04em";
  const note=document.createElement("p");
  note.textContent="DAMARUN AI is creating a visual example of your app design…";
+ note.style.cssText="margin:0;color:#bdb7a8;font-size:12px;line-height:1.5";
  const image=document.createElement("img");
  image.alt="AI-generated visual example of the requested mobile app design";
  image.loading="lazy";
@@ -723,7 +726,7 @@ async function sendToDamarunAI(){
   }
   const attachments=await Promise.all(files.map(readAIFile));
   const isMobileAppRequest=nextAITask==="mobile"||/\b(build|create|make|develop|design)\b.{0,45}\b(app|application|android app|mobile app)\b|\b(gina|kirkiro|ƙirƙiro)\b.{0,45}\b(app|manhaja)\b/i.test(userPrompt);
-  const taskType=(nextAITask==="build"||((Boolean(savedChats.find(x=>x.id===activeChatId)?.builderArtifact)||chatHistory.some(m=>m.role==="assistant"&&extractBuilderArtifact(m.content)))&&/\b(change|update|edit|modify|add|remove|delete|fix|improve|redesign|continue|finish|make|gyara|kara|ƙara|cire|sake|canza)\b/i.test(userPrompt)))?"website_generation":nextAITask==="mobile"?"mobile_app_generation":nextAITask==="mentor"?"mentor":nextAITask==="fix"?"code_fix":nextAITask==="explain"?"code_explanation":nextAITask==="review"?"code_review":"chat";
+  const taskType=(nextAITask==="build"||((Boolean(savedChats.find(x=>x.id===activeChatId)?.builderArtifact)||chatHistory.some(m=>m.role==="assistant"&&extractBuilderArtifact(m.content)))&&/\b(change|update|edit|modify|add|remove|delete|fix|improve|redesign|continue|finish|make|gyara|kara|ƙara|cire|sake|canza)\b/i.test(userPrompt)))?"website_generation":isMobileAppRequest?"mobile_app_generation":nextAITask==="mentor"?"mentor":nextAITask==="fix"?"code_fix":nextAITask==="explain"?"code_explanation":nextAITask==="review"?"code_review":"chat";
   const response=await fetch("/api/chat",{
    method:"POST",
    headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
