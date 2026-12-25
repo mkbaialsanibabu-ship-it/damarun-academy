@@ -396,7 +396,50 @@ initializeStudent().then(initializeAIStorage);
 const chatHistory=[];
 let nextAITask="chat";
 const chatInput=$("aiChatInput"),chatSend=$("aiChatSend"),chatLog=$("aiChatHistory");
-function addChatMessage(role,value){const node=document.createElement("div");node.className="ai-message "+role;node.textContent=value;chatLog.append(node);chatLog.scrollTop=chatLog.scrollHeight;return node;}
+function escapeAIHTML(value){
+ return String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+function renderAIFormattedText(value){
+ const source=String(value??"").replace(/\r\n?/g,"\n");
+ const blocks=source.split(/```/);
+ let html="";
+ blocks.forEach((part,index)=>{
+  if(index%2===1){const first=part.match(/^([\w+-]+)?\n/);const code=first?part.slice(first[0].length):part;html+='<pre class="ai-formatted-code"><code>'+escapeAIHTML(code.replace(/\n$/,""))+'</code></pre>';return;}
+  const lines=part.split("\n");let listType=null,listItems=[];
+  const flush=()=>{if(listItems.length){html+="<"+listType+">"+listItems.map(x=>"<li>"+formatInline(x)+"</li>").join("")+"</"+listType+">";listItems=[];listType=null;}};
+  for(const raw of lines){
+   const line=raw.trim();
+   if(!line){flush();continue;}
+   if(/^(-{3,}|\*{3,}|_{3,})$/.test(line)){flush();html+="<hr>";continue;}
+   const heading=line.match(/^(#{1,6})\s+(.+)$/);
+   if(heading){flush();const level=Math.min(heading[1].length+1,4);html+="<h"+level+">"+formatInline(heading[2])+"</h"+level+">";continue;}
+   const bullet=line.match(/^(?:[-+*])\s+(.+)$/);
+   const numbered=line.match(/^\d+[.)]\s+(.+)$/);
+   if(bullet||numbered){const type=bullet?"ul":"ol";if(listType&&listType!==type)flush();listType=type;listItems.push((bullet||numbered)[1]);continue;}
+   flush();html+="<p>"+formatInline(line)+"</p>";
+  }
+  flush();
+ });
+ return html;
+}
+function formatInline(value){
+ let text=escapeAIHTML(value);
+ text=text.replace(/`([^`]+)`/g,'<code class="ai-inline-code">$1</code>');
+ text=text.replace(/\*\*\*(.+?)\*\*\*/g,"<strong><em>$1</em></strong>");
+ text=text.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>");
+ text=text.replace(/__(.+?)__/g,"<strong>$1</strong>");
+ text=text.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g,"$1<em>$2</em>");
+ text=text.replace(/(^|[^_])_([^_\n]+)_(?!_)/g,"$1<em>$2</em>");
+ return text;
+}
+(function addAIMessageStyles(){
+ if(document.getElementById("aiFormattedMessageStyles"))return;
+ const style=document.createElement("style");style.id="aiFormattedMessageStyles";
+ style.textContent=`.ai-message.assistant{line-height:1.72;font-size:15px;overflow-wrap:anywhere}.ai-message.assistant p{margin:0 0 11px}.ai-message.assistant p:last-child{margin-bottom:0}.ai-message.assistant h2,.ai-message.assistant h3,.ai-message.assistant h4{font-weight:750;line-height:1.3;margin:19px 0 9px;color:inherit}.ai-message.assistant h2{font-size:1.25em}.ai-message.assistant h3{font-size:1.13em}.ai-message.assistant h4{font-size:1.04em}.ai-message.assistant strong{font-weight:750}.ai-message.assistant ul,.ai-message.assistant ol{padding-left:24px;margin:7px 0 13px}.ai-message.assistant li{padding-left:3px;margin:5px 0}.ai-message.assistant hr{border:0;border-top:1px solid currentColor;opacity:.2;margin:14px 0}.ai-message.assistant .ai-inline-code{padding:2px 5px;border-radius:5px;background:rgba(127,127,127,.16);font-family:monospace;font-size:.92em}.ai-message.assistant .ai-formatted-code{white-space:pre-wrap;overflow-x:auto;padding:12px;border-radius:9px;background:rgba(127,127,127,.13);font-size:13px;line-height:1.5;margin:10px 0}`;
+ document.head.append(style);
+})();
+function setAIMessageText(node,value){node.innerHTML=renderAIFormattedText(value);}
+function addChatMessage(role,value){const node=document.createElement("div");node.className="ai-message "+role;if(role==="assistant")setAIMessageText(node,value);else node.textContent=value;chatLog.append(node);chatLog.scrollTop=chatLog.scrollHeight;return node;}
 function addVoiceOutput(messageNode,text){
  if(!messageNode||!text||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;
  const button=document.createElement("button");
@@ -577,7 +620,7 @@ async function sendToDamarunAI(){
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error((data.error||"AI request failed ("+response.status+").")+(data.imageQuota?.resets_in_seconds?" Please try again in about "+Math.ceil(data.imageQuota.resets_in_seconds/3600)+" hour(s).":""));
   const reply=data.reply||"DAMARUN AI returned an empty response.";
-  waiting.textContent=reply;
+  setAIMessageText(waiting,reply);
   addVoiceOutput(waiting,reply);
   const generatedArtifact=extractBuilderArtifact(reply);
   const activeConversation=savedChats.find(x=>x.id===activeChatId);
