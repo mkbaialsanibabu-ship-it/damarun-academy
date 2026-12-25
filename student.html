@@ -188,7 +188,7 @@ body{background:#000!important;color:#f5f5f5!important}
 <div class="ai-sidebar-backdrop" id="aiSidebarBackdrop" aria-hidden="true"></div>
 <section class="ai-main" id="aiMain">
  <header class="ai-topbar"><div style="display:flex;align-items:center;gap:12px"><button class="ai-menu-toggle" id="aiMenuToggle" type="button" aria-label="Open menu">Menu</button><div><strong>DAMARUN AI</strong><br><small id="aiUserLabel">Your learning assistant</small></div></div><div class="ai-top-actions"><button class="ai-round-action" id="aiVoiceButton" type="button" aria-label="Voice input">▥</button><button class="ai-round-action" id="aiMoreButton" type="button" aria-label="More options">⋮</button></div></header>
- <div class="ai-more-panel" id="aiMorePanel"><p>AI TOOLS</p><button type="button" data-task="mentor">✦ AI Tutor & Mentor</button><button type="button" data-task="fix">⌘ Error Doctor — Fix code</button><button type="button" data-task="build">▣ App Factory — Build website</button><button type="button" data-task="mobile">▱ Mobile App Builder</button><button type="button" data-task="explain">⌕ Explain Project</button><button type="button" data-task="review">✓ Code Review</button><p>LIBRARY & ACCOUNT</p><button type="button" id="aiSavePrompt">＋ Save current message as prompt</button><button type="button" id="aiOpenLibrary">▤ Open Prompt Library</button><button type="button" id="aiUpgrade">★ Upgrade to Premium</button><button type="button" id="aiExportChat">↓ Export this conversation</button><button type="button" id="aiDeleteChat">⌫ Delete this conversation</button><button type="button" id="aiOpenImageStudio">🎨 Open AI Image Studio</button><p id="aiMoreStatus">Tools and connected plugins will appear here as they are enabled.</p></div>
+ <div class="ai-more-panel" id="aiMorePanel"><p>AI TOOLS</p><button type="button" data-task="mentor">✦ AI Tutor & Mentor</button><button type="button" data-task="fix">⌘ Error Doctor — Fix code</button><button type="button" data-task="build">▣ App Factory — Build website</button><button type="button" data-task="mobile">▱ Mobile App Builder</button><button type="button" data-task="explain">⌕ Explain Project</button><button type="button" data-task="review">✓ Code Review</button><p>LIBRARY & ACCOUNT</p><button type="button" id="aiSavePrompt">＋ Save current message as prompt</button><button type="button" id="aiOpenLibrary">▤ Open Prompt Library</button><button type="button" id="aiManageMemory">🧠 Manage saved AI memory</button><button type="button" id="aiUpgrade">★ Upgrade to Premium</button><button type="button" id="aiExportChat">↓ Export this conversation</button><button type="button" id="aiDeleteChat">⌫ Delete this conversation</button><button type="button" id="aiOpenImageStudio">🎨 Open AI Image Studio</button><p id="aiMoreStatus">Tools and connected plugins will appear here as they are enabled.</p></div>
  <div class="ai-chat-wrap" id="aiChatWrap">
   <div class="ai-welcome"><div class="ai-orb">D</div><h1>What shall we <em>build today?</em></h1><p>One assistant for learning, planning, coding guidance and creating digital projects. Tell DAMARUN AI what you want to achieve.</p></div>
   <div class="ai-chat-history" id="aiChatHistory" aria-live="polite"></div>
@@ -394,6 +394,7 @@ loadGamification();
 initializeStudent().then(initializeAIStorage);
 // One signed-in AI workspace: the sidebar routes to the academy's existing tools.
 const chatHistory=[];
+let aiLongTermMemory="";
 let nextAITask="chat";
 const chatInput=$("aiChatInput"),chatSend=$("aiChatSend"),chatLog=$("aiChatHistory");
 function escapeAIHTML(value){
@@ -615,7 +616,8 @@ async function sendToDamarunAI(){
     attachments,
     taskType:(nextAITask==="build"||((Boolean(savedChats.find(x=>x.id===activeChatId)?.builderArtifact)||chatHistory.some(m=>m.role==="assistant"&&extractBuilderArtifact(m.content)))&&/\b(change|update|edit|modify|add|remove|delete|fix|improve|redesign|continue|finish|make|gyara|kara|ƙara|cire|sake|canza)\b/i.test(userPrompt)))?"website_generation":nextAITask==="mobile"?"mobile_app_generation":nextAITask==="mentor"?"mentor":nextAITask==="fix"?"code_fix":nextAITask==="explain"?"code_explanation":nextAITask==="review"?"code_review":"chat",
     replyLanguage:(window.DAMARUN_LANGUAGE?.get?.()==="ha"?"Hausa":"English"),
-    learnerProfile:{level:"Beginner",subject:"Web and mobile app development, AI and no-code",goal:"Learn and build useful digital products",learningStyle:"Step-by-step"}
+    learnerProfile:{level:"Beginner",subject:"Web and mobile app development, AI and no-code",goal:"Learn and build useful digital products",learningStyle:"Step-by-step"},
+    memory:aiLongTermMemory
    })
   });
   const data=await response.json().catch(()=>({}));
@@ -631,6 +633,8 @@ async function sendToDamarunAI(){
   if(data.imageQuota?.unlimited)waiting.textContent+="\n\nPremium image uploads: unlimited.";
   chatHistory.push({role:"user",content:userPrompt+(files.length?" [Attached: "+files.map(f=>f.name).join(", ")+"]":"")},{role:"assistant",content:reply});
   while(chatHistory.length>24)chatHistory.shift();
+  const memoryUserTurns=chatHistory.filter(m=>m.role==="user").length;
+  if(signedInUser&&(memoryUserTurns===2||memoryUserTurns%3===0))getAIAuthToken().then(token=>token&&fetch("/api/memory",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({messages:chatHistory.slice(-16)})})).catch(()=>{});
   selectedAIFiles=[];renderAIAttachments();
   const chatItem=savedChats.find(x=>x.id===activeChatId);
   if(chatItem&&chatItem.title==="New conversation")chatItem.title=userPrompt.slice(0,42)||files[0]?.name||"File analysis";
@@ -684,6 +688,8 @@ async function initializeAIStorage(){
   try{
    const token=await getAIAuthToken();
    if(token){
+    const memoryResponse=await fetch("/api/memory",{headers:{"Authorization":"Bearer "+token}});
+    if(memoryResponse.ok){const memoryData=await memoryResponse.json();aiLongTermMemory=typeof memoryData.memory==="string"?memoryData.memory:"";}
     const response=await fetch("/api/chats",{headers:{"Authorization":"Bearer "+token}});
     if(response.ok){
      const data=await response.json();
@@ -709,6 +715,20 @@ $("aiMoreButton")?.addEventListener("click",()=>{$("aiMorePanel")?.classList.tog
 $("aiSidebarMore")?.addEventListener("click",()=>{$("aiSidebarTools")?.classList.toggle("open");});
 $("aiSavePrompt")?.addEventListener("click",()=>{const text=chatInput.value.trim()||[...chatHistory].reverse().find(m=>m.role==="user")?.content;if(!text){$("aiMoreStatus").textContent="Type a prompt first, or send a message to save it.";return;}try{const key="damarun_prompt_library_v1_"+(signedInUser?.id||"guest");const items=JSON.parse(localStorage.getItem(key)||"[]");items.unshift({prompt:text,savedAt:Date.now()});localStorage.setItem(key,JSON.stringify(items.slice(0,100)));$("aiMoreStatus").textContent="Prompt saved in this browser's Library."; }catch(e){$("aiMoreStatus").textContent="Could not save this prompt on this device."; }});
 $("aiOpenLibrary")?.addEventListener("click",()=>openWorkspacePage("./prompt-library.html","Prompt Library"));
+$("aiManageMemory")?.addEventListener("click",async()=>{
+ try{
+  const token=await getAIAuthToken();if(!token){alert("Please sign in to manage your saved AI memory.");return;}
+  const response=await fetch("/api/memory",{headers:{"Authorization":"Bearer "+token}});
+  if(!response.ok)throw new Error("Memory could not be loaded.");
+  const data=await response.json();aiLongTermMemory=typeof data.memory==="string"?data.memory:"";
+  if(!aiLongTermMemory){alert("DAMARUN AI has not saved any long-term memory yet.");return;}
+  if(confirm("SAVED DAMARUN AI MEMORY:\n\n"+aiLongTermMemory+"\n\nPress OK to delete this saved memory, or Cancel to keep it.")){
+   const removed=await fetch("/api/memory",{method:"DELETE",headers:{"Authorization":"Bearer "+token}});
+   if(!removed.ok)throw new Error("Memory could not be deleted.");
+   aiLongTermMemory="";alert("Saved AI memory deleted.");
+  }
+ }catch(error){alert(error.message||"Could not manage saved memory.");}
+});
 $("aiUpgrade")?.addEventListener("click",()=>openWorkspacePage("./premium.html","Premium"));
 $("aiExportChat")?.addEventListener("click",()=>{
  if(!chatHistory.length){$("aiMoreStatus").textContent="This conversation is empty.";return;}
