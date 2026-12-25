@@ -163,6 +163,23 @@ body{background:#000!important;color:#f5f5f5!important}
  .ai-sidebar-backdrop.open{opacity:1;visibility:visible}
 }
 </style>
+<style id="aiVoiceInputStyles">
+.ai-chat-actions{justify-content:flex-end}
+.ai-mic-button{width:40px;height:40px;flex:0 0 40px;border:1px solid #555;border-radius:50%;background:#303030;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
+.ai-mic-button .ai-mic-icon{font-size:17px;line-height:1}
+.ai-mic-button .ai-voice-bars{display:none;align-items:center;justify-content:center;gap:2px;height:20px}
+.ai-mic-button .ai-voice-bars i{display:block;width:3px;height:6px;border-radius:4px;background:#17130b}
+.ai-mic-button.is-listening{background:#e2bd70;border-color:#e2bd70;color:#17130b;box-shadow:0 0 0 4px rgba(226,189,112,.16)}
+.ai-mic-button.is-listening .ai-mic-icon{display:none}
+.ai-mic-button.is-listening .ai-voice-bars{display:flex}
+.ai-mic-button.is-listening .ai-voice-bars i{animation:aiVoiceWave .72s ease-in-out infinite alternate}
+.ai-mic-button.is-listening .ai-voice-bars i:nth-child(2){animation-delay:.12s}
+.ai-mic-button.is-listening .ai-voice-bars i:nth-child(3){animation-delay:.24s}
+.ai-mic-button.is-listening .ai-voice-bars i:nth-child(4){animation-delay:.36s}
+.ai-mic-button.is-listening .ai-voice-bars i:nth-child(5){animation-delay:.48s}
+@keyframes aiVoiceWave{from{height:4px}to{height:18px}}
+@media(prefers-reduced-motion:reduce){.ai-mic-button.is-listening .ai-voice-bars i{animation:none;height:9px}}
+</style>
 </head>
 <body>
 <div class="announcement"><span class="live-dot"></span>YOUR PERSONAL LEARNING SPACE</div>
@@ -188,12 +205,12 @@ body{background:#000!important;color:#f5f5f5!important}
 </aside>
 <div class="ai-sidebar-backdrop" id="aiSidebarBackdrop" aria-hidden="true"></div>
 <section class="ai-main" id="aiMain">
- <header class="ai-topbar"><div style="display:flex;align-items:center;gap:12px"><button class="ai-menu-toggle" id="aiMenuToggle" type="button" aria-label="Open menu">Menu</button><div><strong>DAMARUN AI</strong><br><small id="aiUserLabel">Your learning assistant</small></div></div><div class="ai-top-actions"><button class="ai-round-action" id="aiVoiceButton" type="button" aria-label="Voice input">▥</button><button class="ai-round-action" id="aiMoreButton" type="button" aria-label="More options">⋮</button></div></header>
+ <header class="ai-topbar"><div style="display:flex;align-items:center;gap:12px"><button class="ai-menu-toggle" id="aiMenuToggle" type="button" aria-label="Open menu">Menu</button><div><strong>DAMARUN AI</strong><br><small id="aiUserLabel">Your learning assistant</small></div></div><div class="ai-top-actions"><button class="ai-round-action" id="aiMoreButton" type="button" aria-label="More options">⋮</button></div></header>
  <div class="ai-more-panel" id="aiMorePanel"><a href="https://heartmula.com" target="_blank" rel="noopener noreferrer" class="ai-side-action" style="text-decoration:none">♫ Create a song · Free studio</a><p>AI TOOLS</p><button type="button" data-task="mentor">✦ AI Tutor & Mentor</button><button type="button" data-task="fix">⌘ Error Doctor — Fix code</button><button type="button" data-task="build">▣ App Factory — Build website</button><button type="button" data-task="mobile">▱ Mobile App Builder</button><button type="button" data-task="explain">⌕ Explain Project</button><button type="button" data-task="review">✓ Code Review</button><p>LIBRARY & ACCOUNT</p><button type="button" id="aiSavePrompt">＋ Save current message as prompt</button><button type="button" id="aiOpenLibrary">▤ Open Prompt Library</button><button type="button" id="aiManageMemory">🧠 Manage saved AI memory</button><button type="button" id="aiUpgrade">★ Upgrade to Premium</button><button type="button" id="aiExportChat">↓ Export this conversation</button><button type="button" id="aiDeleteChat">⌫ Delete this conversation</button><button type="button" id="aiOpenImageStudio">🎨 Open AI Image Studio</button><p id="aiMoreStatus">Tools and connected plugins will appear here as they are enabled.</p></div>
  <div class="ai-chat-wrap" id="aiChatWrap">
   <div class="ai-welcome"><div class="ai-orb">D</div><h1>What shall we <em>build today?</em></h1><p>One assistant for learning, planning, coding guidance and creating digital projects. Tell DAMARUN AI what you want to achieve.</p></div>
   <div class="ai-chat-history" id="aiChatHistory" aria-live="polite"></div>
-  <div class="ai-attachment-list" id="aiAttachmentList" aria-live="polite"></div><input id="aiFileInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf" multiple hidden><div class="ai-chat-box"><textarea id="aiChatInput" placeholder="Message DAMARUN AI" rows="2"></textarea><div class="ai-chat-actions"><button class="ai-round-action" id="aiPlusButton" type="button" aria-label="Attach images or PDF" style="width:38px;height:38px">＋</button><small>Free: 10 images / 24h · Premium: unlimited</small><button class="ai-chat-send" id="aiChatSend" type="button">Send</button></div></div>
+  <div class="ai-attachment-list" id="aiAttachmentList" aria-live="polite"></div><input id="aiFileInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf" multiple hidden><div class="ai-chat-box"><textarea id="aiChatInput" placeholder="Message DAMARUN AI" rows="2"></textarea><div class="ai-chat-actions"><button class="ai-round-action" id="aiPlusButton" type="button" aria-label="Attach images or PDF" style="width:38px;height:38px">＋</button><small>Free: 10 images / 24h · Premium: unlimited</small><button class="ai-mic-button" id="aiVoiceButton" type="button" aria-label="Start voice input" title="Speak your message"><span class="ai-mic-icon" aria-hidden="true">🎙</span><span class="ai-voice-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button><button class="ai-chat-send" id="aiChatSend" type="button">Send</button></div></div>
  </div>
  <div class="ai-tools-view" id="aiToolsView"></div>
 <div id="aiImageStudio" class="ai-image-modal" aria-hidden="true">
@@ -477,7 +494,38 @@ $("aiMenuToggle").addEventListener("click",toggleAISidebar); $("aiSidebarClose")
 /* Attachment button opens the file picker only. */
 $("navMenu").addEventListener("click",toggleAISidebar);
 $("navHome").addEventListener("click",()=>{$("aiMain").classList.remove("tools-mode");$("aiToolsView").classList.remove("open");$("legacyDashboard").style.display="none";$("aiSidebar").classList.remove("open");});
-$("aiVoiceButton").addEventListener("click",()=>{const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Recognition){addChatMessage("assistant","Voice typing is not supported by this browser. You can type your message instead.");return;}const recognition=new Recognition();recognition.lang=window.DAMARUN_LANGUAGE?.get?.()==="ha"?"ha-NG":"en-US";recognition.onresult=event=>{chatInput.value=(chatInput.value+" "+event.results[0][0].transcript).trim();chatInput.focus();};recognition.onerror=()=>addChatMessage("assistant","Voice input stopped. Please try again or type your message.");recognition.start();});
+let activeVoiceRecognition=null;
+$("aiVoiceButton").addEventListener("click",()=>{
+ if(activeVoiceRecognition){activeVoiceRecognition.stop();return;}
+ const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Recognition){addChatMessage("assistant","Voice typing is not supported by this browser. Please use Chrome or type your message.");return;}
+ const button=$("aiVoiceButton");const originalText=chatInput.value.trim();let finalTranscript="";
+ const recognition=new Recognition();activeVoiceRecognition=recognition;
+ recognition.lang=window.DAMARUN_LANGUAGE?.get?.()==="ha"?"ha-NG":"en-US";
+ recognition.continuous=true;recognition.interimResults=true;
+ button.classList.add("is-listening");button.setAttribute("aria-label","Stop voice input");button.title="Listening — tap to stop";
+ chatInput.placeholder="Listening… speak now";
+ recognition.onresult=event=>{
+  let interim="";
+  for(let i=event.resultIndex;i<event.results.length;i++){
+   const spoken=event.results[i][0].transcript;
+   if(event.results[i].isFinal)finalTranscript+=spoken+" ";else interim+=spoken;
+  }
+  chatInput.value=[originalText,finalTranscript.trim(),interim.trim()].filter(Boolean).join(" ");
+  chatInput.focus();
+ };
+ recognition.onerror=event=>{
+  if(event.error==="not-allowed"||event.error==="service-not-allowed")addChatMessage("assistant","Microphone permission is needed. Allow microphone access in your browser settings, then tap the microphone again.");
+  else if(event.error!=="no-speech"&&event.error!=="aborted")addChatMessage("assistant","Voice input stopped. Please try again or type your message.");
+ };
+ recognition.onend=()=>{
+  activeVoiceRecognition=null;button.classList.remove("is-listening");button.setAttribute("aria-label","Start voice input");button.title="Speak your message";
+  chatInput.placeholder="Message DAMARUN AI";
+  chatInput.value=[originalText,finalTranscript.trim()].filter(Boolean).join(" ");
+  chatInput.focus();
+ };
+ try{recognition.start();}catch{activeVoiceRecognition=null;button.classList.remove("is-listening");chatInput.placeholder="Message DAMARUN AI";addChatMessage("assistant","Could not start the microphone. Please try again.");}
+});
 let selectedAIFiles=[];
 const aiFileInput=$("aiFileInput"),aiAttachmentList=$("aiAttachmentList");
 function renderAIAttachments(){
