@@ -451,7 +451,7 @@ aiFileInput?.addEventListener("change",()=>{
  const allowed=new Set(["image/jpeg","image/png","image/webp","image/gif","application/pdf"]);
  const incoming=Array.from(aiFileInput.files||[]);
  for(const file of incoming){
-  if(!allowed.has(file.type)){addChatMessage("assistant","Unsupported file: "+file.name+". Use JPG, PNG, WEBP, GIF or PDF.");continue;}
+  if(!allowed.has(getAIMimeType(file))){addChatMessage("assistant","Unsupported file: "+file.name+". Use JPG, PNG, WEBP, GIF or PDF.");continue;}
   if(file.size>8*1024*1024){addChatMessage("assistant",file.name+" is too large. Maximum is 8 MB per file.");continue;}
   if(selectedAIFiles.length>=5){addChatMessage("assistant","You can attach up to 5 files to one message.");break;}
   if(selectedAIFiles.some(x=>x.name===file.name&&x.size===file.size)){continue;}
@@ -709,7 +709,7 @@ async function readImageStudioFile(file){
 $("aiImageGenerate")?.addEventListener("click",async()=>{
  const prompt=imagePrompt.value.trim(),file=imageFile.files?.[0],button=$("aiImageGenerate"),status=$("aiImageStatus");
  if(!prompt){status.textContent="Da fatan za ka rubuta bayanin hoton da kake so.";imagePrompt.focus();return;}
- if(file&&(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024)){status.textContent="Zaɓi JPG, PNG ko WEBP mai ƙasa da 5 MB.";return;}
+ if(file&&(!["image/jpeg","image/png","image/webp"].includes(getAIMimeType(file))||file.size>5*1024*1024)){status.textContent="Zaɓi JPG, PNG ko WEBP mai ƙasa da 5 MB.";return;}
  if(!signedInUser){status.textContent="Da fatan ka shiga da Google kafin amfani da Image Studio.";return;}
  button.disabled=true;button.textContent="⏳ AI is creating...";
  status.textContent="Ana ƙirƙira hotonka. Wannan na iya ɗaukar ɗan lokaci...";
@@ -717,7 +717,7 @@ $("aiImageGenerate")?.addEventListener("click",async()=>{
  try{
   const token=await getAIAuthToken();if(!token)throw new Error("Your session expired. Please sign in again.");
   const payload={prompt};
-  if(file){payload.imageData=await readImageStudioFile(file);payload.mimeType=file.type;}
+  if(file){payload.imageData=await readImageStudioFile(file);payload.mimeType=getAIMimeType(file);}
   const response=await fetch("/api/image",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify(payload)});
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||"Image generation failed.");
