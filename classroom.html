@@ -23,7 +23,7 @@
 <div class="class-status" id="classStatus" role="status" aria-live="polite"></div><div class="class-status">Want access to Premium courses and lessons? <a href="./premium.html" style="color:#f0d18a">Explore Premium ↗</a></div>
 </main>
 <script type="module">
-import { createClient } from "https://esm.sh/@neon/neon-js/supabase";
+import { createClient } from "https://esm.sh/@neon/neon-js";
 const client=createClient({auth:{url:"https://ep-wispy-mud-bjemc8t9.neonauth.c-3.eu-west-2.aws.neon.tech/damarun_academy/auth"},dataApi:{url:"https://ep-wispy-mud-bjemc8t9.apirest.c-3.eu-west-2.aws.neon.tech/damarun_academy/rest/v1"}});
 const $=id=>document.getElementById(id),params=new URLSearchParams(location.search);
 let user=null,isPremium=false,courses=[],lessons=[],completed=new Set(),currentCourse=null,currentLesson=null;
