@@ -31,7 +31,7 @@ export async function onRequestPost({ request, env }) {
     const entitlementRows = await entitlementResponse.json().catch(() => []);
     const premiumActive = Array.isArray(entitlementRows) && entitlementRows[0]?.premium_active === true;
     const key = env.GEMINI_API_KEY;
-    if (!key && !env.GROQ_API_KEY && !env.OPENROUTER_API_KEY) return Response.json({ error: "No AI provider is configured. Please configure at least one AI provider key." }, { status: 503 });
+    if (!key && !env.GROQ_API_KEY && !env.OPENROUTER_API_KEY && !env.SAMBANOVA_API_KEY) return Response.json({ error: "No AI provider is configured. Please configure at least one AI provider key." }, { status: 503 });
     let body;
     try { body = await request.json(); } catch { return Response.json({ error: "Invalid JSON request." }, { status: 400 }); }
     const messages = Array.isArray(body.messages) ? body.messages : [];
@@ -278,6 +278,33 @@ export async function onRequestPost({ request, env }) {
         });
       } catch { return null; }
     };
+    const makeSambaNovaStream = async () => {
+      if (!env.SAMBANOVA_API_KEY || attachments.length) return null;
+      try {
+        const sambaMessages = [
+          { role: "system", content: systemInstruction },
+          ...contents.map(message => ({
+            role: message.role === "model" ? "assistant" : "user",
+            content: message.parts.map(part => part.text || "").join("\\n")
+          }))
+        ];
+        return await fetch("https://api.sambanova.ai/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + env.SAMBANOVA_API_KEY,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            model: "gpt-oss-120b",
+            messages: sambaMessages,
+            temperature: 0.4,
+            max_tokens: (isCodeFix || isCodeExplanation || isCodeReview || isDeepReasoning) ? 3500 : 1200,
+            stream: true
+          }),
+          signal: AbortSignal.timeout(30000)
+        });
+      } catch { return null; }
+    };
     let upstream = useOpenRouterFirst
       ? await makeOpenRouterStream()
       : (useGroq ? await makeGroqStream() : null);
@@ -305,6 +332,11 @@ export async function onRequestPost({ request, env }) {
     if ((!upstream || !upstream.ok || !upstream.body) && !attachments.length && useOpenRouterFirst && env.GROQ_API_KEY) {
       upstream = await makeGroqStream();
       provider = upstream?.ok ? "groq" : "";
+    }
+    // SambaNova is the final text-only fallback after Groq, OpenRouter and Gemini.
+    if ((!upstream || !upstream.ok || !upstream.body) && !attachments.length && env.SAMBANOVA_API_KEY) {
+      upstream = await makeSambaNovaStream();
+      provider = upstream?.ok ? "sambanova" : "";
     }
     if (!upstream || !upstream.ok || !upstream.body) {
       const status = upstream?.status || 503;
