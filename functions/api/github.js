@@ -17,6 +17,7 @@ async function githubRequest(token, path, options = {}) {
     headers: {
       "Accept": "application/vnd.github+json",
       "Authorization": "Bearer " + token,
+      "User-Agent": "DAMARUN-AI",
       "X-GitHub-Api-Version": "2022-11-28",
       "Content-Type": "application/json",
       ...(options.headers || {})
@@ -72,6 +73,7 @@ export async function onRequestPost({ request, env }) {
       headers: {
         "Accept": "application/vnd.github+json",
         "Authorization": "Bearer " + githubToken,
+        "User-Agent": "DAMARUN-AI",
         "X-GitHub-Api-Version": "2022-11-28"
       }
     });
