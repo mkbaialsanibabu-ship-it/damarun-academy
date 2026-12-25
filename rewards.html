@@ -10,7 +10,7 @@
 <article class="reward-panel"><h2>🏆 Student leaderboard</h2><div id="leaderboard"><p class="reward-note">Loading student rankings…</p></div><p class="reward-note">Rankings are based on real points earned from completed lessons and daily check-ins.</p></article>
 <article class="reward-panel"><h2>How to earn points</h2><div class="leader-row"><span class="rank">+10</span><span class="leader-name">Complete a lesson</span><span class="leader-points">10 pts</span></div><div class="leader-row"><span class="rank">+5</span><span class="leader-name">Daily learning check-in</span><span class="leader-points">5 pts</span></div><div class="leader-row"><span class="rank">★</span><span class="leader-name">Badges unlock automatically</span><span class="leader-points">Milestones</span></div><p class="reward-note">Points are awarded once per lesson and once per day. Repeating the same action does not create duplicate points.</p></article></section></main>
 <script type="module">
-import { createClient } from "https://esm.sh/@neon/neon-js/supabase";
+import { createClient } from "https://esm.sh/@neon/neon-js";
 const client=createClient({auth:{url:"https://ep-wispy-mud-bjemc8t9.neonauth.c-3.eu-west-2.aws.neon.tech/damarun_academy/auth"},dataApi:{url:"https://ep-wispy-mud-bjemc8t9.apirest.c-3.eu-west-2.aws.neon.tech/damarun_academy/rest/v1"}});
 const $=id=>document.getElementById(id);let user=null;
 const badges=[{min:10,icon:"🌱",name:"First Steps",desc:"Earn your first 10 points"},{min:50,icon:"🔥",name:"On Fire",desc:"Earn 50 learning points"},{min:150,icon:"⚡",name:"Fast Learner",desc:"Earn 150 learning points"},{min:500,icon:"🏅",name:"Dedicated Scholar",desc:"Earn 500 learning points"},{min:1000,icon:"👑",name:"Academy Legend",desc:"Earn 1,000 learning points"}];
