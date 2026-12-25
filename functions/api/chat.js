@@ -102,7 +102,7 @@ export async function onRequestPost({ request, env }) {
       try { decoded = atob(fileData.content.replace(/\n/g, "")); } catch { return Response.json({ reply: "An samu file amma an kasa karanta encoding ɗinsa." }); }
       return Response.json({ reply: "An karanta file cikin nasara: " + filePath + "\n\n" + decoded.slice(0, 14000) });
     }
-    const wantsLiveSearch = /\b(search (the )?web|web search|bincika (intanet|yanar gizo)|nemo (sabbin|sabon|labarai|farashi|bayani)|latest|current|today|right now|breaking news|news|price of|weather|exchange rate|2026|2027)\b/i.test(latestQuestion);
+    const wantsLiveSearch = /\\b(search (the )?web|web search|bincika (intanet|yanar gizo)|nemo (sabbin|sabon|labarai|farashi|bayani)|latest|current|today|right now|breaking news|news|price of|weather|exchange rate|2026|2027|yanzu|a yau|na yanzu|a wannan lokaci|sabbin bayanai|farashin|labaran yau|halin yanzu|waye shugaban|ina shugaban|wacece shugabar|wanene shugaban|menene sabon|me ya faru|a wannan shekara|yau da kullum|a yanzu|a wannan rana|wannan makon|watan nan|sabon farashi|canjin kudi|musayar kudi|hasashen yanayi|lokacin sallah|jadawalin)\\b/i.test(latestQuestion);
     let webSearchContext = "";
     let webSearchStatus = null;
     if (wantsLiveSearch) {
@@ -112,7 +112,7 @@ export async function onRequestPost({ request, env }) {
           const searchResponse = await fetch("https://api.tavily.com/search", {
             method: "POST",
             headers: { "Authorization": "Bearer " + tavilyKey, "Content-Type": "application/json" },
-            body: JSON.stringify({ query: latestQuestion.slice(0, 400), topic: "general", search_depth: "basic", max_results: 5, include_answer: false })
+            body: JSON.stringify({ query: latestQuestion.slice(0, 400), topic: "general", search_depth: "advanced", max_results: 6, include_answer: false })
           });
           const searchData = await searchResponse.json().catch(() => ({}));
           if (searchResponse.ok && Array.isArray(searchData.results)) {
