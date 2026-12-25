@@ -42,8 +42,25 @@ export async function onRequestPost({ request, env }) {
     if (!contents.length || contents[contents.length - 1].role !== "user") {
       return Response.json({ error: "Send a user message." }, { status: 400 });
     }
-    const total = contents.reduce((n, m) => n + m.parts[0].text.length, 0);
-    if (total > 32000) return Response.json({ error: "Please shorten your message and try again." }, { status: 413 });
+    // Keep the latest request intact; trim older conversation context first.
+    const latestContent = contents[contents.length - 1].parts[0].text;
+    const latestText = latestContent.slice(-48000);
+    let historyBudget = Math.max(0, 60000 - latestText.length);
+    const priorContents = contents.slice(0, -1).reverse();
+    const compactHistory = [];
+    for (const message of priorContents) {
+      if (historyBudget <= 0) break;
+      const text = message.parts[0].text;
+      const kept = text.slice(-Math.min(text.length, historyBudget));
+      if (kept) {
+        compactHistory.unshift({ ...message, parts: [{ text: kept }] });
+        historyBudget -= kept.length;
+      }
+    }
+    contents.splice(0, contents.length, ...compactHistory, {
+      ...contents[contents.length - 1],
+      parts: [{ text: latestText }]
+    });
     const rawAttachments = Array.isArray(body.attachments) ? body.attachments : [];
     if (rawAttachments.length > 5) return Response.json({ error: "Attach up to 5 files per message." }, { status: 400 });
     const allowedMimeTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf"]);
@@ -283,6 +300,11 @@ export async function onRequestPost({ request, env }) {
     if ((!upstream || !upstream.ok || !upstream.body) && !attachments.length && !useGroq && !useOpenRouterFirst) {
       upstream = await makeOpenRouterStream();
       provider = upstream?.ok ? "openrouter" : "";
+    }
+    // If GLM and Gemini both fail on a code/deep-reasoning request, try Groq too.
+    if ((!upstream || !upstream.ok || !upstream.body) && !attachments.length && useOpenRouterFirst && env.GROQ_API_KEY) {
+      upstream = await makeGroqStream();
+      provider = upstream?.ok ? "groq" : "";
     }
     if (!upstream || !upstream.ok || !upstream.body) {
       const status = upstream?.status || 503;
