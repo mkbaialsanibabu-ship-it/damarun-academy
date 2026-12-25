@@ -207,7 +207,7 @@ export async function onRequestPost({ request, env }) {
           { role: "system", content: systemInstruction },
           ...contents.map(message => ({
             role: message.role === "model" ? "assistant" : "user",
-            content: message.parts.map(part => part.text || "").join("\\n")
+            content: message.parts.map(part => part.text || "").join("\n")
           }))
         ];
         return await fetch("https://api.groq.com/openai/v1/chat/completions", {
@@ -265,7 +265,7 @@ export async function onRequestPost({ request, env }) {
               if (typeof piece === "string" && piece) {
                 controller.enqueue(encoder.encode("data: " + JSON.stringify({
                   candidates: [{ content: { role: "model", parts: [{ text: piece }] } }]
-                }) + "\\n\\n"));
+                }) + "\n\n"));
               }
             } catch {}
           };
@@ -274,13 +274,13 @@ export async function onRequestPost({ request, env }) {
               const chunk = await reader.read();
               if (chunk.done) break;
               buffer += decoder.decode(chunk.value, { stream: true });
-              const lines = buffer.split(/\\r?\\n/);
+              const lines = buffer.split(/\r?\n/);
               buffer = lines.pop() || "";
               for (const line of lines) emit(line);
             }
             buffer += decoder.decode();
             if (buffer.trim()) emit(buffer.trim());
-            controller.enqueue(encoder.encode("data: [DONE]\\n\\n"));
+            controller.enqueue(encoder.encode("data: [DONE]\n\n"));
             controller.close();
           } catch (error) {
             controller.error(error);
