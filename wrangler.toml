@@ -1,6 +1,0 @@
-name = "damarun-academy"
-pages_build_output_dir = "."
-compatibility_date = "2026-12-25"
-
-[ai]
-binding = "AI"
