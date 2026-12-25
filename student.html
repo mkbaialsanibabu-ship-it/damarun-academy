@@ -621,9 +621,42 @@ async function sendToDamarunAI(){
     memory:aiLongTermMemory
    })
   });
-  const data=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error((data.error||"AI request failed ("+response.status+").")+(data.imageQuota?.resets_in_seconds?" Please try again in about "+Math.ceil(data.imageQuota.resets_in_seconds/3600)+" hour(s).":""));
-  const reply=data.reply||"DAMARUN AI returned an empty response.";
+  let data={};
+  if(!response.ok){
+   data=await response.json().catch(()=>({}));
+   throw new Error((data.error||"AI request failed ("+response.status+").")+(data.imageQuota?.resets_in_seconds?" Please try again in about "+Math.ceil(data.imageQuota.resets_in_seconds/3600)+" hour(s).":""));
+  }
+  data.imageQuota=JSON.parse(response.headers.get("X-AI-Image-Quota")||"null");
+  data.webSearch=JSON.parse(response.headers.get("X-AI-Web-Search")||"null");
+  let streamedReply="";
+  if(response.body&&response.body.getReader){
+   const reader=response.body.getReader();
+   const decoder=new TextDecoder();
+   let buffer="";
+   const consumeEvent=(line)=>{
+    if(!line.startsWith("data:"))return;
+    const raw=line.slice(5).trim();
+    if(!raw||raw==="[DONE]")return;
+    let event;
+    try{event=JSON.parse(raw);}catch{return;}
+    if(event.error?.message)throw new Error(event.error.message);
+    const piece=(event.candidates?.[0]?.content?.parts||[]).map(part=>part.text||"").join("");
+    if(piece){streamedReply+=piece;setAIMessageText(waiting,streamedReply);}
+   };
+   while(true){
+    const chunk=await reader.read();
+    if(chunk.done)break;
+    buffer+=decoder.decode(chunk.value,{stream:true});
+    const lines=buffer.split(/\\r?\\n/);buffer=lines.pop()||"";
+    for(const line of lines)consumeEvent(line);
+   }
+   buffer+=decoder.decode();
+   if(buffer.trim())consumeEvent(buffer.trim());
+  }else{
+   data=await response.json().catch(()=>({}));
+   streamedReply=data.reply||"";
+  }
+  const reply=streamedReply.trim()||"DAMARUN AI returned an empty response.";
   setAIMessageText(waiting,reply);
   addVoiceOutput(waiting,reply);
   const generatedArtifact=extractBuilderArtifact(reply);
