@@ -1,3 +1,5 @@
+import { authenticateStudent } from "../_lib/payments.js";
+
 export async function onRequestOptions() {
   return new Response(null, {
     status: 204,
@@ -12,9 +14,15 @@ export async function onRequestOptions() {
 
 export async function onRequestPost({ request, env }) {
   try {
+    let authenticatedUser;
+    try {
+      authenticatedUser = await authenticateStudent(request);
+    } catch {
+      return Response.json({ error: "Your session is invalid or expired. Please sign in again." }, { status: 401 });
+    }
     const authorization = request.headers.get("Authorization") || "";
     const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
-    if (!token) return Response.json({ error: "Sign in with Google to use Image Studio." }, { status: 401 });
+    if (!token || !authenticatedUser?.id) return Response.json({ error: "Sign in with Google to use Image Studio." }, { status: 401 });
     if (!env.AI || typeof env.AI.run !== "function") {
       return Response.json({ error: "Image Studio is not connected yet. The Workers AI binding must be enabled for this deployment." }, { status: 503 });
     }
