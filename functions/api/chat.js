@@ -168,27 +168,30 @@ export async function onRequestPost({ request, env }) {
     };
     let upstream;
     let data = {};
-    // Gemini may briefly return 429/503 during demand spikes. Retry twice before showing an error.
-    for (let attempt = 0; attempt < 3; attempt++) {
-      upstream = await fetch(geminiUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(geminiPayload)
-      });
-      data = await upstream.json().catch(() => ({}));
-      if (upstream.ok || ![429, 500, 503].includes(upstream.status) || attempt === 2) break;
-      await new Promise(resolve => setTimeout(resolve, 700 * (attempt + 1)));
-    }
-    // Keep service continuity if the primary model is not enabled for this API project.
-    if (!upstream.ok && [403, 404].includes(upstream.status)) {
+    const transientStatuses = [429, 500, 502, 503, 504];
+    const requestGemini = async (url, attempts) => {
+      let response;
+      let responseData = {};
+      for (let attempt = 0; attempt < attempts; attempt++) {
+        response = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(geminiPayload)
+        });
+        responseData = await response.json().catch(() => ({}));
+        if (response.ok || !transientStatuses.includes(response.status) || attempt === attempts - 1) break;
+        // Exponential backoff gives a busy model time to recover without holding the request too long.
+        await new Promise(resolve => setTimeout(resolve, 800 * (2 ** attempt)));
+      }
+      return { response, responseData };
+    };
+
+    // Retry temporary overloads, then switch to the lighter stable model if the main model is unavailable.
+    ({ response: upstream, responseData: data } = await requestGemini(geminiUrl, 3));
+    if (!upstream.ok && ([403, 404].includes(upstream.status) || transientStatuses.includes(upstream.status))) {
       const fallbackModel = "gemini-3.5-flash-lite";
       const fallbackUrl = "https://generativelanguage.googleapis.com/v1beta/models/" + fallbackModel + ":generateContent?key=" + encodeURIComponent(key);
-      upstream = await fetch(fallbackUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(geminiPayload)
-      });
-      data = await upstream.json().catch(() => ({}));
+      ({ response: upstream, responseData: data } = await requestGemini(fallbackUrl, 2));
     }
     if (!upstream.ok) {
       const busy = [429, 500, 503].includes(upstream.status);
