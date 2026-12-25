@@ -422,13 +422,13 @@ function cleanAIFormattingNoise(value){
  return String(value??"")
   .replace(/\[\[[\[\]:'",#*\\/_<>;|!?.=~-]{2,}\]\]/g,"")
   .replace(/<<\s*>>|<\s*<\s*>\s*>/g,"")
-  .replace(/(^|\\s)\\/\\/(?=\\s|$)/g,"$1")
+  .replace(/(^|\s)\/\/(?=\s|$)/g,"$1")
   .replace(/:{2,}|'{2,}|"{2,}|,{2,}|#{3,}/g," ")
-  .replace(/[ \\t]{2,}/g," ")
+  .replace(/[ \t]{2,}/g," ")
   .trim();
 }
 function renderAIFormattedText(value){
- const source=String(value??"").replace(/\\r\\n?/g,"\\n");
+ const source=String(value??"").replace(/\r\n?/g,"\n");
  const fence=String.fromCharCode(96).repeat(3);
  const lines=source.split("\n");
  let html="",paragraph=[],listType=null,listItems=[];
@@ -446,11 +446,13 @@ function renderAIFormattedText(value){
   if(!line){flush();continue;}
   if(/^(-{3,}|\*{3,}|_{3,})$/.test(line)){flush();html+="<hr>";continue;}
   const heading=line.match(/^(#{1,6})\s*(.*)$/);
-  if(heading){flush();if(heading[2].trim()){const level=Math.min(heading[1].length+1,4);html+="<h"+level+">"+formatInline(heading[2].trim())+"</h"+level+">";}continue;}
-  const quote=line.match(/^>\s?(.*)$/);
+  if(heading){flush();if(heading[2].trim()){const level=Math.min(heading[1].length+1,4);html+="<h"+level+">"+formatInline(cleanAIFormattingNoise(heading[2]))+"</h"+level+">";}continue;}
+  const cleanedLine=cleanAIFormattingNoise(line);
+  if(!cleanedLine){flush();continue;}
+  const quote=cleanedLine.match(/^>\s?(.*)$/);
   if(quote){flush();html+="<blockquote>"+formatInline(quote[1])+"</blockquote>";continue;}
-  const bullet=line.match(/^(?:[-+*])\s+(.+)$/);
-  const numbered=line.match(/^\d+[.)]\s+(.+)$/);
+  const bullet=cleanedLine.match(/^(?:[-+*])\s+(.+)$/);
+  const numbered=cleanedLine.match(/^\d+[.)]\s+(.+)$/);
   if(bullet||numbered){flushParagraph();const type=bullet?"ul":"ol";if(listType&&listType!==type)flushList();listType=type;listItems.push((bullet||numbered)[1]);continue;}
   flushList();paragraph.push(cleanedLine);
  }
