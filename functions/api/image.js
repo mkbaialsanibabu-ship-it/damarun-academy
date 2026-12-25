@@ -100,6 +100,11 @@ export async function onRequestPost({ request, env }) {
         generated = result?.image || null;
       } catch (error) {
         primaryError = error;
+        // Both models share the same Workers AI daily allocation. Do not
+        // retry a quota/billing exhaustion with another model.
+        if (/quota|limit|neuron|billing|daily allocation|exceeded/i.test(String(error?.message || ""))) {
+          throw error;
+        }
       }
 
       // Automatic text-to-image fallback: FLUX.1 Schnell.
