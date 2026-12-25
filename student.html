@@ -419,22 +419,49 @@ function escapeAIHTML(value){
  return String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 }
 function renderAIFormattedText(value){
- const source=String(value??"").replace(/\r\n?/g,"\n");const fence=String.fromCharCode(96).repeat(3);const blocks=source.split(fence);let html="";
- blocks.forEach((part,index)=>{
-  if(index%2===1){const first=part.match(/^([\w+-]+)?\n/);const code=first?part.slice(first[0].length):part;html+='<div class="ai-code-wrap"><button type="button" class="ai-copy-button" data-ai-copy-code>Copy code</button><pre class="ai-formatted-code"><code>'+escapeAIHTML(code.replace(/\n$/,""))+'</code></pre></div>';return;}
-  const lines=part.split("\n");let listType=null,listItems=[];const flush=()=>{if(listItems.length){html+="<"+listType+">"+listItems.map(x=>"<li>"+formatInline(x)+"</li>").join("")+"</"+listType+">";listItems=[];listType=null;}};
-  for(const raw of lines){const line=raw.trim();if(!line){flush();continue;}if(/^(-{3,}|\*{3,}|_{3,})$/.test(line)){flush();html+="<hr>";continue;}
-   const heading=line.match(/^(#{1,6})\s+(.+)$/);if(heading){flush();const level=Math.min(heading[1].length+1,4);html+="<h"+level+">"+formatInline(heading[2])+"</h"+level+">";continue;}
-   const bullet=line.match(/^(?:[-+*])\s+(.+)$/);const numbered=line.match(/^\d+[.)]\s+(.+)$/);if(bullet||numbered){const type=bullet?"ul":"ol";if(listType&&listType!==type)flush();listType=type;listItems.push((bullet||numbered)[1]);continue;}flush();html+="<p>"+formatInline(line)+"</p>";
-  }flush();
- });return html;
+ const source=String(value??"").replace(/\r\n?/g,"\n");
+ const fence=String.fromCharCode(96).repeat(3);
+ const lines=source.split("\n");
+ let html="",paragraph=[],listType=null,listItems=[];
+ const flushParagraph=()=>{if(paragraph.length){html+="<p>"+formatInline(paragraph.join(" "))+"</p>";paragraph=[];}};
+ const flushList=()=>{if(listItems.length){html+="<"+listType+">"+listItems.map(item=>"<li>"+formatInline(item)+"</li>").join("")+"</"+listType+">";listItems=[];listType=null;}};
+ const flush=()=>{flushParagraph();flushList();};
+ for(let i=0;i<lines.length;i++){
+  const raw=lines[i],line=raw.trim();
+  if(line.startsWith(fence)){
+   flush();const language=line.slice(3).trim().replace(/[^\w+-]/g,"");let codeLines=[];i++;
+   while(i<lines.length&&!lines[i].trim().startsWith(fence)){codeLines.push(lines[i]);i++;}
+   html+='<div class="ai-code-wrap"><button type="button" class="ai-copy-button" data-ai-copy-code>Copy code</button><pre class="ai-formatted-code"><code>'+escapeAIHTML(codeLines.join("\n"))+'</code></pre></div>';
+   continue;
+  }
+  if(!line){flush();continue;}
+  if(/^(-{3,}|\*{3,}|_{3,})$/.test(line)){flush();html+="<hr>";continue;}
+  const heading=line.match(/^(#{1,6})\s*(.*)$/);
+  if(heading){flush();if(heading[2].trim()){const level=Math.min(heading[1].length+1,4);html+="<h"+level+">"+formatInline(heading[2].trim())+"</h"+level+">";}continue;}
+  const quote=line.match(/^>\s?(.*)$/);
+  if(quote){flush();html+="<blockquote>"+formatInline(quote[1])+"</blockquote>";continue;}
+  const bullet=line.match(/^(?:[-+*])\s+(.+)$/);
+  const numbered=line.match(/^\d+[.)]\s+(.+)$/);
+  if(bullet||numbered){flushParagraph();const type=bullet?"ul":"ol";if(listType&&listType!==type)flushList();listType=type;listItems.push((bullet||numbered)[1]);continue;}
+  flushList();paragraph.push(line);
+ }
+ flush();
+ return html;
 }
 function formatInline(value){
- let text=escapeAIHTML(value);const tick=String.fromCharCode(96);text=text.replace(new RegExp(tick+"([^"+tick+"]+)"+tick,"g"),'<code class="ai-inline-code">$1</code>');
+ let text=escapeAIHTML(value);
+ const tick=String.fromCharCode(96);
+ text=text.replace(new RegExp(tick+"([^"+tick+"]+)"+tick,"g"),'<code class="ai-inline-code">$1</code>');
  text=text.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
  text=text.replace(/(^|[\s(])(https?:\/\/[^\s<]+)/gi,(all,prefix,raw)=>{const clean=raw.replace(/[),.;!?]+$/,"");return prefix+'<a href="'+clean+'" target="_blank" rel="noopener noreferrer">'+clean+'</a>'+raw.slice(clean.length);});
- text=text.replace(/\*\*\*(.+?)\*\*\*/g,"<strong><em>$1</em></strong>").replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/__(.+?)__/g,"<strong>$1</strong>");
- text=text.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g,"$1<em>$2</em>").replace(/(^|[^_])_([^_\n]+)_(?!_)/g,"$1<em>$2</em>");return text;
+ text=text.replace(/\*{3,}(.+?)\*{3,}/g,"<strong><em>$1</em></strong>");
+ text=text.replace(/\*{2,}(.+?)\*{2,}/g,"<strong>$1</strong>");
+ text=text.replace(/_{3,}(.+?)_{3,}/g,"<strong><em>$1</em></strong>");
+ text=text.replace(/_{2,}(.+?)_{2,}/g,"<strong>$1</strong>");
+ text=text.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g,"$1<em>$2</em>");
+ text=text.replace(/(^|[^_])_([^_\n]+)_(?!_)/g,"$1<em>$2</em>");
+ text=text.replace(/(?<!\*)\*{2,}(?!\*)|(?<!_)_{2,}(?!_)/g,"");
+ return text;
 }
 function addAIMessageActions(node){
  if(!node||node.querySelector(":scope > .ai-message-actions"))return;
