@@ -421,6 +421,8 @@ function escapeAIHTML(value){
 function cleanAIFormattingNoise(value){
  return String(value??"")
   .replace(/\[\[[\[\]:'",#*\\/_<>;|!?.=~-]{2,}\]\]/g,"")
+  .replace(/\[\s*[:'",#*_[\]<>;|!?.=-]{3,}/g,"")
+  .replace(/^[\[\]:'",#*\\/_<>;|!?.=~ -]{2,}$/g,"")
   .replace(/<<\s*>>|<\s*<\s*>\s*>/g,"")
   .replace(/(^|\s)\/\/(?=\s|$)/g,"$1")
   .replace(/:{2,}|'{2,}|"{2,}|,{2,}|#{3,}/g," ")
