@@ -1,5 +1,6 @@
+import { authenticateStudent } from "../_lib/payments.js";
+
 const REPO = "mkbaialsanibabu-ship-it/damarun-academy";
-const NEON_ENTITLEMENTS = "https://ep-wispy-mud-bjemc8t9.apirest.c-3.eu-west-2.aws.neon.tech/damarun_academy/rest/v1/student_entitlements?select=premium_active&limit=1";
 
 function json(data, status = 200) {
   return Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
@@ -49,14 +50,16 @@ export async function onRequestOptions() {
 
 export async function onRequestPost({ request, env }) {
   try {
-    const auth = request.headers.get("Authorization") || "";
-    const session = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
-    if (!session) return json({ error: "Ka fara shiga asusunka kafin amfani da GitHub." }, 401);
-
-    const ent = await fetch(NEON_ENTITLEMENTS, {
-      headers: { "Authorization": "Bearer " + session, "Accept": "application/json" }
-    });
-    if (!ent.ok) return json({ error: "Ba a iya tabbatar da zaman shiga ba. Ka sake shiga." }, 401);
+    let user;
+    try {
+      user = await authenticateStudent(request);
+    } catch (error) {
+      return json({ error: error?.message || "Ka sake shiga asusunka kafin amfani da GitHub." }, 401);
+    }
+    // GitHub repository access can change production code, so it is restricted to the owner.
+    if (user.email.toLowerCase() !== "mkbaialsanibabu@gmail.com") {
+      return json({ error: "Ba ka da izinin gudanar da GitHub na DAMARUN. Wannan aikin na admin ne kawai." }, 403);
+    }
 
     const githubToken = env.GITHUB_TOKEN;
     if (!githubToken) return json({ error: "GITHUB_TOKEN bai samu a server ba tukuna." }, 503);
