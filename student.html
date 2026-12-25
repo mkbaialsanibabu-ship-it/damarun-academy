@@ -352,7 +352,7 @@ try{
   try{const saved=localStorage.getItem(photoKey);if(saved)showPhoto(saved);}catch(error){}
   progressKey=signedInUser?"damarun_lesson_progress_"+signedInUser.id:"damarun_lesson_progress_guest_v1";
  if(signedInUser){
-  if((signedInUser.email||"").trim().toLowerCase()==="mkbaialsanibabu@gmail.com"){$("adminDashboardButton").hidden=false;$("legacyAdminDashboardButton").hidden=false;}
+  if((signedInUser.email||"").trim().toLowerCase()==="mkbaialsanibabu@gmail.com"){const adminButton=$("adminDashboardButton");if(adminButton)adminButton.hidden=false;const legacyAdminButton=$("legacyAdminDashboardButton");if(legacyAdminButton)legacyAdminButton.hidden=false;}
   $("studentName").textContent=signedInUser.name||"Student";$("studentEmail").textContent=signedInUser.email||"";
   $("studentInitials").textContent=(signedInUser.name||signedInUser.email||"DA").trim().slice(0,2).toUpperCase();
   $("accountStatus").textContent="SIGNED-IN STUDENT";
@@ -409,6 +409,10 @@ async function loadGamification(){
 loadGamification();
 
 }
+// Keep core workspace controls responsive while account and cloud data load.
+$("aiNewChat")?.addEventListener("click",startNewChat);
+$("aiMoreButton")?.addEventListener("click",()=>{$("aiMorePanel")?.classList.toggle("open");});
+$("aiSidebarMore")?.addEventListener("click",()=>{$("aiSidebarTools")?.classList.toggle("open");});
 initializeStudent().then(initializeAIStorage);
 // One signed-in AI workspace: the sidebar routes to the academy's existing tools.
 const chatHistory=[];
@@ -865,9 +869,9 @@ async function initializeAIStorage(){
  if(signedInUser&&!aiLongTermMemory&&chatHistory.filter(m=>m.role==="user").length>=2)getAIAuthToken().then(token=>token&&fetch("/api/memory",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({messages:chatHistory.slice(-16)})})).catch(()=>{});
 }
 $("aiLogout")?.addEventListener("click",async()=>{const button=$("aiLogout");button.disabled=true;button.textContent="Signing out…";try{await client.auth.signOut();window.location.replace("./auth.html");}catch(error){button.disabled=false;button.textContent="↪  Log out";addChatMessage("assistant","Could not sign out: "+(error?.message||"Please try again."));}});
-$("aiNewChat")?.addEventListener("click",startNewChat);
-$("aiMoreButton")?.addEventListener("click",()=>{$("aiMorePanel")?.classList.toggle("open");});
-$("aiSidebarMore")?.addEventListener("click",()=>{$("aiSidebarTools")?.classList.toggle("open");});
+
+
+
 $("aiSavePrompt")?.addEventListener("click",()=>{const text=chatInput.value.trim()||[...chatHistory].reverse().find(m=>m.role==="user")?.content;if(!text){$("aiMoreStatus").textContent="Type a prompt first, or send a message to save it.";return;}try{const key="damarun_prompt_library_v1_"+(signedInUser?.id||"guest");const items=JSON.parse(localStorage.getItem(key)||"[]");items.unshift({prompt:text,savedAt:Date.now()});localStorage.setItem(key,JSON.stringify(items.slice(0,100)));$("aiMoreStatus").textContent="Prompt saved in this browser's Library."; }catch(e){$("aiMoreStatus").textContent="Could not save this prompt on this device."; }});
 $("aiOpenLibrary")?.addEventListener("click",()=>openWorkspacePage("./prompt-library.html","Prompt Library"));
 $("aiManageMemory")?.addEventListener("click",async()=>{
