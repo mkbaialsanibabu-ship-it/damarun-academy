@@ -179,6 +179,17 @@ export async function onRequestPost({ request, env }) {
       if (upstream.ok || ![429, 500, 503].includes(upstream.status) || attempt === 2) break;
       await new Promise(resolve => setTimeout(resolve, 700 * (attempt + 1)));
     }
+    // Keep service continuity if the primary model is not enabled for this API project.
+    if (!upstream.ok && [403, 404].includes(upstream.status)) {
+      const fallbackModel = "gemini-3.5-flash-lite";
+      const fallbackUrl = "https://generativelanguage.googleapis.com/v1beta/models/" + fallbackModel + ":generateContent?key=" + encodeURIComponent(key);
+      upstream = await fetch(fallbackUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(geminiPayload)
+      });
+      data = await upstream.json().catch(() => ({}));
+    }
     if (!upstream.ok) {
       const busy = [429, 500, 503].includes(upstream.status);
       return Response.json({
