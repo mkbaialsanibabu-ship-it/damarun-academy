@@ -601,7 +601,7 @@ async function sendToDamarunAI(){
    const githubReply=await runGitHubCommand(githubCommand,token);
    waiting.textContent=githubReply;
    chatHistory.push({role:"user",content:userPrompt},{role:"assistant",content:githubReply});
-   while(chatHistory.length>16)chatHistory.shift();
+   while(chatHistory.length>24)chatHistory.shift();
    selectedAIFiles=[];renderAIAttachments();persistChat();nextAITask="chat";
    return;
   }
@@ -629,7 +629,7 @@ async function sendToDamarunAI(){
   if(data.imageQuota?.used!==undefined)waiting.textContent+="\n\nFree image allowance: "+data.imageQuota.used+"/10 used in the last 24 hours.";
   if(data.imageQuota?.unlimited)waiting.textContent+="\n\nPremium image uploads: unlimited.";
   chatHistory.push({role:"user",content:userPrompt+(files.length?" [Attached: "+files.map(f=>f.name).join(", ")+"]":"")},{role:"assistant",content:reply});
-  while(chatHistory.length>16)chatHistory.shift();
+  while(chatHistory.length>24)chatHistory.shift();
   selectedAIFiles=[];renderAIAttachments();
   const chatItem=savedChats.find(x=>x.id===activeChatId);
   if(chatItem&&chatItem.title==="New conversation")chatItem.title=userPrompt.slice(0,42)||files[0]?.name||"File analysis";
