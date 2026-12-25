@@ -167,7 +167,8 @@ export async function onRequestPost({ request, env }) {
     const asksForWebsite = /\b(build|create|make|develop|design|launch|code|gina|ƙirƙira|kirkira|samar\s+da)\b[\s\S]{0,90}\b(website|web\s*app|web\s*site|yanar\s*gizo|shafin\s*web|site)\b|\b(website|web\s*app|web\s*site|yanar\s*gizo|shafin\s*web)\b[\s\S]{0,90}\b(build|create|make|develop|design|launch|code|gina|ƙirƙira|kirkira|samar\s+da)\b/i.test(latestQuestion);
     const isWebsiteEditRequest = /\b(change|update|edit|modify|add|remove|delete|fix|improve|redesign|continue|finish|make|gyara|kara|ƙara|cire|sake|canza)\b/i.test(latestQuestion);
     const asksForMobileApp = /\b(build|create|make|develop|design|launch|code|gina|kirkira)\b[\s\S]{0,90}\b(mobile app|android app|ios app|flutter app|mobile application)\b|\b(mobile app|android app|ios app|flutter app)\b[\s\S]{0,90}\b(build|create|make|develop|design|launch|code|gina|kirkira)\b/i.test(latestQuestion);
-    const isWebsiteGeneration = asksForWebsite || (body.taskType === "website_generation" && isWebsiteEditRequest);
+    const isWebsiteLearningQuestion = /\\b(how to|how do i|how can i|teach me|learn to|explain|what is|what are)\\b[\\s\\S]{0,100}\\b(website|web\\s*app|web\\s*site|yanar\\s*gizo|shafin\\s*web)\\b/i.test(latestQuestion);
+    const isWebsiteGeneration = !isWebsiteLearningQuestion && (asksForWebsite || (body.taskType === "website_generation" && isWebsiteEditRequest));
     const isMobileAppGeneration = asksForMobileApp || (body.taskType === "mobile_app_generation" && isWebsiteEditRequest);
     const isMentor = body.taskType === "mentor" && /\b(teach|tutor|mentor|lesson|learn|practice|exercise|quiz|study|koyar|koya|koyon)\b/i.test(latestQuestion);
     const isCodeFix = body.taskType === "code_fix" && /\b(fix|debug|error|bug|broken|gyara|kuskure)\b/i.test(latestQuestion);
