@@ -821,7 +821,7 @@ function handleLiveVoiceEvent(event){
   if(transcript)addChatMessage(source==="user"?"user":"assistant",transcript);
  }
 }
-async async function startLiveVoice(){
+async function startLiveVoice(){
  if(liveVoiceMode){stopLiveVoice("Live Voice ended.");return;}
 
  if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection){
@@ -882,7 +882,7 @@ async async function startLiveVoice(){
   if(!liveVoiceMode&&button.textContent==="Connecting…")button.textContent="◉ Live";
  }
 }
-async async function renegotiateLiveVoice(){
+async function renegotiateLiveVoice(){
  const peer=liveVoicePeer,tokenData=liveVoiceTokenData;
  if(!peer||!tokenData?.interactionId||!tokenData?.authToken)throw new Error("Live Voice session is not ready for camera sharing.");
  const offer=await peer.createOffer();await peer.setLocalDescription(offer);await waitForIceGathering(peer);
