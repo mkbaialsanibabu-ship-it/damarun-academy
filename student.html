@@ -471,12 +471,12 @@ function formatInline(value){
   return marker;
  });
  let text=escapeAIHTML(protectedText);
- text=text.replace(/\\[([^\\]]+)\\]\\((https?:\\/\\/[^)\\s]+)\\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
- text=text.replace(/(^|[\\s(])(https?:\\/\\/[^\\s<]+)/gi,(all,prefix,rawUrl)=>{const clean=rawUrl.replace(/[),.;!?]+$/,"");return prefix+'<a href="'+clean+'" target="_blank" rel="noopener noreferrer">'+clean+'</a>'+rawUrl.slice(clean.length);});
- text=text.replace(/\\*{3}(.+?)\\*{3}/g,"<strong><em>$1</em></strong>");
- text=text.replace(/\\*{2}(.+?)\\*{2}/g,"<strong>$1</strong>");
- text=text.replace(/(^|[^*])\\*([^*\\n]+)\\*(?!\\*)/g,"$1<em>$2</em>");
- text=text.replace(/(^|[^\\w])_([^_\\n]+)_(?![\\w])/g,"$1<em>$2</em>");
+ text=text.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+ text=text.replace(/(^|[\s(])(https?:\/\/[^\s<]+)/gi,(all,prefix,rawUrl)=>{const clean=rawUrl.replace(/[),.;!?]+$/,"");return prefix+'<a href="'+clean+'" target="_blank" rel="noopener noreferrer">'+clean+'</a>'+rawUrl.slice(clean.length);});
+ text=text.replace(/\*{3}(.+?)\*{3}/g,"<strong><em>$1</em></strong>");
+ text=text.replace(/\*{2}(.+?)\*{2}/g,"<strong>$1</strong>");
+ text=text.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g,"$1<em>$2</em>");
+ text=text.replace(/(^|[^\w])_([^_\n]+)_(?![\w])/g,"$1<em>$2</em>");
  codeParts.forEach((html,index)=>{text=text.replace("DAMARUNCODETOKEN"+index+"END",html);});
  return text;
 }
