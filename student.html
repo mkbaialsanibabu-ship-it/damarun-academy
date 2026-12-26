@@ -1130,7 +1130,7 @@ async function sendToDamarunAI(){
     messages:[...chatHistory,{role:"user",content:userPrompt}],
     attachments,
     taskType,
-    replyLanguage:(window.DAMARUN_LANGUAGE?.get?.()==="ha"?"Hausa":"English"),
+    replyLanguage:({en:"English",ha:"Hausa",yo:"Yoruba",ig:"Igbo",pcm:"Nigerian Pidgin",kau:"Kanuri",ff:"Fulfulde"}[window.DAMARUN_LANGUAGE?.get?.()]||"English"),
     learnerProfile:{level:"Beginner",subject:"Web and mobile app development, AI and no-code",goal:"Learn and build useful digital products",learningStyle:"Step-by-step"},
     memory:aiLongTermMemory
    })
