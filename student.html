@@ -414,9 +414,9 @@ try{
  const {data,error}=await client.auth.getSession();if(error)throw error;
  signedInUser=data?.user||null;
   aiGuestDeviceId=ensureAIGuestDeviceId();
-  photoKey=signedInUser?"damarun_student_profile_photo_"+signedInUser.id:"damarun_student_profile_photo_guest_v1";
+  photoKey=signedInUser?"damarun_student_profile_photo_"+signedInUser.id:"damarun_student_profile_photo_"+aiGuestDeviceId;
   try{const saved=localStorage.getItem(photoKey);if(saved)showPhoto(saved);}catch(error){}
-  progressKey=signedInUser?"damarun_lesson_progress_"+signedInUser.id:"damarun_lesson_progress_guest_v1";
+  progressKey=signedInUser?"damarun_lesson_progress_"+signedInUser.id:"damarun_lesson_progress_"+aiGuestDeviceId;
  if(signedInUser){
   if((signedInUser.email||"").trim().toLowerCase()==="mkbaialsanibabu@gmail.com"){const adminButton=$("adminDashboardButton");if(adminButton)adminButton.hidden=false;const legacyAdminButton=$("legacyAdminDashboardButton");if(legacyAdminButton)legacyAdminButton.hidden=false;}
   $("studentName").textContent=signedInUser.name||"Student";$("studentEmail").textContent=signedInUser.email||"";
@@ -447,7 +447,7 @@ if(signedInUser){
 }
 async function loadGamification(){
  const status=$("gameStatus");
- if(!signedInUser){status.textContent="Your points and streak are available when your student account is connected.";return;}
+ if(!signedInUser){status.textContent="Your points and streak are saved privately on this device.";return;}
  status.textContent="Loading your learning rewards…";
  try{
   const results=await Promise.all([
@@ -1005,12 +1005,11 @@ async function getAIAuthToken(){
  return aiGuestToken;
 }
 async function syncCloudChats(){
- if(!signedInUser)return;
  try{
   const token=await getAIAuthToken();if(!token)return;
   const response=await fetch("/api/chats",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({conversations:savedChats.slice(0,30)})});
   if(!response.ok)throw new Error("Cloud save failed");
-  setStatus("Your AI conversations are synced to your account.");
+  setStatus(signedInUser?"Your AI conversations are synced to your account.":"Your private AI history is safely synced to this device workspace.");
  }catch(error){setStatus("Your conversations are saved on this device. Cloud sync will retry when available.");}
 }
 function persistChat(){
@@ -1020,7 +1019,7 @@ function persistChat(){
    item.messages=chatHistory.slice();item.updatedAt=Date.now();
    savedChats.sort((a,b)=>b.updatedAt-a.updatedAt);savedChats=savedChats.slice(0,30);
    localStorage.setItem(CHAT_STORE_KEY,JSON.stringify(savedChats));renderChatList();
-   if(signedInUser){clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(syncCloudChats,650);}
+   clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(syncCloudChats,650);
   }
  }catch(e){}
 }
@@ -1030,7 +1029,7 @@ function loadChat(id){const item=savedChats.find(x=>x.id===id);if(!item)return;a
 async function initializeAIStorage(){
  CHAT_STORE_KEY="damarun_ai_chats_v1_"+(signedInUser?.id||aiGuestDeviceId||ensureAIGuestDeviceId());
  try{const raw=localStorage.getItem(CHAT_STORE_KEY);savedChats=raw?JSON.parse(raw):[];if(!Array.isArray(savedChats))savedChats=[];}catch(e){savedChats=[];}
- if(signedInUser){
+ {
   try{
    const token=await getAIAuthToken();
    if(token){
@@ -1045,7 +1044,7 @@ async function initializeAIStorage(){
       if(!local||Number(item.updatedAt)>Number(local.updatedAt))merged.set(item.id,item);
      }
      savedChats=[...merged.values()].sort((a,b)=>Number(b.updatedAt)-Number(a.updatedAt)).slice(0,30);
-     setStatus("Your AI conversation history is synced across your devices.");
+     setStatus(signedInUser?"Your AI conversation history is synced across your devices.":"Your private AI history is synced to your guest workspace.");
     }
    }
   }catch(error){setStatus("Showing saved conversations on this device. Cloud sync is temporarily unavailable.");}
@@ -1054,7 +1053,7 @@ async function initializeAIStorage(){
  if(savedChats.length){const latest=savedChats.slice().sort((a,b)=>Number(b.updatedAt)-Number(a.updatedAt))[0];activeChatId=latest.id;chatHistory.push(...(latest.messages||[]));chatHistory.forEach(m=>{const node=addChatMessage(m.role,m.content);if(m.role==="assistant"){const artifact=extractBuilderArtifact(m.content);if(artifact)attachBuilderArtifact(node,artifact);}});}
  else{activeChatId="chat_"+Date.now();savedChats.push({id:activeChatId,title:"New conversation",messages:[],updatedAt:Date.now()});}
  renderChatList();persistChat();
- if(signedInUser&&!aiLongTermMemory&&chatHistory.filter(m=>m.role==="user").length>=2)getAIAuthToken().then(token=>token&&fetch("/api/memory",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({messages:chatHistory.slice(-16)})})).catch(()=>{});
+ if(!aiLongTermMemory&&chatHistory.filter(m=>m.role==="user").length>=2)getAIAuthToken().then(token=>token&&fetch("/api/memory",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({messages:chatHistory.slice(-16)})})).catch(()=>{});
 }
 $("aiLogout")?.addEventListener("click",async()=>{const button=$("aiLogout");button.disabled=true;button.textContent="Signing out…";try{await client.auth.signOut();window.location.replace("./auth.html");}catch(error){button.disabled=false;button.textContent="↪  Log out";addChatMessage("assistant","Could not sign out: "+(error?.message||"Please try again."));}});
 
