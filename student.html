@@ -280,7 +280,7 @@ body{font-family:"DM Sans",Arial,sans-serif;text-rendering:optimizeLegibility}
 <style id="damarunLiveVoiceScreenStyles">
 #damarunLiveVoiceScreen{display:none;position:fixed;inset:0;z-index:99999;overflow:hidden;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(ellipse at 50% 45%,#18243a 0%,#080d19 48%,#03050a 100%);color:#f5f7ff;font-family:inherit}
 #damarunLiveVoiceScreen.open{display:flex;animation:damarunVoiceFade .35s ease both}
-#damarunLiveVoiceScreen .voice-stars{position:absolute;inset:0;opacity:.55;background-image:radial-gradient(2px 2px at 15% 20%,#b9dcff 50%,transparent 60%),radial-gradient(1px 1px at 78% 18%,#fff 50%,transparent 60%),radial-gradient(2px 2px at 82% 72%,#8acbff 50%,transparent 60%),radial-gradient(1px 1px at 22% 78%,#fff 50%,transparent 60%);background-size:190px 190px;animation:damarunStars 9s linear infinite}
+#damarunLiveVoiceScreen .voice-stars{position:absolute;inset:0;pointer-events:none;opacity:.55;background-image:radial-gradient(2px 2px at 15% 20%,#b9dcff 50%,transparent 60%),radial-gradient(1px 1px at 78% 18%,#fff 50%,transparent 60%),radial-gradient(2px 2px at 82% 72%,#8acbff 50%,transparent 60%),radial-gradient(1px 1px at 22% 78%,#fff 50%,transparent 60%);background-size:190px 190px;animation:damarunStars 9s linear infinite}
 #damarunLiveVoiceScreen .voice-energy{position:relative;width:min(72vw,290px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;margin-bottom:34px}
 #damarunLiveVoiceScreen .voice-energy:before,#damarunLiveVoiceScreen .voice-energy:after{content:"";position:absolute;inset:4%;border-radius:50%;border:1px solid #65baff88;box-shadow:0 0 28px #269dff55,inset 0 0 32px #269dff33;animation:damarunPulse 2.4s ease-in-out infinite}
 #damarunLiveVoiceScreen .voice-energy:after{inset:-8%;border-color:#b8e8ff55;animation-delay:.8s;animation-duration:3s}
@@ -298,9 +298,9 @@ body{font-family:"DM Sans",Arial,sans-serif;text-rendering:optimizeLegibility}
 #damarunLiveVoiceScreen .voice-cancel{width:64px;height:64px;border-radius:50%;border:1px solid #9fcfff88;background:linear-gradient(145deg,#1c3e67,#10233e);color:#fff;font-size:29px;box-shadow:0 0 25px #228ee766;display:grid;place-items:center;cursor:pointer}
 #damarunLiveVoiceScreen .voice-camera-preview{display:none;width:min(72vw,300px);max-height:28vh;aspect-ratio:4/3;object-fit:cover;border:1px solid #70bdff99;border-radius:18px;box-shadow:0 0 28px #228ee766;margin:-12px 0 22px;background:#050b15}
 #damarunLiveVoiceScreen.camera-on .voice-camera-preview{display:block}
-#damarunLiveVoiceScreen .voice-controls{display:flex;align-items:center;justify-content:center;gap:18px}
+#damarunLiveVoiceScreen .voice-controls{position:relative;z-index:3;display:flex;align-items:center;justify-content:center;gap:18px;pointer-events:auto}
 #damarunLiveVoiceScreen .voice-camera{min-width:64px;height:54px;padding:0 17px;border-radius:28px;border:1px solid #70bdff99;background:linear-gradient(145deg,#17395d,#10233e);color:#eaf7ff;font:700 12px "DM Sans",sans-serif;box-shadow:0 0 20px #228ee744;cursor:pointer}
-#damarunLiveVoiceScreen .voice-back-chat{margin-top:20px;padding:11px 18px;border:1px solid #7895b8;border-radius:24px;background:#142238;color:#eaf4ff;font:700 12px "DM Sans",sans-serif;cursor:pointer}
+#damarunLiveVoiceScreen .voice-back-chat{position:relative;z-index:3;pointer-events:auto;margin-top:20px;padding:11px 18px;border:1px solid #7895b8;border-radius:24px;background:#142238;color:#eaf4ff;font:700 12px "DM Sans",sans-serif;cursor:pointer}
 #damarunLiveVoiceScreen .voice-camera.active{background:linear-gradient(145deg,#1d694d,#103d31);border-color:#76e2b3}
 #damarunLiveVoiceScreen .voice-cancel:active{transform:scale(.94)}
 #damarunLiveVoiceScreen .voice-cancel-label{font-size:10px;color:#8ea9c5;letter-spacing:.14em;margin-top:10px}
@@ -930,7 +930,7 @@ async function toggleLiveVoiceCamera(){
 $("aiLiveVoiceButton").addEventListener("click",startLiveVoice);
 $("damarunVoiceCamera")?.addEventListener("click",toggleLiveVoiceCamera);
 $("damarunVoiceCancel")?.addEventListener("click",()=>stopLiveVoice("Live Voice ended."));
-$("damarunVoiceBackChat")?.addEventListener("click",()=>{stopLiveVoice("You returned to the Chat Board. Live Voice and camera are off.");$("aiMain")?.classList.remove("tools-mode");$("aiToolsView")?.classList.remove("open");$("legacyDashboard").style.display="none";});
+$("damarunVoiceBackChat")?.addEventListener("click",()=>{stopLiveVoice("You returned to the Chat Board. Live Voice and camera are off.");$("aiMain")?.classList.remove("tools-mode");$("aiToolsView")?.classList.remove("open");const dashboard=$("legacyDashboard");if(dashboard)dashboard.style.display="none";});
 window.addEventListener("pagehide",()=>stopLiveVoice());
 $("aiVoiceButton").addEventListener("click",()=>{
  if(activeVoiceRecognition){activeVoiceRecognition.stop();return;}
