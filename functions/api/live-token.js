@@ -22,7 +22,7 @@ export async function onRequestPost({ request, env }) {
         system_instruction: "You are DAMARUN AI in a natural, real-time spoken conversation. Speak warmly and clearly. Automatically use the language the user speaks, especially natural Nigerian Hausa or English. Understand Nigerian Hausa, local expressions and code-switching. Keep spoken answers conversational and concise unless the user asks for detail. Let the user interrupt you and respond naturally. Do not claim to see or do things you cannot.",
         generation_config: {
           thinking_level: "low",
-          speech_config: [{ voice: "Fola", language: "en-US" }]
+          speech_config: [{ voice: "Fola" }]
         }
       })
     });
