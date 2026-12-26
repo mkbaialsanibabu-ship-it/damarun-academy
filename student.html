@@ -229,6 +229,54 @@ body{font-family:"DM Sans",Arial,sans-serif;text-rendering:optimizeLegibility}
 }
 </style>
 
+
+<style>
+/* DAMARUN visual experience upgrade v3 */
+/* Richer visual hierarchy; CSS only, preserving every existing interaction. */
+.ai-shell{background:radial-gradient(ellipse at 50% -18%,rgba(184,145,67,.10),transparent 48%),#090909}
+.ai-sidebar{background:linear-gradient(180deg,#14130f 0%,#0d0d0c 72%)}
+.ai-side-brand{font-size:15px;letter-spacing:.025em}
+.ai-side-link,.ai-side-action{border-radius:12px}
+.ai-topbar{background:rgba(13,13,12,.94);backdrop-filter:blur(12px)}
+.ai-welcome{position:relative}
+.ai-welcome h1{line-height:1.18}
+.ai-welcome h1 em{background:linear-gradient(100deg,#f7e4b5,#d3a84f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ai-chat-history{scrollbar-width:thin;scrollbar-color:#65502c transparent}
+.ai-message{box-shadow:0 5px 18px rgba(0,0,0,.16)}
+.ai-message.user{background:linear-gradient(145deg,#352a17,#211b11);border-color:#70572f}
+.ai-message.assistant{background:linear-gradient(145deg,#191917,#111110);border-color:#353128}
+.ai-chat-box{background:linear-gradient(145deg,#1c1b18,#111110);border:1px solid #625033;border-radius:20px}
+.ai-chat-send,.ai-image-generate{background:linear-gradient(135deg,#f1d99f,#c99b47);color:#17130b}
+.ai-round-action{background:linear-gradient(145deg,#292720,#171715);border-color:#51452f}
+.ai-image-card{background:linear-gradient(150deg,#1b1914,#10100f);border-color:#796039}
+.ai-style-option{border-radius:14px;background:linear-gradient(145deg,#201d16,#121210)}
+.ai-style-option:hover{border-color:#d5b36d;transform:translateY(-2px)}
+.ai-image-result{box-shadow:0 12px 34px rgba(0,0,0,.35)}
+.student-shell{position:relative}
+.student-top{padding:clamp(16px,3vw,28px);border:1px solid #3d3322;border-radius:22px;background:radial-gradient(ellipse at 90% 0%,rgba(193,153,76,.13),transparent 45%),linear-gradient(135deg,#191813,#10100e)}
+.student-top .eyebrow{color:#d8b56d;letter-spacing:.16em}
+.student-panel{border-radius:18px;background:linear-gradient(145deg,#1b1913,#111110);border-color:#403521}
+.student-panel h2{letter-spacing:-.02em}
+.student-shortcuts a{display:flex;align-items:center;justify-content:space-between;gap:8px;border-radius:12px;background:linear-gradient(135deg,#292113,#17140e);border-color:#66502c}
+.student-shortcuts a:hover{transform:translateY(-2px);background:linear-gradient(135deg,#382b16,#1b1710)}
+.student-feature{border-radius:14px;background:linear-gradient(145deg,#1c1a14,#111110);border-color:#3d3322}
+.student-feature:hover{border-color:#80643a}
+.student-course{border-color:#403521}
+.student-avatar{box-shadow:0 0 0 3px rgba(210,174,99,.10)}
+.game-stat{border-radius:13px;background:linear-gradient(145deg,#1b1913,#0e0e0d)}
+.game-badge{border-radius:9px}
+.student-note{border-radius:0 12px 12px 0}
+@media(max-width:760px){
+ .student-top{border-radius:17px;padding:18px}
+ .student-panel{padding:17px}
+ .student-feature-grid{gap:9px}
+}
+@media(hover:hover){
+ .student-panel,.student-feature,.game-stat{transition:border-color .2s ease,transform .2s ease,box-shadow .2s ease}
+ .student-panel:hover,.student-feature:hover{box-shadow:0 14px 34px rgba(0,0,0,.24)}
+}
+</style>
+
 </head>
 <body>
 <div class="announcement"><span class="live-dot"></span>YOUR PERSONAL LEARNING SPACE</div>
