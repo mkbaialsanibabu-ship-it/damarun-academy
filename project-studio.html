@@ -67,6 +67,11 @@
 @media(prefers-reduced-motion:reduce){.studio-btn,.plugin-link,.ai-command-row select,.ai-command-body textarea,.project-name,.mentor-input{transition:none}}
 </style>
 
+<style>
+.challenge-arena{margin:0 0 16px;border:1px solid #6b542d;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 95% 0%,rgba(214,174,91,.18),transparent 42%),linear-gradient(145deg,#19170f,#0b0b0a);box-shadow:0 14px 38px #0005}
+.challenge-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:17px 18px;border-bottom:1px solid #393225}.challenge-kicker{color:#d9b66e;font-size:9px;letter-spacing:.16em;font-weight:800}.challenge-top h2{margin:5px 0 0;color:#f3e3bd;font:800 20px Manrope}.challenge-week{font-size:9px;color:#bca56e;border:1px solid #5b4825;border-radius:20px;padding:7px 10px;white-space:nowrap}.challenge-content{padding:17px 18px;display:grid;grid-template-columns:1.1fr .9fr;gap:16px}.challenge-content h3{margin:0 0 8px;color:#f0d69e;font:700 14px Manrope}.challenge-content p,.challenge-content li{color:#bdb5a5;font-size:11px;line-height:1.8}.challenge-content ul{padding-left:18px;margin:8px 0}.challenge-submit{background:#111;border:1px solid #423722;border-radius:12px;padding:14px}.challenge-submit textarea{width:100%;min-height:86px;resize:vertical;background:#090909;border:1px solid #514326;border-radius:9px;color:#eee;padding:11px;font:11px/1.6 'DM Sans',sans-serif;margin:8px 0}.challenge-result{display:none;white-space:pre-wrap;overflow-wrap:anywhere;background:#090909;border:1px solid #514326;border-radius:10px;color:#e8e0d0;padding:13px;margin-top:12px;font:11px/1.8 'DM Sans',sans-serif}.challenge-status{display:block;color:#bca56e;font-size:10px;line-height:1.6;margin-top:9px}.challenge-history{padding:0 18px 16px;color:#8f8879;font-size:10px}.challenge-history strong{color:#e8cf91}.challenge-arena button:disabled{opacity:.55;cursor:wait}
+@media(max-width:700px){.challenge-content{grid-template-columns:1fr;padding:13px}.challenge-top{align-items:flex-start}.challenge-top h2{font-size:18px}.challenge-week{font-size:8px}}
+</style>
 </head>
 <body>
 <div class="announcement"><span class="live-dot"></span>YOUR FIRST DIGITAL PRODUCT STARTS HERE</div>
@@ -116,6 +121,13 @@
  </div>
 </section>
 </div>
+<section class="challenge-arena" aria-labelledby="challengeTitle">
+ <div class="challenge-top"><div><div class="challenge-kicker">BUILD · SUBMIT · IMPROVE</div><h2 id="challengeTitle">DAMARUN CHALLENGE ARENA</h2></div><span class="challenge-week">WEEK 01 · WEB BUILD</span></div>
+ <div class="challenge-content">
+  <div><h3>This week's mission: Build your own portfolio</h3><p>Create a personal portfolio website that introduces you and presents your work. Use the HTML, CSS and JavaScript editors below, then run your project before submitting it for an AI review.</p><ul><li>A clear name, introduction and navigation.</li><li>About section and at least three project cards.</li><li>Contact section with a working interaction.</li><li>Responsive design for mobile phones.</li><li>Clean, readable HTML, CSS and JavaScript.</li></ul></div>
+  <div class="challenge-submit"><h3>Submit your project for review</h3><p>Run your code first. DAMARUN AI will assess the code in your editor, give a score out of 100 and explain what to improve. This does not change your project.</p><textarea id="challengeNote" maxlength="500" placeholder="Optional: Tell the reviewer what you focused on or what you found difficult."></textarea><button class="studio-btn primary" id="challengeSubmitBtn" type="button">✦ Submit my project</button><span class="challenge-status" id="challengeStatus" role="status" aria-live="polite">Your latest review will be saved on this device.</span><pre class="challenge-result" id="challengeResult" aria-live="polite"></pre></div>
+ </div><div class="challenge-history" id="challengeHistory">Progress: <strong>Not submitted yet</strong></div>
+</section>
 <div class="studio-workspace">
 <section class="studio-panel"><div class="studio-panel-head"><span>01 / YOUR CODE</span><small>HTML · CSS · JAVASCRIPT</small></div><input class="project-name" id="projectName" value="My first website" maxlength="50" aria-label="Project name"><div class="editor-tabs" role="tablist"><button class="editor-tab active" data-tab="html" role="tab" aria-selected="true">HTML</button><button class="editor-tab" data-tab="css" role="tab" aria-selected="false">CSS</button><button class="editor-tab" data-tab="js" role="tab" aria-selected="false">JavaScript</button></div><textarea class="code-editor" id="htmlEditor" spellcheck="false" aria-label="HTML code editor"></textarea><textarea class="code-editor" id="cssEditor" spellcheck="false" aria-label="CSS code editor" hidden></textarea><textarea class="code-editor" id="jsEditor" spellcheck="false" aria-label="JavaScript code editor" hidden></textarea><div class="editor-foot"><span id="editorLanguage">HTML EDITOR</span><span>Changes stay in this browser until saved</span></div><div class="studio-status" id="studioStatus" role="status" aria-live="polite">Ready. Edit the code, then press Run project.</div></section>
 <section class="studio-panel"><div class="studio-panel-head"><span>02 / LIVE PREVIEW</span><div class="preview-tools"><button id="refreshBtn">↻ Refresh</button><button id="fullscreenBtn">⛶ Expand</button></div></div><div class="preview-device-bar" role="group" aria-label="Preview device size"><button type="button" class="device-choice active" data-device="desktop">Desktop</button><button type="button" class="device-choice" data-device="tablet">Tablet</button><button type="button" class="device-choice" data-device="mobile">Mobile</button><span id="previewDimensions">Full width</span></div><div class="preview-stage"><iframe id="previewFrame" class="preview-frame" title="Your website preview" sandbox="allow-scripts"></iframe></div><div class="editor-foot"><span>LIVE WEBSITE PREVIEW</span><span>Runs safely inside a sandbox</span></div></section>
@@ -309,6 +321,34 @@ $("aiUnifiedSend").addEventListener("click",async()=>{
 });
 
 
+
+
+async function submitChallenge(){
+ const button=$("challengeSubmitBtn"),statusBox=$("challengeStatus"),resultBox=$("challengeResult");
+ const code=readCode();
+ if(!(code.html.trim()||code.css.trim()||code.js.trim())){statusBox.textContent="Write your project code first, then submit it.";return;}
+ button.disabled=true;statusBox.textContent="DAMARUN AI is reviewing your project…";resultBox.style.display="none";
+ try{
+  const authClient=await getAuthClient();
+  const tokenResult=await authClient.auth.token();
+  const token=typeof tokenResult==="string"?tokenResult:(tokenResult?.data?.token||tokenResult?.token||null);
+  if(!token)throw new Error("Please sign in to submit your project for review.");
+  const note=$("challengeNote").value.trim();
+  const prompt="You are the fair, encouraging judge for DAMARUN ACADEMY's beginner web-development challenge. Evaluate this student's attempt at the mission: build a personal portfolio website. Assess only what is present in the submitted code; do not assume missing features work. Score out of 100 using: required sections and content 20, HTML structure/accessibility 20, visual design and CSS 20, mobile responsiveness 20, JavaScript functionality/code quality 20. Give partial credit fairly to beginners. Return your response in this exact format: SCORE: [integer]/100\nSTRENGTHS: [2-4 concise points]\nNEEDS IMPROVEMENT: [specific issues]\nNEXT TASK: [one achievable improvement]. Use simple "+(window.DAMARUN_LANGUAGE?.get?.()==="ha"?"Hausa":"English")+". Be constructive. Student note: "+note+"\n\nHTML CODE:\n"+code.html.slice(0,12000)+"\n\nCSS CODE:\n"+code.css.slice(0,10000)+"\n\nJAVASCRIPT CODE:\n"+code.js.slice(0,8000);
+  const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8","Authorization":"Bearer "+token},body:JSON.stringify({taskType:"challenge_review",messages:[{role:"user",content:prompt}],replyLanguage:(window.DAMARUN_LANGUAGE?.get?.()==="ha"?"Hausa":"English"),learnerProfile:{level:"Beginner",subject:"Web development challenge",goal:"Receive fair feedback on a portfolio project",learningStyle:"Specific and encouraging"}})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||"Review failed ("+response.status+").");
+  const reply=data.reply||"The AI returned an empty review.";
+  resultBox.textContent=reply;resultBox.style.display="block";
+  const record={review:reply,submittedAt:new Date().toISOString()};
+  try{localStorage.setItem("damarun_challenge_arena_v1",JSON.stringify(record));}catch(error){}
+  statusBox.textContent="Review complete. Your project code has not been changed.";
+  $("challengeHistory").textContent="Latest submission: "+new Date(record.submittedAt).toLocaleString()+" · Review saved on this device.";
+ }catch(error){statusBox.textContent=error.message||"Could not submit your project. Please try again.";}
+ finally{button.disabled=false;}
+}
+$("challengeSubmitBtn").addEventListener("click",submitChallenge);
+try{const savedChallenge=JSON.parse(localStorage.getItem("damarun_challenge_arena_v1")||"null");if(savedChallenge?.review){$("challengeResult").textContent=savedChallenge.review;$("challengeResult").style.display="block";$("challengeHistory").textContent="Latest submission: "+new Date(savedChallenge.submittedAt).toLocaleString()+" · Review saved on this device.";}}catch(error){}
 
 loadCode(starter);$("saveName").value="My first website";
 try{const authClient=await getAuthClient();const sessionResult=await authClient.auth.getSession();const sessionData=sessionResult?.data||{};const signedInUser=sessionData.user||sessionData.session?.user;if(signedInUser?.id)projectStorageKey="damarun_project_studio_"+signedInUser.id+"_v1";}catch(error){}
