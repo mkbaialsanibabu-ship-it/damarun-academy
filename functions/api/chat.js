@@ -22,21 +22,22 @@ export async function onRequestGet() {
 
 export async function onRequestPost({ request, env }) {
   try {
+    const { authenticateAIUser } = await import("../_lib/guest.js");
     let authenticatedUser;
-    try {
-      authenticatedUser = await authenticateStudent(request);
-    } catch {
-      return Response.json({ error: "Your session is invalid or expired. Please sign in again." }, { status: 401 });
-    }
+    try { authenticatedUser = await authenticateAIUser(request, env); }
+    catch { return Response.json({ error: "Your anonymous session expired. Refresh the page and try again." }, { status: 401 }); }
     const authorization = request.headers.get("Authorization") || "";
     const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
-    if (!token || !authenticatedUser?.id) return Response.json({ error: "Sign in and activate Premium to use DAMARUN AI." }, { status: 401 });
-    const entitlementResponse = await fetch("https://ep-wispy-mud-bjemc8t9.apirest.c-3.eu-west-2.aws.neon.tech/damarun_academy/rest/v1/student_entitlements?select=premium_active&limit=1", {
-      headers: { "Authorization": "Bearer " + token, "Accept": "application/json" }
-    });
-    if (!entitlementResponse.ok) return Response.json({ error: "Could not verify your Premium access. Please sign in again." }, { status: 401 });
-    const entitlementRows = await entitlementResponse.json().catch(() => []);
-    const premiumActive = Array.isArray(entitlementRows) && entitlementRows[0]?.premium_active === true;
+    if (!token || !authenticatedUser?.id) return Response.json({ error: "Could not identify this AI session." }, { status: 401 });
+    let premiumActive = false;
+    if (!authenticatedUser.isGuest) {
+      const entitlementResponse = await fetch("https://ep-wispy-mud-bjemc8t9.apirest.c-3.eu-west-2.aws.neon.tech/damarun_academy/rest/v1/student_entitlements?select=premium_active&limit=1", {
+        headers: { "Authorization": "Bearer " + token, "Accept": "application/json" }
+      });
+      if (!entitlementResponse.ok) return Response.json({ error: "Could not verify your Premium access. Please try again." }, { status: 401 });
+      const entitlementRows = await entitlementResponse.json().catch(() => []);
+      premiumActive = Array.isArray(entitlementRows) && entitlementRows[0]?.premium_active === true;
+    }
     const key = env.GEMINI_API_KEY;
     if (!key && !env.GROQ_API_KEY && !env.OPENROUTER_API_KEY && !env.SAMBANOVA_API_KEY) return Response.json({ error: "No AI provider is configured. Please configure at least one AI provider key." }, { status: 503 });
     let body;
@@ -89,6 +90,7 @@ export async function onRequestPost({ request, env }) {
     }
     const imageCount = attachments.filter(file => file.mimeType.startsWith("image/")).length;
     let imageQuota = null;
+    if (imageCount && authenticatedUser.isGuest) return Response.json({ error: "Image uploads need a student account for secure daily limits. Text chat is available without signing in." }, { status: 401 });
     if (imageCount && !premiumActive) {
       const quotaResponse = await fetch("https://ep-wispy-mud-bjemc8t9.apirest.c-3.eu-west-2.aws.neon.tech/damarun_academy/rest/v1/rpc/consume_ai_image_upload", {
         method: "POST",
