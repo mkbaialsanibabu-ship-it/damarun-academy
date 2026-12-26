@@ -300,6 +300,7 @@ body{font-family:"DM Sans",Arial,sans-serif;text-rendering:optimizeLegibility}
 #damarunLiveVoiceScreen.camera-on .voice-camera-preview{display:block}
 #damarunLiveVoiceScreen .voice-controls{display:flex;align-items:center;justify-content:center;gap:18px}
 #damarunLiveVoiceScreen .voice-camera{min-width:64px;height:54px;padding:0 17px;border-radius:28px;border:1px solid #70bdff99;background:linear-gradient(145deg,#17395d,#10233e);color:#eaf7ff;font:700 12px "DM Sans",sans-serif;box-shadow:0 0 20px #228ee744;cursor:pointer}
+#damarunLiveVoiceScreen .voice-back-chat{margin-top:20px;padding:11px 18px;border:1px solid #7895b8;border-radius:24px;background:#142238;color:#eaf4ff;font:700 12px "DM Sans",sans-serif;cursor:pointer}
 #damarunLiveVoiceScreen .voice-camera.active{background:linear-gradient(145deg,#1d694d,#103d31);border-color:#76e2b3}
 #damarunLiveVoiceScreen .voice-cancel:active{transform:scale(.94)}
 #damarunLiveVoiceScreen .voice-cancel-label{font-size:10px;color:#8ea9c5;letter-spacing:.14em;margin-top:10px}
@@ -345,7 +346,7 @@ body{font-family:"DM Sans",Arial,sans-serif;text-rendering:optimizeLegibility}
  <div class="voice-stars"></div><div class="voice-energy"><div class="voice-bolts"><i></i><i></i><i></i><i></i><i></i></div><div class="voice-core"></div></div>
  <h2 class="voice-title">DAMARUN LIVE VOICE</h2><p class="voice-subtitle" id="damarunVoiceScreenStatus">Connecting to your voice assistant…</p>
  <video class="voice-camera-preview" id="damarunVoiceCameraPreview" autoplay muted playsinline></video>
- <div class="voice-controls"><button class="voice-camera" id="damarunVoiceCamera" type="button" aria-label="Turn camera on" title="Turn camera on">▣ Camera</button><button class="voice-cancel" id="damarunVoiceCancel" type="button" aria-label="End voice conversation" title="End voice conversation">←</button></div><span class="voice-cancel-label" id="damarunVoiceControlLabel">CAMERA · END CONVERSATION</span>
+ <div class="voice-controls"><button class="voice-camera" id="damarunVoiceCamera" type="button" aria-label="Turn camera on" title="Turn camera on">▣ Camera</button><button class="voice-cancel" id="damarunVoiceCancel" type="button" aria-label="End voice conversation" title="End voice conversation">×</button></div><span class="voice-cancel-label" id="damarunVoiceControlLabel">CAMERA · END CONVERSATION</span><button class="voice-back-chat" id="damarunVoiceBackChat" type="button">← Back to Chat Board</button>
 </div>
 <div id="aiImageStudio" class="ai-image-modal" aria-hidden="true">
  <style>
@@ -843,6 +844,7 @@ async function startLiveVoice(){
   const peer=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});
   liveVoicePeer=peer;
   microphone.getAudioTracks().forEach(track=>peer.addTrack(track,microphone));
+  liveVoiceCameraStream?.getVideoTracks?.().forEach(track=>{if(track.readyState==="live")liveVoiceCameraSender=peer.addTrack(track,liveVoiceCameraStream);});
   const events=peer.createDataChannel("events");
   liveVoiceEvents=events;
   events.onmessage=message=>{
@@ -891,33 +893,44 @@ async function renegotiateLiveVoice(){
 }
 async function toggleLiveVoiceCamera(){
  const button=$("damarunVoiceCamera"),screen=$("damarunLiveVoiceScreen"),preview=$("damarunVoiceCameraPreview");
- if(!button||!liveVoiceMode||!liveVoicePeer){if($("damarunVoiceScreenStatus"))$("damarunVoiceScreenStatus").textContent="Wait until Live Voice connects before turning on the camera.";return;}
+ if(!button||!screen?.classList.contains("open"))return;
  button.disabled=true;
  try{
   if(liveVoiceCameraStream){
-   if(liveVoiceCameraSender){liveVoicePeer.removeTrack(liveVoiceCameraSender);liveVoiceCameraSender=null;await renegotiateLiveVoice();}
+   if(liveVoiceCameraSender&&liveVoicePeer){
+    liveVoiceCameraSender.replaceTrack(null);
+    liveVoicePeer.removeTrack(liveVoiceCameraSender);
+    liveVoiceCameraSender=null;
+    if(liveVoiceMode&&liveVoicePeer.signalingState==="stable")await renegotiateLiveVoice();
+   }
    liveVoiceCameraStream.getTracks().forEach(track=>track.stop());liveVoiceCameraStream=null;
-   if(preview)preview.srcObject=null;screen?.classList.remove("camera-on");
+   if(preview){preview.pause();preview.srcObject=null;}screen.classList.remove("camera-on");
    button.classList.remove("active");button.textContent="▣ Camera";button.setAttribute("aria-label","Turn camera on");
    $("damarunVoiceScreenStatus").textContent="Camera off. Live Voice is listening…";
   }else{
-   const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:640},height:{ideal:480}},audio:false});
-   liveVoiceCameraStream=stream;if(preview){preview.srcObject=stream;await preview.play().catch(()=>{});}
-   liveVoiceCameraSender=liveVoicePeer.addTrack(stream.getVideoTracks()[0],stream);
-   await renegotiateLiveVoice();
-   screen?.classList.add("camera-on");button.classList.add("active");button.textContent="▣ Camera on";button.setAttribute("aria-label","Turn camera off");
-   $("damarunVoiceScreenStatus").textContent="Camera is on. DAMARUN can now see what you show it.";
+   const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:640},height:{ideal:480}},audio:false});
+   liveVoiceCameraStream=stream;
+   if(preview){preview.srcObject=stream;await preview.play();}
+   screen.classList.add("camera-on");button.classList.add("active");button.textContent="▣ Camera on";button.setAttribute("aria-label","Turn camera off");
+   if(liveVoicePeer){
+    liveVoiceCameraSender=liveVoicePeer.addTrack(stream.getVideoTracks()[0],stream);
+    if(liveVoiceMode&&liveVoicePeer.signalingState==="stable"){
+     try{await renegotiateLiveVoice();$("damarunVoiceScreenStatus").textContent="Camera preview is on and video sharing was sent to DAMARUN.";}
+     catch(error){$("damarunVoiceScreenStatus").textContent="Camera is open on your screen, but this Live session did not accept video sharing. Voice remains connected.";}
+    }else{$("damarunVoiceScreenStatus").textContent="Camera is open. Video will join when Live Voice finishes connecting.";}
+   }else{$("damarunVoiceScreenStatus").textContent="Camera is open. DAMARUN Live Voice is still connecting.";}
   }
  }catch(error){
   liveVoiceCameraStream?.getTracks?.().forEach(track=>track.stop());liveVoiceCameraStream=null;liveVoiceCameraSender=null;
-  if(preview)preview.srcObject=null;screen?.classList.remove("camera-on");
+  if(preview){preview.pause();preview.srcObject=null;}screen?.classList.remove("camera-on");
   button.classList.remove("active");button.textContent="▣ Camera";button.setAttribute("aria-label","Turn camera on");
-  $("damarunVoiceScreenStatus").textContent=error?.name==="NotAllowedError"?"Camera permission was denied. Allow camera access in your browser settings.":(error?.message||"Could not start camera.");
+  $("damarunVoiceScreenStatus").textContent=error?.name==="NotAllowedError"?"An hana izinin kyamara. Ka ba Chrome izinin Camera sannan ka sake gwadawa.":(error?.name==="NotFoundError"?"Ba a gano kyamara a wannan na'ura ba.":(error?.message||"Ba a iya buɗe kyamara ba."));
  }finally{button.disabled=false;}
 }
 $("aiLiveVoiceButton").addEventListener("click",startLiveVoice);
 $("damarunVoiceCamera")?.addEventListener("click",toggleLiveVoiceCamera);
 $("damarunVoiceCancel")?.addEventListener("click",()=>stopLiveVoice("Live Voice ended."));
+$("damarunVoiceBackChat")?.addEventListener("click",()=>{stopLiveVoice("You returned to the Chat Board. Live Voice and camera are off.");$("aiMain")?.classList.remove("tools-mode");$("aiToolsView")?.classList.remove("open");$("legacyDashboard").style.display="none";});
 window.addEventListener("pagehide",()=>stopLiveVoice());
 $("aiVoiceButton").addEventListener("click",()=>{
  if(activeVoiceRecognition){activeVoiceRecognition.stop();return;}
