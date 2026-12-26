@@ -197,6 +197,7 @@ body{background:#000!important;color:#f5f5f5!important}
   <button type="button" data-task="mobile">▱ Mobile App Builder</button>
   <button type="button" data-task="explain">⌕ Explain Project</button>
   <button type="button" data-task="review">✓ Code Review</button>
+  <button type="button" data-task="launchpad">🌍 DAMARUN Africa Launchpad</button>
   <button type="button" id="aiSidebarImageStudio">🎨 AI Image Studio</button>
   <a href="https://heartmula.com" target="_blank" rel="noopener noreferrer" class="ai-side-action" style="text-decoration:none">♫ Create a song · Free studio</a>
  </div>
@@ -233,7 +234,7 @@ body{background:#000!important;color:#f5f5f5!important}
  .ai-style-heading{display:flex;flex-direction:column;gap:5px;margin:16px 0 9px}
  .ai-style-heading strong{font-size:13px;color:#f0d18a}
  .ai-style-heading small{font-size:10px;line-height:1.5;color:#aaa293}
- .ai-style-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:16px}
+ .ai-image-tabs{display:flex;gap:8px;border-bottom:1px solid #393225;margin:8px 0 14px}.ai-image-tab{border:0;border-bottom:2px solid transparent;background:transparent;color:#aaa;padding:10px 14px;font:700 12px 'DM Sans';cursor:pointer}.ai-image-tab.active{color:#f0d18a;border-color:#f0d18a}.ai-image-tab span{display:inline-flex;min-width:19px;height:19px;align-items:center;justify-content:center;border-radius:20px;background:#302819;color:#f0d18a;font-size:10px;margin-left:4px}.ai-image-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:16px}.ai-gallery-item{position:relative;overflow:hidden;border:1px solid #514632;border-radius:10px;background:#17150f;color:#eee;padding:0;text-align:left;cursor:pointer}.ai-gallery-item img{display:block;width:100%;aspect-ratio:1;object-fit:cover}.ai-gallery-item span{display:block;padding:7px;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ai-gallery-item.selected{border:2px solid #f0d18a}.ai-gallery-item.selected:after{content:'Selected';position:absolute;top:7px;left:7px;background:#e2bd70;color:#17130b;padding:4px 7px;border-radius:6px;font-size:9px;font-weight:800}.ai-image-empty{grid-column:1/-1;color:#aaa293;font-size:11px;line-height:1.7}.ai-image-panel[hidden]{display:none}.ai-style-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:16px}
  .ai-style-option{min-width:0;overflow:hidden;padding:0 0 9px;border:1px solid #514632;border-radius:11px;background:#17150f;color:#f4ead8;text-align:left;font:700 11px/1.35 'DM Sans';cursor:pointer}
  .ai-style-photo{display:block;width:100%;height:112px;object-fit:cover;background:#211b10}
  .ai-style-name{display:block;padding:8px 8px 0;font-size:11px}
@@ -244,7 +245,9 @@ body{background:#000!important;color:#f5f5f5!important}
  <section class="ai-image-card">
   <div class="ai-image-head"><h2>🎨 DAMARUN AI Image Studio</h2><button type="button" class="ai-image-close" id="aiImageStudioClose">Close ×</button></div>
   <p>Ƙirƙiri sabon hoto ta rubutu, ko ɗora hoto domin AI ya gyara shi. Free allowance: hotuna 10 cikin awa 24, tare da sauran amfani da hotuna a DAMARUN AI.</p>
-  <div class="ai-style-heading"><strong>🇳🇬 Discover · Nigerian Styles</strong><small>Zaɓi salon da kake so; idan ka ɗora hoto, AI zai yi amfani da hotonka.</small></div>
+  <div class="ai-image-tabs" role="tablist" aria-label="Image Studio sections"><button type="button" class="ai-image-tab active" id="aiImageDiscoverTab" role="tab" aria-selected="true">Discover</button><button type="button" class="ai-image-tab" id="aiImageYoursTab" role="tab" aria-selected="false">Yours <span id="aiImageYoursCount">0</span></button></div>
+  <section id="aiImageDiscoverPanel" class="ai-image-panel">
+  <div class="ai-style-heading"><strong>🇳🇬 Discover · Nigerian Styles</strong><small>Zaɓi salon da kake so; idan ka ɗora hoto ko ka zaɓi daga Yours, AI zai yi amfani da hoton.</small></div>
   <div class="ai-style-grid" id="aiNigerianStyles">
 <button type="button" class="ai-style-option" data-style="Northern Babban Riga" data-prompt="Transform the uploaded photo into an elegant Northern Nigerian Hausa traditional portrait. Dress the subject in a beautifully tailored luxurious Babban Riga with refined embroidery, matching cap, tasteful traditional accessories, warm studio lighting and a premium editorial portrait. Preserve the person's exact identity, face, skin tone and natural features."><img class="ai-style-photo" src="https://patta.co/cdn/shop/articles/New_Project_81.png?v=1764326271" alt="Northern Babban Riga style example" loading="lazy" referrerpolicy="no-referrer"><span class="ai-style-name">Northern Babban Riga</span><small>Northern Nigeria</small></button>
 <button type="button" class="ai-style-option" data-style="Hausa Bridal Couture" data-prompt="Transform the uploaded photo into a beautiful Northern Nigerian Hausa bridal fashion portrait, with elegant modest traditional bridal attire, rich royal fabrics, delicate Hausa-inspired embroidery, tasteful gold jewelry and refined traditional bridal styling. Keep the person's identity and facial features unchanged; respectful, realistic, premium photography."><img class="ai-style-photo" src="https://www.omowunmiomotosho.com/images/afrofusion-8.png" alt="Hausa Bridal Couture style example" loading="lazy" referrerpolicy="no-referrer"><span class="ai-style-name">Hausa Bridal Couture</span><small>Bridal Fashion</small></button>
@@ -291,6 +294,8 @@ body{background:#000!important;color:#f5f5f5!important}
   </div>
   <label for="aiImagePrompt">Me kake son AI ya ƙirƙira ko ya gyara?</label>
   <textarea id="aiImagePrompt" maxlength="1200" placeholder="Misali: Create a beautiful realistic portrait of a young African entrepreneur in a modern office, cinematic lighting..."></textarea>
+  </section>
+  <section id="aiImageYoursPanel" class="ai-image-panel" hidden><div class="ai-style-heading"><strong>Your images</strong><small>Hotunan da ka ɗora ko ka ƙirƙira a wannan browser za su bayyana a nan.</small></div><div id="aiImageGallery" class="ai-image-gallery"><p class="ai-image-empty">Babu hoto tukuna. Ɗora ko ƙirƙiri hoto domin ya bayyana a nan.</p></div></section>
   <label for="aiImageFile">Ɗora hoto idan kana son gyara (na zaɓi)</label>
   <input id="aiImageFile" type="file" accept="image/jpeg,image/png,image/webp">
   <p id="aiImageFileName">Ba a zaɓi hoto ba. Idan babu hoto, AI zai ƙirƙiri sabo daga rubutunka.</p>
@@ -613,7 +618,7 @@ document.querySelectorAll(".ai-sidebar a.ai-side-link").forEach(link=>link.addEv
 
 document.querySelectorAll("[data-view]").forEach(button=>button.addEventListener("click",()=>{showAIHome();}));
 document.querySelectorAll("[data-prompt]").forEach(button=>button.addEventListener("click",()=>{nextAITask="mentor";chatInput.value=button.dataset.prompt;chatInput.focus();showAIHome();}));
-document.querySelectorAll("[data-task]").forEach(button=>button.addEventListener("click",()=>{nextAITask=button.dataset.task;const prompts={mentor:"Act as my AI Tutor and Mentor. Teach me step by step, give a practical example and a short exercise.",build:"Act as App Factory. Help me build a complete responsive website. Ask only essential questions, then generate working HTML, CSS and JavaScript.",mobile:"Act as Mobile App Builder when I request a mobile app. If I ask for a website or web app, that request overrides this preset: switch to website build mode and generate the complete working HTML, CSS and JavaScript files immediately. Do not ask me to install Flutter or use a computer for a website.",fix:"Act as Error Doctor. I will paste or attach my code. Find the errors, explain them simply, and show corrected code. Do not claim you ran or tested it.",explain:"Explain the attached or pasted project clearly: its purpose, files, how parts connect, and how to run it. Ask me to attach project files if none are supplied.",review:"Review the code I provide for bugs, security, accessibility, and mobile responsiveness. Separate confirmed problems from suggestions; do not claim you ran it."};chatInput.value=prompts[nextAITask];chatInput.focus();$("aiMain").classList.remove("tools-mode");$("aiToolsView").classList.remove("open");$("legacyDashboard").style.display="none";$("aiSidebar").classList.remove("open");}));
+document.querySelectorAll("[data-task]").forEach(button=>button.addEventListener("click",()=>{nextAITask=button.dataset.task;const prompts={mentor:"Act as my AI Tutor and Mentor. Teach me step by step, give a practical example and a short exercise.",build:"Act as App Factory. Help me build a complete responsive website. Ask only essential questions, then generate working HTML, CSS and JavaScript.",mobile:"Act as Mobile App Builder when I request a mobile app. If I ask for a website or web app, that request overrides this preset: switch to website build mode and generate the complete working HTML, CSS and JavaScript files immediately. Do not ask me to install Flutter or use a computer for a website.",fix:"Act as Error Doctor. I will paste or attach my code. Find the errors, explain them simply, and show corrected code. Do not claim you ran or tested it.",explain:"Explain the attached or pasted project clearly: its purpose, files, how parts connect, and how to run it. Ask me to attach project files if none are supplied.",review:"Review the code I provide for bugs, security, accessibility, and mobile responsiveness. Separate confirmed problems from suggestions; do not claim you ran it.",launchpad:"You are DAMARUN AFRICA LAUNCHPAD, a practical business-startup co-pilot for Nigeria and Africa. Help the user turn a business idea into an actionable launch pack: (1) clarify the idea and target customers, asking only essential missing questions; (2) propose 3 suitable business names and a clear value proposition; (3) create a simple business model and step-by-step launch plan; (4) estimate startup costs and pricing only when assumptions are stated, using Nigerian naira where relevant; (5) create a basic marketing plan for WhatsApp, Instagram and local communities; (6) draft a first advert and customer reply script; (7) identify risks and what to validate before spending money. If live web search results are available, research local competitors, market demand and prices with citations; otherwise clearly label estimates and never invent market facts, sources, grants or opportunities. Adapt to the user's country and city only when known or supplied. Be practical for small budgets and beginners. Reply in the language the user uses, including natural Hausa. Start by asking: What business do you want to start, and in which city? Then guide them one step at a time."};chatInput.value=prompts[nextAITask];chatInput.focus();$("aiMain").classList.remove("tools-mode");$("aiToolsView").classList.remove("open");$("legacyDashboard").style.display="none";$("aiSidebar").classList.remove("open");}));
 $("aiMenuToggle").addEventListener("click",toggleAISidebar); $("aiSidebarClose")?.addEventListener("click",closeAISidebar); $("aiSidebarBackdrop")?.addEventListener("click",closeAISidebar);
 // The More button is reserved for the More panel; it must not also open the sidebar.
 /* Attachment button opens the file picker only. */
@@ -1117,6 +1122,49 @@ if(signedInUser){$("aiUserLabel").textContent="Welcome, "+(signedInUser.name||"s
 
 
 const imageStudio=$("aiImageStudio"),imagePrompt=$("aiImagePrompt"),imageFile=$("aiImageFile");
+let selectedSavedImage=null;
+const IMAGE_GALLERY_DB="damarun-ai-image-gallery-v1";
+function openImageGalleryDB(){
+ return new Promise((resolve,reject)=>{
+  const request=indexedDB.open(IMAGE_GALLERY_DB,1);
+  request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains("images"))db.createObjectStore("images",{keyPath:"id"});};
+  request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+ });
+}
+async function getSavedStudioImages(){
+ const db=await openImageGalleryDB();
+ return new Promise((resolve,reject)=>{const request=db.transaction("images","readonly").objectStore("images").getAll();request.onsuccess=()=>{db.close();resolve((request.result||[]).sort((a,b)=>b.createdAt-a.createdAt));};request.onerror=()=>{db.close();reject(request.error);};});
+}
+async function saveStudioImage(image,source,prompt){
+ if(!image)return;
+ try{
+  const db=await openImageGalleryDB();
+  await new Promise((resolve,reject)=>{const tx=db.transaction("images","readwrite");tx.objectStore("images").put({id:(crypto.randomUUID?.()||String(Date.now())+Math.random()),image,source,prompt:String(prompt||"").slice(0,500),createdAt:Date.now()});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
+  db.close();await renderStudioImageGallery();
+ }catch(error){console.warn("Image gallery save unavailable",error);$("aiImageStatus").textContent="An ƙirƙiri hoton, amma ba a iya ajiye shi a gallery ba. Sauke shi domin kada ya ɓace.";}
+}
+async function renderStudioImageGallery(){
+ const gallery=$("aiImageGallery");if(!gallery)return;
+ try{
+  const items=await getSavedStudioImages();$("aiImageYoursCount").textContent=String(items.length);
+  if(!items.length){gallery.innerHTML='<p class="ai-image-empty">Babu hoto tukuna. Ɗora ko ƙirƙiri hoto domin ya bayyana a nan.</p>';return;}
+  gallery.replaceChildren();
+  items.forEach(item=>{
+   const button=document.createElement("button");button.type="button";button.className="ai-gallery-item"+(selectedSavedImage?.id===item.id?" selected":"");button.setAttribute("aria-label","Select "+(item.prompt||"saved image"));
+   const image=document.createElement("img");image.src=item.image;image.alt=item.prompt||"Saved DAMARUN image";image.loading="lazy";
+   const label=document.createElement("span");label.textContent=(item.source==="upload"?"Uploaded · ":"Created · ")+(item.prompt||"Your image");
+   button.append(image,label);button.addEventListener("click",()=>{selectedSavedImage=item;imageFile.value="";$("aiImageFileName").textContent="An zaɓi hoto daga Yours. Zaɓi style sannan ka danna Create image.";gallery.querySelectorAll(".ai-gallery-item").forEach(x=>x.classList.toggle("selected",x===button));});gallery.append(button);
+  });
+ }catch(error){gallery.innerHTML='<p class="ai-image-empty">Ba a iya buɗe hotunan da aka ajiye a wannan browser ba.</p>';}
+}
+function setImageStudioTab(tab){
+ const discover=tab==="discover";$("aiImageDiscoverPanel").hidden=!discover;$("aiImageYoursPanel").hidden=discover;
+ $("aiImageDiscoverTab").classList.toggle("active",discover);$("aiImageYoursTab").classList.toggle("active",!discover);
+ $("aiImageDiscoverTab").setAttribute("aria-selected",String(discover));$("aiImageYoursTab").setAttribute("aria-selected",String(!discover));
+ if(!discover)renderStudioImageGallery();
+}
+$("aiImageDiscoverTab")?.addEventListener("click",()=>setImageStudioTab("discover"));
+$("aiImageYoursTab")?.addEventListener("click",()=>setImageStudioTab("yours"));
 function openImageStudio(){
  imageStudio?.classList.add("open");imageStudio?.setAttribute("aria-hidden","false");
  $("aiMorePanel")?.classList.remove("open");$("aiSidebar")?.classList.remove("open");
@@ -1126,10 +1174,13 @@ $("aiOpenImageStudio")?.addEventListener("click",openImageStudio);
 $("aiSidebarImageStudio")?.addEventListener("click",openImageStudio);
 $("aiImageStudioClose")?.addEventListener("click",closeImageStudio);
 imageStudio?.addEventListener("click",event=>{if(event.target===imageStudio)closeImageStudio();});
-imageFile?.addEventListener("change",()=>{
- const file=imageFile.files?.[0];
+imageFile?.addEventListener("change",async()=>{
+ const file=imageFile.files?.[0];selectedSavedImage=null;
  $("aiImageFileName").textContent=file?file.name+" · "+(file.size/1024/1024).toFixed(2)+" MB":"Ba a zaɓi hoto ba. Idan babu hoto, AI zai ƙirƙiri sabo daga rubutunka.";
  $("aiImageResult").style.display="none";$("aiImageDownload").style.display="none";
+ if(file&&["image/jpeg","image/png","image/webp"].includes(getAIMimeType(file))&&file.size<=5*1024*1024){
+  try{const data=await readImageStudioFile(file);await saveStudioImage("data:"+getAIMimeType(file)+";base64,"+data,"upload",file.name);}catch(error){console.warn("Could not save uploaded image",error);}
+ }
 });
 const nigerianStyleButtons=[...document.querySelectorAll("#aiNigerianStyles .ai-style-option")];
 nigerianStyleButtons.forEach(styleButton=>styleButton.addEventListener("click",()=>{
@@ -1155,12 +1206,15 @@ $("aiImageGenerate")?.addEventListener("click",async()=>{
   const token=await getAIAuthToken();if(!token)throw new Error("Your session expired. Please sign in again.");
   const payload={prompt};
   if(file){payload.imageData=await readImageStudioFile(file);payload.mimeType=getAIMimeType(file);}
+  else if(selectedSavedImage){const parts=selectedSavedImage.image.split(",");payload.imageData=parts[1]||"";payload.mimeType=(parts[0].match(/data:([^;]+)/)||[])[1]||"image/png";}
   const response=await fetch("/api/image",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify(payload)});
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||"Image generation failed.");
   const result=$("aiImageResult"),download=$("aiImageDownload");
   result.src=data.image;result.style.display="block";
   download.href=data.image;download.style.display="inline-block";
+  await saveStudioImage(data.image,"created",prompt);
+  selectedSavedImage=null;
   status.textContent=data.mode==="edit"?"An gyara hotonka cikin nasara.":"An ƙirƙiri sabon hotonka cikin nasara.";
   if(data.imageQuota?.used!==undefined)status.textContent+=" Free image use: "+data.imageQuota.used+"/10.";
   imageFile.value="";
