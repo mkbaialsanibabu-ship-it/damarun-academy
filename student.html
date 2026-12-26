@@ -837,10 +837,7 @@ function attachBuilderArtifact(messageNode,artifact){
  const frame=document.createElement("iframe");frame.title="DAMARUN AI generated website preview";frame.setAttribute("sandbox","allow-scripts");
  const safeCss=String(artifact.css||"").replace(/<\/style/gi,"<\\/style");
  const safeJs=String(artifact.js||"").replace(/<\/script/gi,"<\\/script");
- frame.srcdoc='<!doctype html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+safeCss+'.ai-speak-button{display:inline-flex;align-items:center;margin-top:9px;padding:7px 11px;border:1px solid rgba(214,174,88,.45);border-radius:10px;background:#211b10;color:#f0d18a;font-size:12px;font-weight:700;cursor:pointer}.ai-speak-button:active{transform:scale(.98)}\n</style></head><body>'+artifact.html+'<script>'+safeJs+'<\/script>
-
-
-</body></html>';
+ frame.srcdoc='<!doctype html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+safeCss+'.ai-speak-button{display:inline-flex;align-items:center;margin-top:9px;padding:7px 11px;border:1px solid rgba(214,174,88,.45);border-radius:10px;background:#211b10;color:#f0d18a;font-size:12px;font-weight:700;cursor:pointer}.ai-speak-button:active{transform:scale(.98)}\n</style></head><body>'+artifact.html+'<script>'+safeJs+'<\/script></body></html>';
  const actions=document.createElement("div");actions.className="ai-builder-artifact-actions";
  const download=document.createElement("button");download.type="button";download.textContent="↓ Download website";
  download.addEventListener("click",()=>{const blob=new Blob([frame.srcdoc],{type:"text/html;charset=utf-8"});const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="damarun-ai-website.html";document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);});
