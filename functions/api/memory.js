@@ -1,4 +1,5 @@
-import { authenticateStudent, getPaymentDb } from "../_lib/payments.js";
+import { getPaymentDb } from "../_lib/payments.js";
+import { authenticateAIUser } from "../_lib/guest.js";
 
 function json(data, status = 200) {
   return Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
@@ -16,7 +17,7 @@ async function getMemory(sql, userId) {
 
 export async function onRequestGet({ request, env }) {
   try {
-    const user = await authenticateStudent(request);
+    const user = await authenticateAIUser(request, env);
     return json({ memory: await getMemory(getPaymentDb(env), user.id) });
   } catch (error) {
     const message = error?.message || "Could not load AI memory.";
@@ -26,7 +27,7 @@ export async function onRequestGet({ request, env }) {
 
 export async function onRequestPost({ request, env }) {
   try {
-    const user = await authenticateStudent(request);
+    const user = await authenticateAIUser(request, env);
     const body = await request.json().catch(() => null);
     const messages = Array.isArray(body?.messages) ? body.messages : [];
     const forceMemory = body?.force === true;
@@ -87,7 +88,7 @@ export async function onRequestPost({ request, env }) {
 
 export async function onRequestDelete({ request, env }) {
   try {
-    const user = await authenticateStudent(request);
+    const user = await authenticateAIUser(request, env);
     const sql = getPaymentDb(env);
     await sql`
       DELETE FROM public.ai_conversations
