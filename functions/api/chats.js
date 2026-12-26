@@ -1,4 +1,5 @@
-import { authenticateStudent, getPaymentDb } from "../_lib/payments.js";
+import { getPaymentDb } from "../_lib/payments.js";
+import { authenticateAIUser } from "../_lib/guest.js";
 
 function json(data, status = 200) {
   return Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
@@ -6,7 +7,7 @@ function json(data, status = 200) {
 
 export async function onRequestGet({ request, env }) {
   try {
-    const user = await authenticateStudent(request);
+    const user = await authenticateAIUser(request, env);
     const sql = getPaymentDb(env);
     const rows = await sql`
       SELECT conversation_id AS id, title, messages,
@@ -26,7 +27,7 @@ export async function onRequestGet({ request, env }) {
 
 export async function onRequestPost({ request, env }) {
   try {
-    const user = await authenticateStudent(request);
+    const user = await authenticateAIUser(request, env);
     const body = await request.json().catch(() => null);
     if (!body || !Array.isArray(body.conversations) || body.conversations.length > 30) {
       return json({ error: "Invalid conversation data." }, 400);
@@ -72,7 +73,7 @@ export async function onRequestPost({ request, env }) {
 
 export async function onRequestDelete({ request, env }) {
   try {
-    const user = await authenticateStudent(request);
+    const user = await authenticateAIUser(request, env);
     const body = await request.json().catch(() => ({}));
     const id = String(body.id || "");
     if (!/^chat_[a-zA-Z0-9_-]{1,80}$/.test(id)) return json({ error: "Invalid conversation ID." }, 400);
