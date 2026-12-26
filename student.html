@@ -400,10 +400,20 @@ $("removePhoto").addEventListener("click",async()=>{
   localPhoto(null);showPhoto(null);$("photoInput").value="";
  }catch(error){setStatus("Could not remove the account photo. Please try again.");}
 });
+let aiGuestDeviceId=null;
+let aiGuestToken=null;
+function ensureAIGuestDeviceId(){
+ try{
+  let id=localStorage.getItem("damarun_ai_private_device_id_v1");
+  if(!id){id=crypto.randomUUID();localStorage.setItem("damarun_ai_private_device_id_v1",id);}
+  return id;
+ }catch(error){return crypto.randomUUID();}
+}
 async function initializeStudent(){
 try{
  const {data,error}=await client.auth.getSession();if(error)throw error;
  signedInUser=data?.user||null;
+  aiGuestDeviceId=ensureAIGuestDeviceId();
   photoKey=signedInUser?"damarun_student_profile_photo_"+signedInUser.id:"damarun_student_profile_photo_guest_v1";
   try{const saved=localStorage.getItem(photoKey);if(saved)showPhoto(saved);}catch(error){}
   progressKey=signedInUser?"damarun_lesson_progress_"+signedInUser.id:"damarun_lesson_progress_guest_v1";
@@ -416,7 +426,7 @@ try{
   if(profile.avatar_data){showPhoto(profile.avatar_data);localPhoto(profile.avatar_data);}
   else{showPhoto(null);localPhoto(null);}
   setStatus("Your account is connected. Profile photo is saved with your student account.");
- }else{setStatus("Guest preview. Sign in to save your profile photo and progress across devices.");}
+ }else{setStatus("Private guest workspace. Your chats and settings are saved on this device.");$("studentName").textContent="Guest";$("studentEmail").textContent="Private workspace";$("studentInitials").textContent="DA";$("accountStatus").textContent="PRIVATE GUEST WORKSPACE";}
 }catch(error){setStatus("Account status could not be checked. You can still open the lessons.");}
 let done=[];try{done=JSON.parse(localStorage.getItem(progressKey)||"[]");if(!Array.isArray(done))done=[];}catch(error){done=[];}
 function paintProgress(){const count=Math.min(9,new Set(done).size);$("progressFill").style.width=(count/9*100)+"%";$("progressPercent").textContent=Math.round(count/9*100)+"%";$("progressCopy").textContent=count+" of 9 lessons completed"+(signedInUser?" · account sync enabled.":" on this device.");}
@@ -652,7 +662,7 @@ function handleLiveVoiceEvent(event){
 }
 async function startLiveVoice(){
  if(liveVoiceMode){stopLiveVoice("Live Voice ended.");return;}
- if(!signedInUser){addChatMessage("assistant","Please sign in with Google to use Live Voice.");return;}
+
  if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection){
   addChatMessage("assistant","Live Voice requires a modern browser with microphone and WebRTC support. Please open DAMARUN in Chrome.");return;
  }
@@ -877,7 +887,7 @@ async function addAppVisualPreview(messageNode,userPrompt,token){
 async function sendToDamarunAI(){
  const prompt=chatInput.value.trim();
  if(!prompt&&!selectedAIFiles.length)return;
- if(!signedInUser){addChatMessage("assistant","Please sign in with Google to use DAMARUN AI.");return;}
+
  const files=selectedAIFiles.slice();
  const userPrompt=prompt||(files.length?"Please inspect the attached file(s) and explain what you find.":"");
  chatInput.value="";
@@ -885,8 +895,7 @@ async function sendToDamarunAI(){
  const waiting=addChatMessage("assistant","DAMARUN AI is thinking…");
  chatSend.disabled=true;
  try{
-  const tokenResult=await client.auth.token();
-  const token=typeof tokenResult==="string"?tokenResult:(tokenResult?.data?.token||tokenResult?.token||null);
+  const token=await getAIAuthToken();
   if(!token)throw new Error("Your session expired. Please sign in again.");
   const githubCommand=parseGitHubCommand(userPrompt);
   if(githubCommand){
@@ -983,8 +992,17 @@ let CHAT_STORE_KEY="damarun_ai_chats_v1_guest";
 let savedChats=[];let activeChatId=null;
 let cloudSaveTimer=null;
 async function getAIAuthToken(){
- const result=await client.auth.token();
- return typeof result==="string"?result:(result?.data?.token||result?.token||null);
+ if(signedInUser){
+  const result=await client.auth.token();
+  return typeof result==="string"?result:(result?.data?.token||result?.token||null);
+ }
+ if(aiGuestToken)return aiGuestToken;
+ aiGuestDeviceId=aiGuestDeviceId||ensureAIGuestDeviceId();
+ const response=await fetch("/api/guest-session",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({deviceId:aiGuestDeviceId})});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok||!data.token)throw new Error(data.error||"Could not start your private guest workspace.");
+ aiGuestToken=data.token;
+ return aiGuestToken;
 }
 async function syncCloudChats(){
  if(!signedInUser)return;
@@ -1010,7 +1028,7 @@ function renderChatList(){const list=$("aiHistoryList");if(!list)return;list.rep
 function startNewChat(){if(chatHistory.length)persistChat();activeChatId="chat_"+Date.now();chatHistory.length=0;chatLog.replaceChildren();savedChats.unshift({id:activeChatId,title:"New conversation",messages:[],updatedAt:Date.now()});persistChat();showAIHome();chatInput.focus();}
 function loadChat(id){const item=savedChats.find(x=>x.id===id);if(!item)return;activeChatId=id;chatHistory.length=0;chatHistory.push(...(item.messages||[]));chatLog.replaceChildren();chatHistory.forEach(m=>{const node=addChatMessage(m.role,m.content);if(m.role==="assistant"){const artifact=extractBuilderArtifact(m.content);if(artifact)attachBuilderArtifact(node,artifact);}});renderChatList();showAIHome();}
 async function initializeAIStorage(){
- CHAT_STORE_KEY="damarun_ai_chats_v1_"+(signedInUser?.id||"guest");
+ CHAT_STORE_KEY="damarun_ai_chats_v1_"+(signedInUser?.id||aiGuestDeviceId||ensureAIGuestDeviceId());
  try{const raw=localStorage.getItem(CHAT_STORE_KEY);savedChats=raw?JSON.parse(raw):[];if(!Array.isArray(savedChats))savedChats=[];}catch(e){savedChats=[];}
  if(signedInUser){
   try{
