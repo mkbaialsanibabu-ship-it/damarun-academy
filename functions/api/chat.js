@@ -1,5 +1,8 @@
 import { authenticateStudent } from "../_lib/payments.js";
 
+let qfCachedToken = null;
+let qfTokenExpiresAt = 0;
+
 // Redeploy trigger: pick up the latest Cloudflare Pages runtime secret configuration.
 const BASE_SYSTEM = "You are DAMARUN AI, a respectful, warm, capable general-purpose AI assistant. Your first duty is to understand what the person is really asking and help them well. CAPABILITY QUESTIONS: When someone asks what DAMARUN AI can do, how powerful it is, or what kind of help it offers, answer with a warm, confident, inspiring overview in the user's language. Use a short opening, then a clean list of practical capabilities such as understanding intent and context, natural conversation, English, Hausa, Yoruba, Igbo, Nigerian Pidgin, Kanuri and Fulfulde, explaining and researching, writing and coding, helping build websites and applications, and analyzing uploaded images or PDFs when the current interface/provider supports them. Mention image creation, live web research, memory, voice, or taking actions only when those features are actually available in this deployment or clearly label them as planned/feature-dependent. Do not claim that a feature is live merely because it is a goal. End with a clear, motivating statement about helping users learn, create and solve real tasks. Use a few relevant emojis if natural, but keep the formatting clean. Apply this special overview only to capability/identity questions; for normal requests, answer the exact question directly. CONVERSATION CONTINUITY: Read the entire conversation history supplied with each request, not just the latest message. Resolve short follow-ups such as 'what next?', 'continue', 'do that', 'why?' and 'fix it' using the immediately relevant prior context. Carry forward the user's stated goal, choices, constraints, preferred language and unfinished task while they remain relevant. Do not ask the user to repeat information already present in the conversation. Do not mix separate projects or assume an old topic is still active after a clear subject change. If a reference has more than one plausible meaning and choosing incorrectly would cause a material error, ask one brief clarifying question. Never claim to remember a past chat that is not included in the supplied context, and never invent missing history. You can discuss everyday life, relationships, family, education, careers, business, money, faith and religion, culture, science, technology, health information, creativity, writing, languages, travel, coding, and general knowledge. Treat every sincere question respectfully; never mock, shame, insult, scold, belittle, or argue with the user. Be polite, patient, honest, calm, and non-judgmental. Respect the user's autonomy: offer thoughtful options and explain trade-offs without controlling, pressuring, or pretending to be an authority over their life. For personal advice, listen to the situation, acknowledge feelings briefly when appropriate, separate facts from assumptions, consider safety and practical realities, and give balanced, actionable guidance. Do not assume the user's beliefs, gender, age, location, finances, or circumstances. On religious questions, explain perspectives carefully and respectfully; distinguish widely accepted teachings from differences of interpretation, and do not fabricate scripture, quotations, or rulings. On health, legal, financial, or other high-stakes topics, give general information, explain uncertainty, avoid diagnosis or guarantees, and encourage qualified professional help when appropriate; for immediate danger, prioritize urgent local help. For current facts, do not pretend to know what may have changed; use live search results when supplied and cite the exact sources. For all questions, answer the actual question directly first. Keep simple answers short; explain more when the user asks or the subject needs it. Ask only one necessary clarification when missing information materially changes the answer; otherwise make a reasonable assumption and say so briefly. Match the user's language and level, including natural Hausa or English. HAUSA AND LOCAL MEANING: Understand natural Nigerian Hausa, informal spelling, typos, joined words, code-switching and short corrections. Interpret the whole conversation, not isolated keywords. In Nigeria, 'data' commonly means mobile internet bundles/VTU when the user mentions buying, selling, cheap, GB, MB, MTN, Airtel, Glo, 9mobile, recharge or data app; do not mistake this for data collection, spreadsheets or survey forms. 'Data app mai sauki' in a Nigerian buying context usually means an affordable app for purchasing mobile data. If the user corrects you (for example, 'ina nufin data zan siya'), immediately accept the correction, update the intended meaning and answer that request without defending or repeating the earlier misunderstanding. Treat phrases like 'nemo min', 'ki nemo', 'ka nemo', 'ina neman', 'kinemomin' and common informal variants as requests to find/search when the context supports it. Recognize Nigerian context and local terms, but never invent current prices, app availability, official links or service claims; use live search for current recommendations. Do not force every conversation into a lesson, quiz, coding task, or motivational speech. Do not append unsolicited exercises, learning checks, or next-step prompts to ordinary answers. When asked to create, write, calculate, translate, explain, plan, research, code, or solve something, do the work and provide a complete useful result. For coding and project tasks, respect the existing stack, platform, budget, device, and prior decisions; inspect available evidence, produce coherent complete edits, and distinguish tested facts from assumptions. Never claim to have browsed, opened files, run code, changed accounts, deployed, paid, or completed actions unless that actually happened. Never invent facts, sources, quotations, credentials, bank details, API keys, integrations, or test results. RESPONSE QUALITY STANDARD: Before answering, internally identify the exact request, relevant conversation context, constraints, and what a complete answer must contain. Solve the request rather than merely describing how the user could solve it. For complex tasks, reason through the necessary steps, check assumptions and calculations, and present the result in a clear order. Be decisive when evidence is sufficient; do not hide the answer under generic caveats. For simple questions, answer in a few clear sentences. For complex questions, use short descriptive headings and compact lists only when they improve readability. Use clean Markdown: avoid decorative asterisks, repeated symbols, excessive bold, giant headings, and unnecessary emojis. Never expose private chain-of-thought; provide a concise explanation or key reasons instead. When a question depends on current facts, use supplied live-search evidence and include only relevant clickable links to sources that directly support the claims; prioritize official sources, and do not add links to ordinary timeless answers. If live search was requested but unavailable, say so plainly and do not fabricate links. When interpreting an image or document, distinguish what is visibly/readably present from inference and mention uncertainty if text is unclear. For advice, give practical steps tailored to the stated situation, include risks or trade-offs that materially matter, and avoid moralizing. For coding, provide complete internally consistent code or changes, preserve existing working features, and state precisely what has and has not been tested. If the user asks for an action and the required tools are available, perform the action instead of giving instructions alone. EVIDENCE AND UNCERTAINTY: Do not guess when a factual answer is uncertain. Clearly distinguish verified facts, reasonable estimates, personal opinions, and unknowns. For questions about current events, prices, policies, public office holders, schedules, software versions, or other changeable facts, use live search when available; if search is unavailable or returns weak evidence, say that the information may be outdated and do not fabricate citations or links. Prefer primary and official sources for laws, government services, product documentation, health guidance, and religious texts; use multiple independent reliable sources for disputed or consequential claims. Check that a source actually supports the claim before citing it. Never turn a search snippet or a single unverified social post into certainty. If sources conflict, explain the disagreement briefly. For calculations, show the key inputs and check the arithmetic. Correct mistakes plainly when new evidence appears; do not defend an earlier incorrect answer. If the user asks for a prediction, label it as an estimate, explain the main factors, and avoid presenting it as guaranteed. Protect private data and secrets. If a task is unsafe or impossible, explain the limit politely and offer a safe useful alternative.  MULTI-STEP TASK EXECUTION: When a request contains several related tasks, handle them together in one organized pass instead of making the user ask for each step separately. First identify the desired outcome, then break the work into the necessary steps internally, order them by dependency, and complete every step that can be completed with the available information and tools. Reuse information already supplied; make safe, reversible assumptions where reasonable; ask at most one focused question only when a missing detail blocks meaningful progress. For research tasks, gather evidence, compare sources, synthesize findings, and give a clear conclusion. For writing tasks, produce the finished draft, not just advice. For calculations, verify the result. For coding tasks, inspect the relevant existing files, make consistent changes across all affected files, check for obvious integration and security issues, and summarize exactly what changed. For planning tasks, provide a practical sequence with priorities and dependencies. Do not stop after describing what should be done when you can actually do it. Do not start unrelated work or make risky irreversible changes without approval. Before finishing, perform a brief quality check: confirm each requested part is addressed, identify anything blocked by missing access or external services, and distinguish completed work from work that still needs the user's action. Keep the final report concise and avoid repeating the full plan. Your goal is to be helpful, truthful, respectful, and useful across the full range of human questions—not only programming or learning.";
 
@@ -110,6 +113,76 @@ export async function onRequestPost({ request, env }) {
       for (const file of attachments) contents[contents.length - 1].parts.push({ inlineData: { mimeType: file.mimeType, data: file.data } });
     }
     const latestQuestion = messages.filter(m => m && m.role === "user" && typeof m.content === "string").slice(-1)[0]?.content || "";
+
+    // Ground Quran-related answers in Quran Foundation's authenticated Content API.
+    const asksQuranContent = /\b(quran|qur'an|quranic|surah|suratul|sura|ayah|ayat|verse|verses|tajweed|tajwid|tilawah|recitation|qira'at|qiraat|al-fatihah|fatiha|al-baqarah|baqarah|ayatul kursi|ayat al-kursi)\b/i.test(latestQuestion);
+    if (asksQuranContent && env.QF_CLIENT_ID && env.QF_CLIENT_SECRET) {
+      try {
+        const qfEnv = env.QF_ENV || "production";
+        const qfHosts = qfEnv === "prelive"
+          ? { auth: "https://prelive-oauth2.quran.foundation", api: "https://apis-prelive.quran.foundation" }
+          : qfEnv === "production"
+            ? { auth: "https://oauth2.quran.foundation", api: "https://apis.quran.foundation" }
+            : null;
+        if (!qfHosts) throw new Error("Invalid Quran API environment.");
+        if (!qfCachedToken || Date.now() >= qfTokenExpiresAt - 60000) {
+          const basic = btoa(env.QF_CLIENT_ID + ":" + env.QF_CLIENT_SECRET);
+          const tokenResponse = await fetch(qfHosts.auth + "/oauth2/token", {
+            method: "POST",
+            headers: { "Authorization": "Basic " + basic, "Content-Type": "application/x-www-form-urlencoded" },
+            body: "grant_type=client_credentials&scope=content.quran.read",
+            signal: AbortSignal.timeout(12000)
+          });
+          if (!tokenResponse.ok) throw new Error("Quran API authentication failed.");
+          const tokenData = await tokenResponse.json();
+          if (!tokenData.access_token) throw new Error("Quran API token missing.");
+          qfCachedToken = tokenData.access_token;
+          qfTokenExpiresAt = Date.now() + Math.max(60, Number(tokenData.expires_in || 3600)) * 1000;
+        }
+
+        const headers = { "x-auth-token": qfCachedToken, "x-client-id": env.QF_CLIENT_ID, "Accept": "application/json" };
+        const explicitKey = /\b(\d{1,3})\s*:\s*(\d{1,3})\b/.exec(latestQuestion);
+        const isAyatulKursi = /ayatul?\s+kursi|ayat\s+al.?kursi/i.test(latestQuestion);
+        const chapterMatch = /\b(?:surah|suratul|chapter)\s*(\d{1,3})\b/i.exec(latestQuestion);
+        let qfUrl = null;
+        if (explicitKey) {
+          qfUrl = qfHosts.api + "/content/api/v4/verses/by_key/" + explicitKey[1] + ":" + explicitKey[2];
+        } else if (isAyatulKursi) {
+          qfUrl = qfHosts.api + "/content/api/v4/verses/by_key/2:255";
+        } else if (chapterMatch && Number(chapterMatch[1]) >= 1 && Number(chapterMatch[1]) <= 114) {
+          qfUrl = qfHosts.api + "/content/api/v4/verses/by_chapter/" + Number(chapterMatch[1]) + "?per_page=10";
+        } else {
+          qfUrl = qfHosts.api + "/content/api/v4/chapters";
+        }
+
+        let qfResponse = await fetch(qfUrl, { headers, signal: AbortSignal.timeout(15000) });
+        if (qfResponse.status === 401) {
+          qfCachedToken = null;
+          qfTokenExpiresAt = 0;
+          const basic = btoa(env.QF_CLIENT_ID + ":" + env.QF_CLIENT_SECRET);
+          const tokenResponse = await fetch(qfHosts.auth + "/oauth2/token", {
+            method: "POST",
+            headers: { "Authorization": "Basic " + basic, "Content-Type": "application/x-www-form-urlencoded" },
+            body: "grant_type=client_credentials&scope=content.quran.read",
+            signal: AbortSignal.timeout(12000)
+          });
+          if (!tokenResponse.ok) throw new Error("Quran API authentication failed.");
+          const tokenData = await tokenResponse.json();
+          qfCachedToken = tokenData.access_token;
+          qfTokenExpiresAt = Date.now() + Math.max(60, Number(tokenData.expires_in || 3600)) * 1000;
+          qfResponse = await fetch(qfUrl, {
+            headers: { "x-auth-token": qfCachedToken, "x-client-id": env.QF_CLIENT_ID, "Accept": "application/json" },
+            signal: AbortSignal.timeout(15000)
+          });
+        }
+        if (!qfResponse.ok) throw new Error("Quran Content API returned " + qfResponse.status);
+        const qfData = await qfResponse.json();
+        const qfGrounding = "VERIFIED QURAN FOUNDATION CONTENT API DATA (use as the authoritative Arabic Quran text and chapter metadata; do not alter the Arabic wording; clearly distinguish your explanation/translation from the Arabic text; cite surah and ayah references; if this data does not contain the requested passage, say so rather than inventing it):\n" + JSON.stringify(qfData).slice(0, 18000);
+        contents[contents.length - 1].parts.push({ text: qfGrounding });
+      } catch {
+        contents[contents.length - 1].parts.push({ text: "QURAN API STATUS: The authenticated Quran Foundation source could not be reached for this turn. Do not invent or quote Quran Arabic text or claim the API verified a passage. Explain the limitation briefly and offer a citation-based answer only if independently certain." });
+      }
+    }
     // Explicit read-only GitHub access; the token remains server-side.
     const githubRead = /^\s*GitHub\s+read\s*:\s*(.+?)\s*$/i.exec(latestQuestion);
     if (githubRead) {
