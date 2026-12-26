@@ -552,10 +552,14 @@ function addAIMessageActions(node){
  const make=(label,glyph,kind)=>{const b=document.createElement("button");b.type="button";b.className="ai-action-button";b.dataset.aiAction=kind;b.setAttribute("aria-label",label);b.title=label;b.textContent=glyph;return b;};
  const copy=make("Copy answer","▢","copy");copy.dataset.aiCopyAnswer="true";
  actions.append(copy,make("Good response","👍","like"),make("Bad response","👎","dislike"),make("Read aloud","◖))","speak"),make("Share answer","↗","share"),make("More options","⋮","more"));
+ const sourceLinks=[...node.querySelectorAll("a[href]")];
+ if(sourceLinks.length){const sources=make("Sources","Sources","sources");sources.classList.add("ai-sources-button");actions.append(sources);}
  const menu=document.createElement("div");menu.className="ai-answer-more";menu.hidden=true;
+ const sourceMenu=document.createElement("div");sourceMenu.className="ai-answer-sources";sourceMenu.hidden=true;
+ sourceLinks.forEach(link=>{const item=document.createElement("a");item.href=link.href;item.target="_blank";item.rel="noopener noreferrer";item.textContent=link.textContent.trim()||link.href;sourceMenu.append(item);});
  const copyItem=document.createElement("button");copyItem.type="button";copyItem.textContent="Copy answer";copyItem.dataset.aiCopyAnswer="true";
  const selectItem=document.createElement("button");selectItem.type="button";selectItem.textContent="Select answer";selectItem.dataset.aiSelectAnswer="true";
- menu.append(copyItem,selectItem);node.append(actions,menu);
+ menu.append(copyItem,selectItem);node.append(actions,menu);if(sourceLinks.length)node.append(sourceMenu);
 }
 async function copyAIText(text,button){
  try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(text);else{const area=document.createElement("textarea");area.value=text;area.style.position="fixed";area.style.opacity="0";document.body.append(area);area.select();const copied=document.execCommand("copy");area.remove();if(!copied)throw new Error("Copy unavailable");}
@@ -573,6 +577,7 @@ chatLog.addEventListener("click",event=>{
  if(kind==="like"||kind==="dislike"){const other=message.querySelector('[data-ai-action="'+(kind==="like"?"dislike":"like")+'"]');other?.classList.remove("selected");action.classList.toggle("selected");action.setAttribute("aria-pressed",action.classList.contains("selected")?"true":"false");}
  else if(kind==="share"){const text=cleanText();if(navigator.share)navigator.share({text}).catch(()=>{});else copyAIText(text,action);}
  else if(kind==="more"){const menu=message.querySelector(".ai-answer-more");if(menu)menu.hidden=!menu.hidden;}
+ else if(kind==="sources"){const panel=message.querySelector(".ai-answer-sources");if(panel)panel.hidden=!panel.hidden;}
  else if(kind==="speak"){
   const text=action.dataset.aiSpeechText||cleanText();
   if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){action.title="Voice unavailable";return;}
@@ -590,7 +595,7 @@ chatLog.addEventListener("click",event=>{
 (function addAIAnswerToolbarStyles(){
  if(document.getElementById("aiAnswerToolbarStyles"))return;
  const style=document.createElement("style");style.id="aiAnswerToolbarStyles";
- style.textContent=".ai-message-actions{display:flex;align-items:center;justify-content:flex-start;gap:9px;margin-top:18px;flex-wrap:wrap}.ai-message-actions .ai-action-button{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:34px;padding:0 7px;border:0;border-radius:8px;background:transparent;color:#aaa;font:600 18px 'DM Sans';cursor:pointer}.ai-message-actions .ai-action-button:hover,.ai-message-actions .ai-action-button.selected{background:#292929;color:#fff}.ai-message-actions .ai-action-button[data-ai-action='copy']{font-size:21px}.ai-answer-more{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px}.ai-answer-more[hidden]{display:none}.ai-answer-more button{padding:8px 11px;border:1px solid #444;border-radius:8px;background:#222;color:#eee;font-size:11px}";
+ style.textContent=".ai-message-actions{display:flex;align-items:center;justify-content:flex-start;gap:9px;margin-top:18px;flex-wrap:wrap}.ai-message-actions .ai-action-button{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:34px;padding:0 7px;border:0;border-radius:8px;background:transparent;color:#aaa;font:600 18px 'DM Sans';cursor:pointer}.ai-message-actions .ai-action-button:hover,.ai-message-actions .ai-action-button.selected{background:#292929;color:#fff}.ai-message-actions .ai-action-button[data-ai-action='copy']{font-size:21px}.ai-answer-more{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px}.ai-answer-more[hidden]{display:none}.ai-answer-more button{padding:8px 11px;border:1px solid #444;border-radius:8px;background:#222;color:#eee;font-size:11px}.ai-answer-sources{display:grid;gap:7px;margin-top:8px}.ai-answer-sources[hidden]{display:none}.ai-answer-sources a{color:#aaa;font-size:11px;text-decoration:underline;overflow-wrap:anywhere}.ai-sources-button{font-size:11px!important;min-width:auto!important}";
  document.head.append(style);
 })();
 function setAIMessageText(node,value){node.innerHTML=renderAIFormattedText(value);}
