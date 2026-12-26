@@ -39,7 +39,7 @@ export async function onRequestPost({ request, env }) {
       premiumActive = Array.isArray(entitlementRows) && entitlementRows[0]?.premium_active === true;
     }
     const key = env.GEMINI_API_KEY;
-    if (!key && !env.GROQ_API_KEY && !env.OPENROUTER_API_KEY && !env.SAMBANOVA_API_KEY) return Response.json({ error: "No AI provider is configured. Please configure at least one AI provider key." }, { status: 503 });
+    if (!key && !env.AI && !env.GROQ_API_KEY && !env.OPENROUTER_API_KEY && !env.SAMBANOVA_API_KEY) return Response.json({ error: "No AI provider is configured. Please configure at least one AI provider key." }, { status: 503 });
     let body;
     try { body = await request.json(); } catch { return Response.json({ error: "Invalid JSON request." }, { status: 400 }); }
     const messages = Array.isArray(body.messages) ? body.messages : [];
@@ -236,6 +236,36 @@ export async function onRequestPost({ request, env }) {
         });
       } catch { return null; }
     };
+
+    // Meta Llama runs through the existing Cloudflare Workers AI binding.
+    // Keep Gemini as the primary multimodal engine; use Llama as a text fallback.
+    const makeWorkersAIResponse = async () => {
+      if (!env.AI || attachments.length) return null;
+      try {
+        const llamaMessages = [
+          { role: "system", content: systemInstruction },
+          ...contents.map(message => ({
+            role: message.role === "model" ? "assistant" : "user",
+            content: message.parts.map(part => part.text || "").join("\\n")
+          }))
+        ];
+        const result = await env.AI.run("@cf/meta/llama-4-scout-17b-16e-instruct", {
+          messages: llamaMessages,
+          max_tokens: (isCodeFix || isCodeExplanation || isCodeReview || isDeepReasoning) ? 3500 : 1200,
+          temperature: 0.4
+        });
+        const reply = typeof result === "string" ? result : (result?.response || result?.result?.response || "");
+        if (typeof reply !== "string" || !reply.trim()) return null;
+        const event = "data: " + JSON.stringify({
+          candidates: [{ content: { role: "model", parts: [{ text: reply }] } }]
+        }) + "\\n\\ndata: [DONE]\\n\\n";
+        return new Response(event, {
+          headers: { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-cache, no-transform" }
+        });
+      } catch {
+        return null;
+      }
+    };
     const makeGroqStream = async () => {
       try {
         const groqMessages = [
@@ -347,6 +377,11 @@ export async function onRequestPost({ request, env }) {
     if ((!upstream || !upstream.ok || !upstream.body) && !attachments.length && env.SAMBANOVA_API_KEY) {
       upstream = await makeSambaNovaStream();
       provider = upstream?.ok ? "sambanova" : "";
+    }
+    // Meta Llama is the final text-only fallback; Gemini remains primary for files/images.
+    if ((!upstream || !upstream.ok || !upstream.body) && !attachments.length && env.AI) {
+      upstream = await makeWorkersAIResponse();
+      provider = upstream?.ok ? "llama" : "";
     }
     if (!upstream || !upstream.ok || !upstream.body) {
       const status = upstream?.status || 503;
