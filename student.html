@@ -277,6 +277,34 @@ body{font-family:"DM Sans",Arial,sans-serif;text-rendering:optimizeLegibility}
 }
 </style>
 
+<style id="damarunLiveVoiceScreenStyles">
+#damarunLiveVoiceScreen{display:none;position:fixed;inset:0;z-index:99999;overflow:hidden;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(ellipse at 50% 45%,#18243a 0%,#080d19 48%,#03050a 100%);color:#f5f7ff;font-family:inherit}
+#damarunLiveVoiceScreen.open{display:flex;animation:damarunVoiceFade .35s ease both}
+#damarunLiveVoiceScreen .voice-stars{position:absolute;inset:0;opacity:.55;background-image:radial-gradient(2px 2px at 15% 20%,#b9dcff 50%,transparent 60%),radial-gradient(1px 1px at 78% 18%,#fff 50%,transparent 60%),radial-gradient(2px 2px at 82% 72%,#8acbff 50%,transparent 60%),radial-gradient(1px 1px at 22% 78%,#fff 50%,transparent 60%);background-size:190px 190px;animation:damarunStars 9s linear infinite}
+#damarunLiveVoiceScreen .voice-energy{position:relative;width:min(72vw,290px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;margin-bottom:34px}
+#damarunLiveVoiceScreen .voice-energy:before,#damarunLiveVoiceScreen .voice-energy:after{content:"";position:absolute;inset:4%;border-radius:50%;border:1px solid #65baff88;box-shadow:0 0 28px #269dff55,inset 0 0 32px #269dff33;animation:damarunPulse 2.4s ease-in-out infinite}
+#damarunLiveVoiceScreen .voice-energy:after{inset:-8%;border-color:#b8e8ff55;animation-delay:.8s;animation-duration:3s}
+#damarunLiveVoiceScreen .voice-core{width:54%;height:54%;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 25%,#b7e8ff,#277ed5 38%,#101d43 72%);box-shadow:0 0 35px #279fff,0 0 90px #1469d988;position:relative;overflow:hidden}
+#damarunLiveVoiceScreen .voice-core:before{content:"";position:absolute;inset:-50%;background:conic-gradient(transparent,#d8f5ff,transparent 35%,#6ec8ff,transparent 65%);animation:damarunSpin 2.2s linear infinite}
+#damarunLiveVoiceScreen .voice-core:after{content:"D";position:absolute;inset:4px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 25%,#4c9fe9,#0b1733 75%);font-size:clamp(42px,12vw,72px);font-weight:900;color:#eaf8ff;text-shadow:0 0 22px #74caff}
+#damarunLiveVoiceScreen .voice-bolts{position:absolute;inset:-18%;pointer-events:none;filter:drop-shadow(0 0 9px #62c9ff)}
+#damarunLiveVoiceScreen .voice-bolts i{position:absolute;width:3px;height:46%;left:50%;top:0;transform-origin:50% 100%;background:linear-gradient(transparent,#e7f8ff,#45b8ff,transparent);opacity:.8;animation:damarunBolt 1.1s steps(2,end) infinite}
+#damarunLiveVoiceScreen .voice-bolts i:nth-child(2){transform:rotate(65deg);animation-delay:.17s;height:38%}
+#damarunLiveVoiceScreen .voice-bolts i:nth-child(3){transform:rotate(130deg);animation-delay:.39s;height:44%}
+#damarunLiveVoiceScreen .voice-bolts i:nth-child(4){transform:rotate(205deg);animation-delay:.56s;height:37%}
+#damarunLiveVoiceScreen .voice-bolts i:nth-child(5){transform:rotate(275deg);animation-delay:.28s;height:48%}
+#damarunLiveVoiceScreen .voice-title{font-size:clamp(20px,5vw,27px);font-weight:850;letter-spacing:.04em;margin:0 0 9px;text-align:center}
+#damarunLiveVoiceScreen .voice-subtitle{font-size:13px;color:#a9c9e8;text-align:center;min-height:22px;margin:0 20px 34px}
+#damarunLiveVoiceScreen .voice-cancel{width:64px;height:64px;border-radius:50%;border:1px solid #9fcfff88;background:linear-gradient(145deg,#1c3e67,#10233e);color:#fff;font-size:29px;box-shadow:0 0 25px #228ee766;display:grid;place-items:center;cursor:pointer}
+#damarunLiveVoiceScreen .voice-cancel:active{transform:scale(.94)}
+#damarunLiveVoiceScreen .voice-cancel-label{font-size:10px;color:#8ea9c5;letter-spacing:.14em;margin-top:10px}
+@keyframes damarunPulse{0%,100%{transform:scale(.92);opacity:.45}50%{transform:scale(1.08);opacity:1}}
+@keyframes damarunSpin{to{transform:rotate(360deg)}}
+@keyframes damarunBolt{0%,100%{opacity:.12}40%{opacity:1}55%{opacity:.2}70%{opacity:.9}}
+@keyframes damarunStars{to{background-position:190px 190px}}
+@keyframes damarunVoiceFade{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#damarunLiveVoiceScreen *{animation:none!important}}
+</style>
 </head>
 <body>
 <div class="announcement"><span class="live-dot"></span>YOUR PERSONAL LEARNING SPACE</div>
@@ -308,6 +336,11 @@ body{font-family:"DM Sans",Arial,sans-serif;text-rendering:optimizeLegibility}
   <div class="ai-attachment-list" id="aiAttachmentList" aria-live="polite"></div><input id="aiFileInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf" multiple hidden><div class="ai-chat-box"><textarea id="aiChatInput" placeholder="Message DAMARUN AI" rows="2"></textarea><div class="ai-chat-actions"><button class="ai-round-action" id="aiPlusButton" type="button" aria-label="Attach images or PDF" style="width:38px;height:38px">＋</button><small>Free: 10 images / 24h · Premium: unlimited</small><button class="ai-mic-button" id="aiVoiceButton" type="button" aria-label="Start voice input" title="Speak your message"><span class="ai-mic-icon" aria-hidden="true">🎙</span><span class="ai-voice-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button><button class="ai-live-voice" id="aiLiveVoiceButton" type="button" aria-label="Start live voice conversation" title="Live voice conversation">◉ Live</button><button class="ai-chat-send" id="aiChatSend" type="button">Send</button></div></div>
  </div>
  <div class="ai-tools-view" id="aiToolsView"></div>
+<div id="damarunLiveVoiceScreen" role="dialog" aria-modal="true" aria-label="DAMARUN Live Voice">
+ <div class="voice-stars"></div><div class="voice-energy"><div class="voice-bolts"><i></i><i></i><i></i><i></i><i></i></div><div class="voice-core"></div></div>
+ <h2 class="voice-title">DAMARUN LIVE VOICE</h2><p class="voice-subtitle" id="damarunVoiceScreenStatus">Connecting to your voice assistant…</p>
+ <button class="voice-cancel" id="damarunVoiceCancel" type="button" aria-label="End voice conversation" title="End voice conversation">←</button><span class="voice-cancel-label">END CONVERSATION</span>
+</div>
 <div id="aiImageStudio" class="ai-image-modal" aria-hidden="true">
  <style>
  .ai-image-modal{display:none;position:fixed;inset:0;z-index:100;background:#000c;align-items:center;justify-content:center;padding:14px}
@@ -726,6 +759,7 @@ let liveVoiceAudio=null;
 let liveVoiceCaptions={};
 function stopLiveVoice(message){
  liveVoiceMode=false;
+ $("damarunLiveVoiceScreen")?.classList.remove("open");
  try{liveVoiceEvents?.close();}catch{}
  liveVoiceEvents=null;
  try{liveVoicePeer?.close();}catch{}
@@ -754,8 +788,8 @@ function handleLiveVoiceEvent(event){
   return;
  }
  if(event.event_type==="interaction.status_update"){
-  if(event.status==="in_progress")setStatus("DAMARUN is speaking with you live…");
-  else if(event.status==="idle")setStatus("Live Voice is listening…");
+  if(event.status==="in_progress"){setStatus("DAMARUN is speaking with you live…");const label=$("damarunVoiceScreenStatus");if(label)label.textContent="DAMARUN is speaking…";}
+  else if(event.status==="idle"){setStatus("Live Voice is listening…");const label=$("damarunVoiceScreenStatus");if(label)label.textContent="I’m listening — speak naturally…";}
   else if(event.status==="failed")stopLiveVoice("Live Voice session failed.");
  }
  if(event.event_type==="output.interrupted")setStatus("You interrupted DAMARUN. Listening…");
@@ -780,6 +814,8 @@ async function startLiveVoice(){
   addChatMessage("assistant","Live Voice requires a modern browser with microphone and WebRTC support. Please open DAMARUN in Chrome.");return;
  }
  const button=$("aiLiveVoiceButton");
+ $("damarunLiveVoiceScreen")?.classList.add("open");
+ const screenStatus=$("damarunVoiceScreenStatus");if(screenStatus)screenStatus.textContent="Connecting to your voice assistant…";
  button.disabled=true;
  button.textContent="Connecting…";
  try{
@@ -820,6 +856,7 @@ async function startLiveVoice(){
   if(!signal.ok||!answer.answer_sdp)throw new Error(answer.error?.message||answer.error||"Gemini Live could not establish the audio connection. Check Live API access and billing on the Gemini key.");
   await peer.setRemoteDescription({type:"answer",sdp:answer.answer_sdp});
   liveVoiceMode=true;
+  const screenStatus=$("damarunVoiceScreenStatus");if(screenStatus)screenStatus.textContent="Connected — speak naturally. Tap the arrow when you are done.";
   button.classList.add("active");button.textContent="■ Stop";button.title="Stop Live Voice";button.setAttribute("aria-label","Stop Live Voice");
   setStatus("Connecting to DAMARUN Live Voice…");
  }catch(error){
@@ -830,6 +867,7 @@ async function startLiveVoice(){
  }
 }
 $("aiLiveVoiceButton").addEventListener("click",startLiveVoice);
+$("damarunVoiceCancel")?.addEventListener("click",()=>stopLiveVoice("Live Voice ended."));
 window.addEventListener("pagehide",()=>stopLiveVoice());
 $("aiVoiceButton").addEventListener("click",()=>{
  if(activeVoiceRecognition){activeVoiceRecognition.stop();return;}
