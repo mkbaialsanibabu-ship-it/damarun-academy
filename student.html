@@ -165,6 +165,7 @@ body{background:#000!important;color:#f5f5f5!important}
 </style>
 <style id="aiVoiceInputStyles">
 .ai-chat-actions{justify-content:flex-end}
+.ai-live-voice{height:38px;padding:0 11px;flex:0 0 auto;border:1px solid #b8954f;border-radius:20px;background:#211b10;color:#f0d18a;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}.ai-live-voice.active{background:#e2bd70;color:#17130b;box-shadow:0 0 0 4px rgba(226,189,112,.16)}.ai-live-voice:disabled{opacity:.5;cursor:not-allowed}
 .ai-mic-button{width:40px;height:40px;flex:0 0 40px;border:1px solid #555;border-radius:50%;background:#303030;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
 .ai-mic-button .ai-mic-icon{font-size:17px;line-height:1}
 .ai-mic-button .ai-voice-bars{display:none;align-items:center;justify-content:center;gap:2px;height:20px}
@@ -210,7 +211,7 @@ body{background:#000!important;color:#f5f5f5!important}
  <div class="ai-chat-wrap" id="aiChatWrap">
   <div class="ai-welcome"><div class="ai-orb">D</div><h1>What shall we <em>build today?</em></h1><p>One assistant for learning, planning, coding guidance and creating digital projects. Tell DAMARUN AI what you want to achieve.</p></div>
   <div class="ai-chat-history" id="aiChatHistory" aria-live="polite"></div>
-  <div class="ai-attachment-list" id="aiAttachmentList" aria-live="polite"></div><input id="aiFileInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf" multiple hidden><div class="ai-chat-box"><textarea id="aiChatInput" placeholder="Message DAMARUN AI" rows="2"></textarea><div class="ai-chat-actions"><button class="ai-round-action" id="aiPlusButton" type="button" aria-label="Attach images or PDF" style="width:38px;height:38px">＋</button><small>Free: 10 images / 24h · Premium: unlimited</small><button class="ai-mic-button" id="aiVoiceButton" type="button" aria-label="Start voice input" title="Speak your message"><span class="ai-mic-icon" aria-hidden="true">🎙</span><span class="ai-voice-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button><button class="ai-chat-send" id="aiChatSend" type="button">Send</button></div></div>
+  <div class="ai-attachment-list" id="aiAttachmentList" aria-live="polite"></div><input id="aiFileInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf" multiple hidden><div class="ai-chat-box"><textarea id="aiChatInput" placeholder="Message DAMARUN AI" rows="2"></textarea><div class="ai-chat-actions"><button class="ai-round-action" id="aiPlusButton" type="button" aria-label="Attach images or PDF" style="width:38px;height:38px">＋</button><small>Free: 10 images / 24h · Premium: unlimited</small><button class="ai-mic-button" id="aiVoiceButton" type="button" aria-label="Start voice input" title="Speak your message"><span class="ai-mic-icon" aria-hidden="true">🎙</span><span class="ai-voice-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button><button class="ai-live-voice" id="aiLiveVoiceButton" type="button" aria-label="Start live voice conversation" title="Live voice conversation">◉ Live</button><button class="ai-chat-send" id="aiChatSend" type="button">Send</button></div></div>
  </div>
  <div class="ai-tools-view" id="aiToolsView"></div>
 <div id="aiImageStudio" class="ai-image-modal" aria-hidden="true">
@@ -594,6 +595,60 @@ $("aiMenuToggle").addEventListener("click",toggleAISidebar); $("aiSidebarClose")
 $("navMenu").addEventListener("click",toggleAISidebar);
 $("navHome").addEventListener("click",()=>{$("aiMain").classList.remove("tools-mode");$("aiToolsView").classList.remove("open");$("legacyDashboard").style.display="none";$("aiSidebar").classList.remove("open");});
 let activeVoiceRecognition=null;
+let liveVoiceMode=false;
+let liveVoiceRecognition=null;
+function stopLiveVoice(){
+ liveVoiceMode=false;
+ try{liveVoiceRecognition?.stop();}catch{}
+ liveVoiceRecognition=null;
+ try{window.speechSynthesis?.cancel();}catch{}
+ const button=$("aiLiveVoiceButton");
+ button?.classList.remove("active");
+ if(button){button.textContent="◉ Live";button.title="Start live voice conversation";button.setAttribute("aria-label","Start live voice conversation");}
+}
+function speakLiveVoice(text){
+ if(!liveVoiceMode)return;
+ if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){stopLiveVoice();addChatMessage("assistant","Voice playback is not supported by this browser.");return;}
+ const utterance=new SpeechSynthesisUtterance(String(text||""));
+ utterance.lang=window.DAMARUN_LANGUAGE?.get?.()==="ha"?"ha-NG":"en-US";
+ utterance.rate=0.96;
+ utterance.onend=()=>{if(liveVoiceMode)setTimeout(startLiveVoiceListening,350);};
+ utterance.onerror=()=>{if(liveVoiceMode)setTimeout(startLiveVoiceListening,500);};
+ window.speechSynthesis.cancel();
+ window.speechSynthesis.speak(utterance);
+}
+function startLiveVoiceListening(){
+ if(!liveVoiceMode||liveVoiceRecognition)return;
+ const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Recognition){stopLiveVoice();addChatMessage("assistant","Live voice needs a browser with speech recognition. Please open DAMARUN in Chrome.");return;}
+ const recognition=new Recognition();
+ liveVoiceRecognition=recognition;
+ let transcript="";
+ recognition.lang=window.DAMARUN_LANGUAGE?.get?.()==="ha"?"ha-NG":"en-US";
+ recognition.continuous=false;
+ recognition.interimResults=false;
+ recognition.onresult=event=>{transcript=Array.from(event.results||[]).map(result=>result[0]?.transcript||"").join(" ").trim();};
+ recognition.onerror=event=>{
+  if(event.error==="not-allowed"||event.error==="service-not-allowed"){stopLiveVoice();addChatMessage("assistant","Please allow microphone access in your browser, then start Live Voice again.");}
+ };
+ recognition.onend=()=>{
+  if(liveVoiceRecognition===recognition)liveVoiceRecognition=null;
+  if(!liveVoiceMode)return;
+  if(transcript){chatInput.value=transcript;sendToDamarunAI();}
+  else setTimeout(startLiveVoiceListening,450);
+ };
+ try{recognition.start();}catch(error){liveVoiceRecognition=null;stopLiveVoice();addChatMessage("assistant","Could not start the microphone. Please try again.");}
+}
+$("aiLiveVoiceButton").addEventListener("click",()=>{
+ if(liveVoiceMode){stopLiveVoice();return;}
+ if(!signedInUser){addChatMessage("assistant","Please sign in with Google to start a voice conversation.");return;}
+ const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Recognition||!window.speechSynthesis){addChatMessage("assistant","Live Voice is not supported in this browser. Please use Chrome on Android.");return;}
+ liveVoiceMode=true;
+ const button=$("aiLiveVoiceButton");
+ button.classList.add("active");button.textContent="■ Stop";button.title="Stop live voice conversation";button.setAttribute("aria-label","Stop live voice conversation");
+ startLiveVoiceListening();
+});
 $("aiVoiceButton").addEventListener("click",()=>{
  if(activeVoiceRecognition){activeVoiceRecognition.stop();return;}
  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -835,6 +890,7 @@ async function sendToDamarunAI(){
   }
   const reply=streamedReply.trim()||"DAMARUN AI returned an empty response.";
   setAIMessageText(waiting,reply);
+  if(liveVoiceMode)speakLiveVoice(reply);
   addVoiceOutput(waiting,reply);
   addAIMessageActions(waiting);
   if(isMobileAppRequest&&!files.length)await addAppVisualPreview(waiting,userPrompt,token);
@@ -853,6 +909,7 @@ async function sendToDamarunAI(){
   if(chatItem&&chatItem.title==="New conversation")chatItem.title=userPrompt.slice(0,42)||files[0]?.name||"File analysis";
   persistChat();nextAITask="chat";
  }catch(error){
+  if(liveVoiceMode)stopLiveVoice();
   // Keep the learner's prompt available when Gemini, the network, or another API service fails.
   userNode.remove();
   if(!chatInput.value.trim())chatInput.value=userPrompt;
