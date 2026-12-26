@@ -255,9 +255,12 @@ export async function onRequestPost({ request, env }) {
         webSearchStatus = { used: false, reason: "TAVILY_API_KEY has not been configured." };
       }
     }
-    // Retrieve sourced Hadith payloads only when the user asks about Hadith and gives a specific ayah reference.
-    const asksHadith = /\b(hadith|hadisi|hadiths|ahadith|sunnah)\b/i.test(latestQuestion);
-    const hadithAyahKey = /\b(\d{1,3})\s*:\s*(\d{1,3})\b/.exec(latestQuestion);
+    // Retrieve Quran Foundation Hadith records linked to the referenced ayah.
+    // This API is an ayah-linked reference source, not a comprehensive search for every virtue narration.
+    const asksHadith = /\b(hadith|hadisi|hadiths|ahadith|sunnah|falala|falaloli|falalar|ingancin|sahih|ruwaya|riwaya|annabi|manzon)\b/i.test(latestQuestion);
+    const explicitHadithAyahKey = /\b(\d{1,3})\s*:\s*(\d{1,3})\b/.exec(latestQuestion);
+    const isKursiHadithQuestion = /ayatul?\s*[- ]?kursi|ayat\s+al.?kursi|آية\s+الكرسي/i.test(latestQuestion);
+    const hadithAyahKey = explicitHadithAyahKey || (isKursiHadithQuestion ? ["2:255", "2", "255"] : null);
     if (asksHadith && hadithAyahKey && env.QF_CLIENT_ID && env.QF_CLIENT_SECRET) {
       try {
         const qfEnv = env.QF_ENV || "production";
@@ -288,9 +291,9 @@ export async function onRequestPost({ request, env }) {
         }
         if (!hadithResponse.ok) throw new Error("Hadith API returned " + hadithResponse.status);
         const hadithData = await hadithResponse.json();
-        contents[contents.length - 1].parts.push({ text: "VERIFIED QURAN FOUNDATION HADITH DATA LINKED TO AYAH " + hadithAyahKey[1] + ":" + hadithAyahKey[2] + " (quote only the returned text, preserve language and grades exactly, name each collection/number and grading authority; do not generalize a grade to other narrations):\\n" + JSON.stringify(hadithData).slice(0, 14000) });
+        contents[contents.length - 1].parts.push({ text: "QURAN FOUNDATION HADITH RECORDS LINKED TO AYAH " + hadithAyahKey[1] + ":" + hadithAyahKey[2] + ". IMPORTANT LIMIT: this endpoint returns only Hadith records linked by Quran Foundation to this ayah; it is NOT a comprehensive search of all Hadith about the ayah, its recitation, or its virtues. A linked record does not automatically prove a virtue claim. Use only narrations actually present in this payload. Preserve the exact collection, hadith number, Arabic/translation, and every grade exactly as returned; state the named grading authority. Never invent, infer, upgrade, or transfer a grade. If the payload is empty or does not directly support the requested claim, explicitly say that this source did not provide evidence for that claim; do not fill the gap from memory or fabricate Bukhari/Muslim numbers. Distinguish a virtue of reciting the ayah from a Hadith merely mentioning its meaning.\\n" + JSON.stringify(hadithData).slice(0, 14000) });
       } catch {
-        contents[contents.length - 1].parts.push({ text: "HADITH API STATUS: No verified Hadith payload was retrieved for this request. Do not invent a narration, source, number, or grading. Explain that the API permission may need approval or ask for a specific reference." });
+        contents[contents.length - 1].parts.push({ text: "HADITH API STATUS: No verified ayah-linked Hadith payload was retrieved. Do not invent a narration, source, hadith number, grading, or virtue claim. Explain that Quran Foundation's ayah-linked Hadith source was unavailable or did not return records; it is not a comprehensive Hadith search. Ask for a specific Hadith reference or clearly state that the claim could not be verified." });
       }
     }
     const explicitLanguage = /\bin\s+(simple\s+)?(English|Hausa|Yoruba|Igbo|Nigerian Pidgin|Kanuri|Fulfulde|Arabic|French|Spanish)\b/i.exec(latestQuestion)?.[2];
