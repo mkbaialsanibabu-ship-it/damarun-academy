@@ -596,59 +596,118 @@ $("navMenu").addEventListener("click",toggleAISidebar);
 $("navHome").addEventListener("click",()=>{$("aiMain").classList.remove("tools-mode");$("aiToolsView").classList.remove("open");$("legacyDashboard").style.display="none";$("aiSidebar").classList.remove("open");});
 let activeVoiceRecognition=null;
 let liveVoiceMode=false;
-let liveVoiceRecognition=null;
-function stopLiveVoice(){
+let liveVoicePeer=null;
+let liveVoiceStream=null;
+let liveVoiceEvents=null;
+let liveVoiceAudio=null;
+let liveVoiceCaptions={};
+function stopLiveVoice(message){
  liveVoiceMode=false;
- try{liveVoiceRecognition?.stop();}catch{}
- liveVoiceRecognition=null;
- try{window.speechSynthesis?.cancel();}catch{}
+ try{liveVoiceEvents?.close();}catch{}
+ liveVoiceEvents=null;
+ try{liveVoicePeer?.close();}catch{}
+ liveVoicePeer=null;
+ liveVoiceStream?.getTracks?.().forEach(track=>track.stop());
+ liveVoiceStream=null;
+ if(liveVoiceAudio){liveVoiceAudio.pause();liveVoiceAudio.srcObject=null;liveVoiceAudio.remove();liveVoiceAudio=null;}
  const button=$("aiLiveVoiceButton");
  button?.classList.remove("active");
- if(button){button.textContent="◉ Live";button.title="Start live voice conversation";button.setAttribute("aria-label","Start live voice conversation");}
+ if(button){button.textContent="◉ Live";button.title="Start real-time Live Voice";button.setAttribute("aria-label","Start real-time Live Voice");}
+ if(message)setStatus(message);
 }
-function speakLiveVoice(text){
- if(!liveVoiceMode)return;
- if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){stopLiveVoice();addChatMessage("assistant","Voice playback is not supported by this browser.");return;}
- const utterance=new SpeechSynthesisUtterance(String(text||""));
- utterance.lang=window.DAMARUN_LANGUAGE?.get?.()==="ha"?"ha-NG":"en-US";
- utterance.rate=0.96;
- utterance.onend=()=>{if(liveVoiceMode)setTimeout(startLiveVoiceListening,350);};
- utterance.onerror=()=>{if(liveVoiceMode)setTimeout(startLiveVoiceListening,500);};
- window.speechSynthesis.cancel();
- window.speechSynthesis.speak(utterance);
+function waitForIceGathering(peer){
+ if(peer.iceGatheringState==="complete")return Promise.resolve();
+ return new Promise(resolve=>{
+  const timeout=setTimeout(resolve,8000);
+  peer.addEventListener("icegatheringstatechange",()=>{
+   if(peer.iceGatheringState==="complete"){clearTimeout(timeout);resolve();}
+  });
+ });
 }
-function startLiveVoiceListening(){
- if(!liveVoiceMode||liveVoiceRecognition)return;
- const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!Recognition){stopLiveVoice();addChatMessage("assistant","Live voice needs a browser with speech recognition. Please open DAMARUN in Chrome.");return;}
- const recognition=new Recognition();
- liveVoiceRecognition=recognition;
- let transcript="";
- recognition.lang=window.DAMARUN_LANGUAGE?.get?.()==="ha"?"ha-NG":"en-US";
- recognition.continuous=false;
- recognition.interimResults=false;
- recognition.onresult=event=>{transcript=Array.from(event.results||[]).map(result=>result[0]?.transcript||"").join(" ").trim();};
- recognition.onerror=event=>{
-  if(event.error==="not-allowed"||event.error==="service-not-allowed"){stopLiveVoice();addChatMessage("assistant","Please allow microphone access in your browser, then start Live Voice again.");}
- };
- recognition.onend=()=>{
-  if(liveVoiceRecognition===recognition)liveVoiceRecognition=null;
-  if(!liveVoiceMode)return;
-  if(transcript){chatInput.value=transcript;sendToDamarunAI();}
-  else setTimeout(startLiveVoiceListening,450);
- };
- try{recognition.start();}catch(error){liveVoiceRecognition=null;stopLiveVoice();addChatMessage("assistant","Could not start the microphone. Please try again.");}
+function handleLiveVoiceEvent(event){
+ if(!event||typeof event!=="object")return;
+ if(event.event_type==="error"){
+  stopLiveVoice(event.error?.message||"Live Voice connection error.");
+  return;
+ }
+ if(event.event_type==="interaction.status_update"){
+  if(event.status==="in_progress")setStatus("DAMARUN is speaking with you live…");
+  else if(event.status==="idle")setStatus("Live Voice is listening…");
+  else if(event.status==="failed")stopLiveVoice("Live Voice session failed.");
+ }
+ if(event.event_type==="output.interrupted")setStatus("You interrupted DAMARUN. Listening…");
+ if(event.event_type==="output.transcript.delta"||event.event_type==="input.transcription.delta"){
+  const id=String(event.transcript_id||event.event_type);
+  const source=event.source|| (event.event_type.startsWith("input.")?"user":"assistant");
+  const key=source+":"+id;
+  liveVoiceCaptions[key]=(liveVoiceCaptions[key]||"")+(event.text||"");
+ }
+ if(event.event_type==="output.transcript.stop"||event.event_type==="input.transcription.completed"||event.event_type==="input.transcription.stop"){
+  const source=event.source||(event.event_type.startsWith("input.")?"user":"assistant");
+  const key=source+":"+String(event.transcript_id||event.event_type);
+  const transcript=(liveVoiceCaptions[key]||event.text||"").trim();
+  delete liveVoiceCaptions[key];
+  if(transcript)addChatMessage(source==="user"?"user":"assistant",transcript);
+ }
 }
-$("aiLiveVoiceButton").addEventListener("click",()=>{
- if(liveVoiceMode){stopLiveVoice();return;}
- if(!signedInUser){addChatMessage("assistant","Please sign in with Google to start a voice conversation.");return;}
- const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!Recognition||!window.speechSynthesis){addChatMessage("assistant","Live Voice is not supported in this browser. Please use Chrome on Android.");return;}
- liveVoiceMode=true;
+async function startLiveVoice(){
+ if(liveVoiceMode){stopLiveVoice("Live Voice ended.");return;}
+ if(!signedInUser){addChatMessage("assistant","Please sign in with Google to use Live Voice.");return;}
+ if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection){
+  addChatMessage("assistant","Live Voice requires a modern browser with microphone and WebRTC support. Please open DAMARUN in Chrome.");return;
+ }
  const button=$("aiLiveVoiceButton");
- button.classList.add("active");button.textContent="■ Stop";button.title="Stop live voice conversation";button.setAttribute("aria-label","Stop live voice conversation");
- startLiveVoiceListening();
-});
+ button.disabled=true;
+ button.textContent="Connecting…";
+ try{
+  const microphone=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+  liveVoiceStream=microphone;
+  const auth=await getAIAuthToken();
+  if(!auth)throw new Error("Your secure sign-in session is not ready. Please sign in again.");
+  const tokenResponse=await fetch("/api/live-token",{method:"POST",headers:{"Authorization":"Bearer "+auth,"Content-Type":"application/json"},body:"{}"});
+  const tokenData=await tokenResponse.json().catch(()=>({}));
+  if(!tokenResponse.ok)throw new Error(tokenData.error||"Could not create a secure Live Voice session.");
+  const peer=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});
+  liveVoicePeer=peer;
+  microphone.getAudioTracks().forEach(track=>peer.addTrack(track,microphone));
+  const events=peer.createDataChannel("events");
+  liveVoiceEvents=events;
+  events.onmessage=message=>{
+   try{handleLiveVoiceEvent(JSON.parse(message.data));}catch(error){}
+  };
+  const audio=document.createElement("audio");
+  audio.autoplay=true;audio.playsInline=true;audio.setAttribute("playsinline","");
+  audio.style.cssText="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:-10px;bottom:-10px";
+  document.body.append(audio);liveVoiceAudio=audio;
+  peer.ontrack=event=>{
+   audio.srcObject=event.streams?.[0]||new MediaStream([event.track]);
+   audio.play().catch(()=>setStatus("Tap the page once to allow Live Voice audio playback."));
+  };
+  peer.onconnectionstatechange=()=>{
+   if(peer.connectionState==="connected")setStatus("DAMARUN Live Voice connected. Speak naturally — you can interrupt anytime.");
+   if(["failed","disconnected","closed"].includes(peer.connectionState)&&liveVoiceMode)stopLiveVoice("Live Voice connection ended. Tap Live to reconnect.");
+  };
+  const offer=await peer.createOffer();
+  await peer.setLocalDescription(offer);
+  await waitForIceGathering(peer);
+  const signal=await fetch("https://generativelanguage.googleapis.com/v1beta/interactions/"+encodeURIComponent(tokenData.interactionId)+":webrtc?auth_token="+encodeURIComponent(tokenData.authToken),{
+   method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({offer_sdp:peer.localDescription.sdp})
+  });
+  const answer=await signal.json().catch(()=>({}));
+  if(!signal.ok||!answer.answer_sdp)throw new Error(answer.error?.message||answer.error||"Gemini Live could not establish the audio connection. Check Live API access and billing on the Gemini key.");
+  await peer.setRemoteDescription({type:"answer",sdp:answer.answer_sdp});
+  liveVoiceMode=true;
+  button.classList.add("active");button.textContent="■ Stop";button.title="Stop Live Voice";button.setAttribute("aria-label","Stop Live Voice");
+  setStatus("Connecting to DAMARUN Live Voice…");
+ }catch(error){
+  stopLiveVoice(error?.message||"Could not start Live Voice.");
+ }finally{
+  button.disabled=false;
+  if(!liveVoiceMode&&button.textContent==="Connecting…")button.textContent="◉ Live";
+ }
+}
+$("aiLiveVoiceButton").addEventListener("click",startLiveVoice);
+window.addEventListener("pagehide",()=>stopLiveVoice());
 $("aiVoiceButton").addEventListener("click",()=>{
  if(activeVoiceRecognition){activeVoiceRecognition.stop();return;}
  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -890,7 +949,6 @@ async function sendToDamarunAI(){
   }
   const reply=streamedReply.trim()||"DAMARUN AI returned an empty response.";
   setAIMessageText(waiting,reply);
-  if(liveVoiceMode)speakLiveVoice(reply);
   addVoiceOutput(waiting,reply);
   addAIMessageActions(waiting);
   if(isMobileAppRequest&&!files.length)await addAppVisualPreview(waiting,userPrompt,token);
