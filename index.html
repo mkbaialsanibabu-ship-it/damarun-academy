@@ -1,62 +1,44 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#050806">
-<meta name="description" content="DAMARUN AI — one workspace for learning, coding and building digital products.">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050806">
 <title>DAMARUN AI</title>
 <style>
-*{box-sizing:border-box}
-:root{color-scheme:dark}
-html,body{margin:0;min-height:100%;background:#050806;color:#f7f8f5;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-body{min-height:100svh;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,rgba(15,92,48,.2),transparent 42%),radial-gradient(ellipse at 50% 100%,rgba(7,53,31,.22),transparent 55%),#050806}
-.splash{width:min(92vw,440px);padding:34px 22px;text-align:center;display:flex;flex-direction:column;align-items:center;animation:arrive .9s ease both}
-.emblem{width:112px;height:112px;filter:drop-shadow(0 0 20px rgba(28,190,105,.2));animation:float 3.4s ease-in-out infinite}
-.emblem svg{width:100%;height:100%;overflow:visible}
-.flag-wrap{width:164px;height:52px;margin:27px auto 18px;perspective:300px;filter:drop-shadow(0 9px 14px rgba(0,0,0,.55))}
-.flag{width:100%;height:100%;transform-origin:left center;animation:wind 2.3s ease-in-out infinite;filter:drop-shadow(0 0 10px rgba(36,184,94,.14))}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#050806;color:#fff;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{min-height:100svh;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 44%,rgba(10,112,55,.22),transparent 43%),#050806}
+.splash{width:min(92vw,440px);padding:30px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;animation:fadein .8s ease both}
+.mark{width:116px;height:116px;margin-bottom:20px;filter:drop-shadow(0 0 17px rgba(28,190,105,.25));animation:float 3.2s ease-in-out infinite}
+.mark svg{width:100%;height:100%;display:block}
+.flag-wrap{width:166px;height:55px;margin:8px auto 22px;perspective:320px;filter:drop-shadow(0 8px 15px #0009)}
+.flag{width:100%;height:100%;transform-origin:left center;animation:wave 1.8s ease-in-out infinite}
 .flag svg{width:100%;height:100%;display:block}
-h1{margin:8px 0 0;font-size:clamp(29px,8vw,39px);font-weight:850;letter-spacing:.25em;padding-left:.25em;color:#fff;text-shadow:0 0 10px rgba(255,255,255,.22),0 0 28px rgba(37,198,106,.24)}
-.sub{margin:10px 0 0;color:#b9c6bc;font-size:11px;letter-spacing:.24em;text-transform:uppercase}
-.loading{width:112px;height:2px;margin:35px auto 0;background:rgba(255,255,255,.12);overflow:hidden;border-radius:4px}
-.loading:after{content:"";display:block;width:42%;height:100%;background:linear-gradient(90deg,#087b39,#fff,#087b39);animation:load 1.2s ease-in-out infinite}
-.open{margin-top:23px;color:#9aa99d;text-decoration:none;font-size:12px;letter-spacing:.04em}
-.open:focus-visible{outline:2px solid #38b96a;outline-offset:5px}
-@keyframes wind{0%,100%{transform:rotateY(-13deg) skewY(1deg) scaleX(.98)}50%{transform:rotateY(15deg) skewY(-2deg) scaleX(1.02)}}
+.word{height:52px;display:flex;justify-content:center;align-items:center;max-width:100%}
+h1{margin:0;white-space:nowrap;overflow:hidden;width:0;border-right:2px solid #45d987;font-size:clamp(30px,8vw,40px);font-weight:850;letter-spacing:.24em;padding-left:.24em;color:#fff;text-shadow:0 0 8px #fff8,0 0 19px #13a85a,0 0 34px #13a85a;animation:type 1.35s steps(7,end) .45s forwards,caret .7s step-end 5}
+.sub{margin:12px 0 0;color:#c3d1c6;font-size:10px;letter-spacing:.22em;text-transform:uppercase;opacity:0;animation:subin .7s ease 1.9s forwards}
+.loading{width:116px;height:2px;margin:32px auto 0;background:#ffffff20;overflow:hidden;border-radius:5px;opacity:0;animation:subin .4s ease 2s forwards}
+.loading:after{content:"";display:block;width:42%;height:100%;background:linear-gradient(90deg,#008751,#fff,#008751);animation:load .9s ease-in-out infinite}
+@keyframes wave{0%,100%{transform:rotateY(-17deg) skewY(1deg) scaleX(.98)}50%{transform:rotateY(18deg) skewY(-2deg) scaleX(1.02)}}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-@keyframes load{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
-@keyframes arrive{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+@keyframes type{from{width:0}to{width:7.4em}}
+@keyframes caret{50%{border-color:transparent}}
+@keyframes subin{to{opacity:1}}
+@keyframes load{from{transform:translateX(-110%)}to{transform:translateX(260%)}}
+@keyframes fadein{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 </style>
-<script>
-(function(){
- function enter(){window.location.replace("./student.html");}
- window.addEventListener("DOMContentLoaded",function(){window.setTimeout(enter,3200);});
-})();
-</script>
+<script>window.addEventListener("DOMContentLoaded",()=>{setTimeout(()=>window.location.replace("./student.html"),4800);});</script>
 </head>
-<body>
-<main class="splash" aria-label="Welcome to DAMARUN AI">
-<div class="emblem" aria-label="DAMARUN emblem" role="img">
+<body><main class="splash" aria-label="DAMARUN AI Nigerian welcome">
+<div class="mark" role="img" aria-label="DAMARUN letter D logo">
 <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-<defs>
-<linearGradient id="gold" x1="15" y1="12" x2="104" y2="108" gradientUnits="userSpaceOnUse"><stop stop-color="#F7E6A6"/><stop offset=".48" stop-color="#D7AC50"/><stop offset="1" stop-color="#8C6427"/></linearGradient>
-<linearGradient id="green" x1="25" y1="20" x2="94" y2="100" gradientUnits="userSpaceOnUse"><stop stop-color="#2BE184"/><stop offset="1" stop-color="#08743A"/></linearGradient>
-</defs>
-<path d="M60 5L72 35L103 18L85 49L115 60L85 72L103 102L72 85L60 115L48 85L17 102L35 72L5 60L35 48L17 18L48 35L60 5Z" fill="#0A2718" stroke="url(#gold)" stroke-width="2.5" stroke-linejoin="round"/>
-<path d="M60 23L69 48L95 60L69 72L60 97L51 72L25 60L51 48L60 23Z" fill="url(#green)" stroke="#F1D58D" stroke-width="1.5" stroke-linejoin="round"/>
-<path d="M60 38L65 55L82 60L65 65L60 82L55 65L38 60L55 55L60 38Z" fill="#F8F7EA"/>
-<circle cx="60" cy="60" r="5" fill="url(#gold)"/>
-</svg>
-</div>
-<div class="flag-wrap" role="img" aria-label="Nigerian flag waving in the wind">
-<div class="flag"><svg viewBox="0 0 180 108" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cloth" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#fff" stop-opacity=".2"/><stop offset=".22" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#001c0b" stop-opacity=".15"/><stop offset=".78" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#001c0b" stop-opacity=".25"/></linearGradient><linearGradient id="shine" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".15"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient></defs><path d="M2 4 Q24 0 44 6 T88 6 T132 6 T178 5 L178 103 Q154 108 132 101 T88 102 T44 101 T2 104Z" fill="#008751"/><path d="M62 5 Q83 9 105 5 T178 5 L178 103 Q155 99 132 102 T88 102 T62 102Z" fill="#fff"/><path d="M2 4 Q24 0 44 6 T88 6 T132 6 T178 5 L178 103 Q154 108 132 101 T88 102 T44 101 T2 104Z" fill="url(#cloth)"/><path d="M2 4 Q24 0 44 6 T88 6 T132 6 T178 5 L178 103 Q154 108 132 101 T88 102 T44 101 T2 104Z" fill="url(#shine)"/></svg></div>
-</div>
-<h1>NIGERIA</h1>
-<p class="sub">Proudly built with Nigerian innovation</p>
-<div class="loading" aria-hidden="true"></div>
-<a class="open" href="./student.html">Enter DAMARUN AI</a>
-</main>
-</body>
-</html>
+<defs><linearGradient id="dg" x1="16" y1="13" x2="103" y2="108" gradientUnits="userSpaceOnUse"><stop stop-color="#F2D98C"/><stop offset=".48" stop-color="#D6AC53"/><stop offset="1" stop-color="#98702E"/></linearGradient><linearGradient id="dn" x1="20" y1="15" x2="100" y2="105" gradientUnits="userSpaceOnUse"><stop stop-color="#20D77A"/><stop offset="1" stop-color="#08743B"/></linearGradient></defs>
+<path d="M60 5C91 5 115 29 115 60S91 115 60 115 5 91 5 60 29 5 60 5Z" fill="#071C11" stroke="url(#dg)" stroke-width="3"/>
+<path d="M35 25H58C81 25 96 39 96 60S81 95 58 95H35V25Z" fill="url(#dn)" stroke="#F1D58D" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M49 39H58C71 39 82 47 82 60S71 81 58 81H49V39Z" fill="#071C11"/>
+<path d="M49 39V81" stroke="#F6E6B6" stroke-width="3" stroke-linecap="round"/>
+<path d="M91 17L94 25L102 28L94 31L91 39L88 31L80 28L88 25L91 17Z" fill="#F6E6B6"/>
+</svg></div>
+<div class="flag-wrap" role="img" aria-label="Waving Nigerian flag"><div class="flag"><svg viewBox="0 0 180 108" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cloth" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#fff" stop-opacity=".18"/><stop offset=".25" stop-color="#fff" stop-opacity="0"/><stop offset=".55" stop-color="#001c0b" stop-opacity=".16"/><stop offset=".8" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#001c0b" stop-opacity=".2"/></linearGradient></defs><path d="M2 4Q24 0 44 6T88 6T132 6T178 5L178 103Q154 108 132 101T88 102T44 101T2 104Z" fill="#008751"/><path d="M62 5Q83 9 105 5T178 5L178 103Q155 99 132 102T88 102T62 102Z" fill="#fff"/><path d="M2 4Q24 0 44 6T88 6T132 6T178 5L178 103Q154 108 132 101T88 102T44 101T2 104Z" fill="url(#cloth)"/></svg></div></div>
+<div class="word"><h1>NIGERIA</h1></div>
+<p class="sub">PROUDLY BUILT WITH NIGERIAN INNOVATION</p><div class="loading" aria-hidden="true"></div>
+</main></body></html>
