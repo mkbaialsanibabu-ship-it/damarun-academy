@@ -1,4 +1,4 @@
-import { authenticateStudent } from "../_lib/payments.js";
+import { authenticateAIUser } from "../_lib/guest.js";
 
 function json(data, status = 200) {
   return Response.json(data, {
@@ -9,7 +9,7 @@ function json(data, status = 200) {
 
 export async function onRequestPost({ request, env }) {
   try {
-    await authenticateStudent(request);
+    await authenticateAIUser(request, env);
     const apiKey = env.GEMINI_API_KEY;
     if (!apiKey) return json({ error: "Live Voice is not configured on the server." }, 503);
 
