@@ -836,77 +836,7 @@ function attachBuilderArtifact(messageNode,artifact){
  const safeCss=String(artifact.css||"").replace(/<\/style/gi,"<\\/style");
  const safeJs=String(artifact.js||"").replace(/<\/script/gi,"<\\/script");
  frame.srcdoc='<!doctype html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+safeCss+'.ai-speak-button{display:inline-flex;align-items:center;margin-top:9px;padding:7px 11px;border:1px solid rgba(214,174,88,.45);border-radius:10px;background:#211b10;color:#f0d18a;font-size:12px;font-weight:700;cursor:pointer}.ai-speak-button:active{transform:scale(.98)}\n</style></head><body>'+artifact.html+'<script>'+safeJs+'<\/script>
-<style id="damarun-typography-button-polish">
-/* Clear, consistent typography and premium controls; visual-only overrides. */
-:root{--dm-accent:#d8b45c;--dm-accent-2:#f1d58f;--dm-ink:#10151d;--dm-panel:#171e28;--dm-line:#354252;--dm-copy:#e8edf4;--dm-muted:#aab5c3}
-body{font-family:"DM Sans",sans-serif;letter-spacing:0}
-.ai-welcome,.ai-chat-history,.ai-tools-view,.student-shell{font-family:"DM Sans",sans-serif}
-.ai-welcome h1,.student-top h1,.student-panel h2,.ai-topbar strong,.ai-side-brand{font-family:Manrope,"DM Sans",sans-serif;letter-spacing:-.025em}
-.ai-welcome p,.ai-message,.ai-chat-box textarea,.student-muted,.student-course p,.student-note{line-height:1.75;letter-spacing:.005em}
-.ai-welcome p{max-width:620px}
-.ai-chat-history{gap:22px}
-.ai-message{font-size:14px;line-height:1.8;overflow-wrap:anywhere}
-.ai-message.user{background:#202c3a;border:1px solid #3b5068}
-.ai-message.assistant{color:#edf1f6}
-.ai-side-link,.ai-side-action,.ai-sidebar-tools button,.ai-conversation-tools button,.ai-more-panel button,
-.ai-message-tools button,.ai-builder-artifact-actions button,.photo-tools button,.photo-tools label,
-.ai-image-generate,.ai-image-close,.ai-image-tab,.student-shortcuts a,.academy-all-shortcuts a,
-.student-course a,.ai-round-action,.ai-chat-send,.ai-menu-toggle{
- font-family:"DM Sans",sans-serif;font-weight:650;letter-spacing:.01em;
- transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease;
-}
-.ai-side-link,.ai-side-action{min-height:44px;padding:12px 13px;border-radius:11px;color:#d4dce6}
-.ai-side-link:hover,.ai-side-action:hover,.ai-side-link.active{background:#222f3d;border-color:#53677e;color:#fff}
-.ai-conversation-tools button.primary,.ai-chat-send,.ai-image-generate{
- background:linear-gradient(135deg,#f0d18a,#c99d4d)!important;color:#17130b!important;border:1px solid #f5dda5!important;
- box-shadow:0 7px 20px rgba(201,157,77,.18)
-}
-.ai-conversation-tools button.primary:hover,.ai-chat-send:hover,.ai-image-generate:hover{filter:brightness(1.07);transform:translateY(-1px);box-shadow:0 10px 25px rgba(201,157,77,.25)}
-.ai-sidebar-tools button,.ai-more-panel button,.ai-message-tools button,.ai-builder-artifact-actions button{
- background:linear-gradient(145deg,#202b38,#171e28);border:1px solid #3b4b5e;color:#e8edf4;border-radius:11px;min-height:42px
-}
-.ai-sidebar-tools button:hover,.ai-more-panel button:hover,.ai-message-tools button:hover,.ai-builder-artifact-actions button:hover{
- background:#2b3a4b;border-color:#71869e;color:#fff;transform:translateY(-1px)
-}
-.ai-round-action,.ai-menu-toggle{background:#202a36;border:1px solid #405166;color:#f2f5f8}
-.ai-round-action:hover,.ai-menu-toggle:hover{background:#2d3c4e;border-color:#8295aa;color:#fff}
-.ai-chat-box{background:#171e28;border:1px solid #46566a;box-shadow:0 14px 38px #0008}
-.ai-chat-box:focus-within{border-color:#c9a45d;box-shadow:0 0 0 3px rgba(216,180,92,.13),0 14px 38px #0008}
-.ai-chat-box textarea{font-size:15px}
-.ai-bottom-nav{background:rgba(12,16,22,.97);border-top:1px solid #303d4c}
-.ai-bottom-nav button,.ai-bottom-nav a{color:#aeb9c7;border-radius:16px}
-.ai-bottom-nav button.active,.ai-bottom-nav button:hover,.ai-bottom-nav a:hover{background:#263444;color:#f5d991}
-.ai-history-list button{font-size:12px;line-height:1.5;padding:11px 12px}
-.ai-history-list button.active,.ai-history-list button:hover{background:#253242;border-color:#43566c;color:#fff}
-.ai-more-panel{background:#171e28;border-color:#405166}
-.ai-welcome{padding-top:clamp(28px,6vh,58px)}
-.ai-topbar{border-bottom:1px solid #202a36}
-.ai-topbar strong{font-size:16px}
-.ai-chat-wrap{max-width:900px}
-.ai-tools-view{max-width:1160px}
-.student-panel,.student-feature,.student-course{background:linear-gradient(145deg,#1b2531,#121922);border-color:#344456}
-.student-panel h2,.student-course strong{color:#f0f3f7}
-.student-shortcuts a,.academy-all-shortcuts a{background:linear-gradient(145deg,#202d3c,#151d27);border-color:#40536a;color:#f2d58e}
-.student-shortcuts a:hover,.academy-all-shortcuts a:hover{background:#2b3b4d;border-color:#d8b45c;color:#fff}
-.student-course a,.photo-tools label,.photo-tools button{background:#202d3c;border-color:#53677e;color:#f1d58f;border-radius:10px}
-.student-course a:hover,.photo-tools label:hover,.photo-tools button:hover{background:#30445a;border-color:#e0bd70;color:#fff}
-.ai-image-tab{background:#202a36;border:1px solid #3c4d61;color:#cbd5e1;border-radius:10px}
-.ai-image-tab.active{background:#d8b45c;border-color:#f1d58f;color:#17130b}
-.ai-builder-artifact{background:#151e28;border-color:#46586c}
-button:focus-visible,a:focus-visible{outline:2px solid #f0d18a;outline-offset:3px}
-button:disabled{cursor:not-allowed;filter:saturate(.55)}
-@media(max-width:800px){
- .ai-welcome{padding:30px 0 22px}
- .ai-welcome h1{line-height:1.22}
- .ai-welcome p{font-size:14px;line-height:1.75}
- .ai-message{font-size:14px;max-width:96%}
- .ai-side-link,.ai-side-action,.ai-sidebar-tools button{min-height:46px}
-}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
-</style>
-<script id="damarun-remove-button-emojis">
-(()=>{const clean=()=>{document.querySelectorAll("button").forEach(button=>{if(button.dataset.emojiCleaned==="1")return;button.dataset.emojiCleaned="1";for(const node of [...button.childNodes]){if(node.nodeType===Node.TEXT_NODE)node.textContent=node.textContent.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,"").replace(/[ \t]{2,}/g," ").trim();}});};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",clean,{once:true});else clean();})();
-</script>
+
 
 </body></html>';
  const actions=document.createElement("div");actions.className="ai-builder-artifact-actions";
@@ -1302,4 +1232,75 @@ $("aiImageGenerate")?.addEventListener("click",async()=>{
 (()=>{const heading=document.getElementById("aiTimeGreeting");const message=document.getElementById("aiGreetingMessage");if(!heading||!message)return;function updateGreeting(){const hour=new Date().getHours();let greeting="Good morning";if(hour>=12&&hour<17)greeting="Good afternoon";else if(hour>=17&&hour<21)greeting="Good evening";else if(hour>=21||hour<5)greeting="Good night";heading.textContent=greeting+"!";message.textContent="Welcome to DAMARUN AI. What would you like to create today?";}updateGreeting();setInterval(updateGreeting,60000);})();
 </script>
 <script src="./language.js"></script>
+<style id="damarun-typography-button-polish">
+/* Clear, consistent typography and premium controls; visual-only overrides. */
+:root{--dm-accent:#d8b45c;--dm-accent-2:#f1d58f;--dm-ink:#10151d;--dm-panel:#171e28;--dm-line:#354252;--dm-copy:#e8edf4;--dm-muted:#aab5c3}
+body{font-family:"DM Sans",sans-serif;letter-spacing:0}
+.ai-welcome,.ai-chat-history,.ai-tools-view,.student-shell{font-family:"DM Sans",sans-serif}
+.ai-welcome h1,.student-top h1,.student-panel h2,.ai-topbar strong,.ai-side-brand{font-family:Manrope,"DM Sans",sans-serif;letter-spacing:-.025em}
+.ai-welcome p,.ai-message,.ai-chat-box textarea,.student-muted,.student-course p,.student-note{line-height:1.75;letter-spacing:.005em}
+.ai-welcome p{max-width:620px}
+.ai-chat-history{gap:22px}
+.ai-message{font-size:14px;line-height:1.8;overflow-wrap:anywhere}
+.ai-message.user{background:#202c3a;border:1px solid #3b5068}
+.ai-message.assistant{color:#edf1f6}
+.ai-side-link,.ai-side-action,.ai-sidebar-tools button,.ai-conversation-tools button,.ai-more-panel button,
+.ai-message-tools button,.ai-builder-artifact-actions button,.photo-tools button,.photo-tools label,
+.ai-image-generate,.ai-image-close,.ai-image-tab,.student-shortcuts a,.academy-all-shortcuts a,
+.student-course a,.ai-round-action,.ai-chat-send,.ai-menu-toggle{
+ font-family:"DM Sans",sans-serif;font-weight:650;letter-spacing:.01em;
+ transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease;
+}
+.ai-side-link,.ai-side-action{min-height:44px;padding:12px 13px;border-radius:11px;color:#d4dce6}
+.ai-side-link:hover,.ai-side-action:hover,.ai-side-link.active{background:#222f3d;border-color:#53677e;color:#fff}
+.ai-conversation-tools button.primary,.ai-chat-send,.ai-image-generate{
+ background:linear-gradient(135deg,#f0d18a,#c99d4d)!important;color:#17130b!important;border:1px solid #f5dda5!important;
+ box-shadow:0 7px 20px rgba(201,157,77,.18)
+}
+.ai-conversation-tools button.primary:hover,.ai-chat-send:hover,.ai-image-generate:hover{filter:brightness(1.07);transform:translateY(-1px);box-shadow:0 10px 25px rgba(201,157,77,.25)}
+.ai-sidebar-tools button,.ai-more-panel button,.ai-message-tools button,.ai-builder-artifact-actions button{
+ background:linear-gradient(145deg,#202b38,#171e28);border:1px solid #3b4b5e;color:#e8edf4;border-radius:11px;min-height:42px
+}
+.ai-sidebar-tools button:hover,.ai-more-panel button:hover,.ai-message-tools button:hover,.ai-builder-artifact-actions button:hover{
+ background:#2b3a4b;border-color:#71869e;color:#fff;transform:translateY(-1px)
+}
+.ai-round-action,.ai-menu-toggle{background:#202a36;border:1px solid #405166;color:#f2f5f8}
+.ai-round-action:hover,.ai-menu-toggle:hover{background:#2d3c4e;border-color:#8295aa;color:#fff}
+.ai-chat-box{background:#171e28;border:1px solid #46566a;box-shadow:0 14px 38px #0008}
+.ai-chat-box:focus-within{border-color:#c9a45d;box-shadow:0 0 0 3px rgba(216,180,92,.13),0 14px 38px #0008}
+.ai-chat-box textarea{font-size:15px}
+.ai-bottom-nav{background:rgba(12,16,22,.97);border-top:1px solid #303d4c}
+.ai-bottom-nav button,.ai-bottom-nav a{color:#aeb9c7;border-radius:16px}
+.ai-bottom-nav button.active,.ai-bottom-nav button:hover,.ai-bottom-nav a:hover{background:#263444;color:#f5d991}
+.ai-history-list button{font-size:12px;line-height:1.5;padding:11px 12px}
+.ai-history-list button.active,.ai-history-list button:hover{background:#253242;border-color:#43566c;color:#fff}
+.ai-more-panel{background:#171e28;border-color:#405166}
+.ai-welcome{padding-top:clamp(28px,6vh,58px)}
+.ai-topbar{border-bottom:1px solid #202a36}
+.ai-topbar strong{font-size:16px}
+.ai-chat-wrap{max-width:900px}
+.ai-tools-view{max-width:1160px}
+.student-panel,.student-feature,.student-course{background:linear-gradient(145deg,#1b2531,#121922);border-color:#344456}
+.student-panel h2,.student-course strong{color:#f0f3f7}
+.student-shortcuts a,.academy-all-shortcuts a{background:linear-gradient(145deg,#202d3c,#151d27);border-color:#40536a;color:#f2d58e}
+.student-shortcuts a:hover,.academy-all-shortcuts a:hover{background:#2b3b4d;border-color:#d8b45c;color:#fff}
+.student-course a,.photo-tools label,.photo-tools button{background:#202d3c;border-color:#53677e;color:#f1d58f;border-radius:10px}
+.student-course a:hover,.photo-tools label:hover,.photo-tools button:hover{background:#30445a;border-color:#e0bd70;color:#fff}
+.ai-image-tab{background:#202a36;border:1px solid #3c4d61;color:#cbd5e1;border-radius:10px}
+.ai-image-tab.active{background:#d8b45c;border-color:#f1d58f;color:#17130b}
+.ai-builder-artifact{background:#151e28;border-color:#46586c}
+button:focus-visible,a:focus-visible{outline:2px solid #f0d18a;outline-offset:3px}
+button:disabled{cursor:not-allowed;filter:saturate(.55)}
+@media(max-width:800px){
+ .ai-welcome{padding:30px 0 22px}
+ .ai-welcome h1{line-height:1.22}
+ .ai-welcome p{font-size:14px;line-height:1.75}
+ .ai-message{font-size:14px;max-width:96%}
+ .ai-side-link,.ai-side-action,.ai-sidebar-tools button{min-height:46px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+</style>
+<script id="damarun-remove-button-emojis">
+(()=>{const clean=()=>{document.querySelectorAll("button").forEach(button=>{if(button.dataset.emojiCleaned==="1")return;button.dataset.emojiCleaned="1";for(const node of [...button.childNodes]){if(node.nodeType===Node.TEXT_NODE)node.textContent=node.textContent.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,"").replace(/[ \t]{2,}/g," ").trim();}});};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",clean,{once:true});else clean();})();
+</script>
 </body></html>
