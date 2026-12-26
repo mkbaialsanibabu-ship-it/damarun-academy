@@ -229,10 +229,33 @@ body{background:#000!important;color:#f5f5f5!important}
  .ai-image-result{display:none;width:100%;height:auto;max-height:55vh;object-fit:contain;border:1px solid #514632;border-radius:12px;margin-top:14px;background:#090909}
  .ai-image-download{display:none;margin-top:10px;color:#f0d18a;font-size:12px;font-weight:700}
  .ai-image-status{min-height:20px;color:#f0d18a!important}
+ .ai-style-heading{display:flex;flex-direction:column;gap:5px;margin:16px 0 9px}
+ .ai-style-heading strong{font-size:13px;color:#f0d18a}
+ .ai-style-heading small{font-size:10px;line-height:1.5;color:#aaa293}
+ .ai-style-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:16px}
+ .ai-style-option{min-width:0;min-height:62px;padding:10px;border:1px solid #514632;border-radius:11px;background:linear-gradient(145deg,#211b10,#111722);color:#f4ead8;text-align:left;font:700 11px/1.35 'DM Sans';cursor:pointer}
+ .ai-style-option small{display:block;margin-top:4px;color:#c5a66a;font-size:9px;font-weight:600}
+ .ai-style-option.active{border-color:#f0d18a;background:#342714;box-shadow:0 0 0 1px #f0d18a55}
+ @media(max-width:420px){.ai-style-grid{gap:6px}.ai-style-option{padding:9px;font-size:10px}}
  </style>
  <section class="ai-image-card">
   <div class="ai-image-head"><h2>🎨 DAMARUN AI Image Studio</h2><button type="button" class="ai-image-close" id="aiImageStudioClose">Close ×</button></div>
   <p>Ƙirƙiri sabon hoto ta rubutu, ko ɗora hoto domin AI ya gyara shi. Free allowance: hotuna 10 cikin awa 24, tare da sauran amfani da hotuna a DAMARUN AI.</p>
+  <div class="ai-style-heading"><strong>🇳🇬 Discover · Nigerian Styles</strong><small>Zaɓi salon da kake so; idan ka ɗora hoto, AI zai yi amfani da hotonka.</small></div>
+  <div class="ai-style-grid" id="aiNigerianStyles">
+   <button type="button" class="ai-style-option" data-style="Arewa Babban Riga" data-prompt="Transform the uploaded photo into an elegant Northern Nigerian Hausa traditional portrait. Dress the subject in a beautifully tailored luxurious Babban Riga with refined embroidery, matching cap, tasteful traditional accessories, warm studio lighting and a premium editorial portrait. Preserve the person's exact identity, face, skin tone and natural features.">👑 Babban Riga <small>Arewa</small></button>
+   <button type="button" class="ai-style-option" data-style="Amarya ta Arewa" data-prompt="Transform the uploaded photo into a beautiful Northern Nigerian Hausa bridal fashion portrait, with elegant modest traditional bridal attire, rich royal fabrics, delicate Hausa-inspired embroidery, tasteful gold jewelry and refined traditional bridal styling. Keep the person's identity and facial features unchanged; respectful, realistic, premium photography.">💍 Amarya ta Arewa <small>Aure</small></button>
+   <button type="button" class="ai-style-option" data-style="Fulani Heritage" data-prompt="Create a tasteful Northern Nigerian Fulani-inspired cultural fashion portrait with elegant traditional attire, refined woven details, subtle cultural accessories and a beautiful Sahel-inspired outdoor setting. Preserve the subject's exact identity and facial features. Photorealistic, dignified and respectful.">🐄 Fulani Heritage <small>Gargajiya</small></button>
+   <button type="button" class="ai-style-option" data-style="Sarkin Arewa" data-prompt="Create a dignified Northern Nigerian traditional royal portrait inspired by Hausa emirate ceremonial fashion: elegant flowing robe, beautifully embroidered babban riga, tasteful turban or cap and refined palace architecture. Do not imply a real royal title. Preserve the person's exact face and identity.">🏰 Salon Sarauta <small>Fadar Arewa</small></button>
+   <button type="button" class="ai-style-option" data-style="Hausa Aso Oke" data-prompt="Create a polished Nigerian traditional fashion portrait using premium handwoven aso-oke inspired fabric, elegant modest styling, intricate textile details and a warm luxury studio setting. Preserve the person's identity and face.">🧵 Aso Oke <small>Nigeria</small></button>
+   <button type="button" class="ai-style-option" data-style="Ankara Glam" data-prompt="Restyle the uploaded photo as a vibrant Nigerian Ankara fashion editorial with beautiful Ankara patterns, contemporary elegant outfit, tasteful accessories and professional fashion photography. Preserve the person's exact identity, face and skin tone.">🌺 Ankara Glam <small>Naija</small></button>
+   <button type="button" class="ai-style-option" data-style="Hausa Streetwear" data-prompt="Restyle the subject in modern Northern Nigerian urban streetwear blended with subtle Hausa design details, premium sneakers, tasteful layered clothing and a stylish Kano or Kaduna city backdrop. Preserve identity and face.">🧢 Arewa Streetwear <small>Na zamani</small></button>
+   <button type="button" class="ai-style-option" data-style="Nollywood Poster" data-prompt="Turn the uploaded photo into a cinematic Nigerian Nollywood movie-poster style portrait, dramatic but natural lighting, rich colors, professional composition and subtle Nigerian city atmosphere. Preserve the subject's exact identity and face; do not add text or logos.">🎬 Nollywood <small>Fim</small></button>
+   <button type="button" class="ai-style-option" data-style="Northern Eid" data-prompt="Create a joyful elegant Northern Nigerian Eid fashion portrait, wearing beautiful modest festive Hausa attire with tasteful embroidery, warm family-celebration atmosphere and refined professional photography. Preserve the person's exact face and identity.">🌙 Bikin Sallah <small>Arewa</small></button>
+   <button type="button" class="ai-style-option" data-style="Lagos Luxury" data-prompt="Transform the photo into a premium Nigerian luxury lifestyle editorial in a modern Lagos setting, smart elegant fashion, polished architecture, golden-hour light and sophisticated photography. Preserve the subject's identity and face.">🏙️ Lagos Luxury <small>Naija</small></button>
+   <button type="button" class="ai-style-option" data-style="Afrofuturism" data-prompt="Create an Afrofuturist Nigerian fashion portrait with sophisticated futuristic African-inspired design, beautiful geometric textile motifs, elegant lighting and a striking modern background. Preserve the person's exact identity and facial features.">✨ Afrofuturism <small>Future</small></button>
+   <button type="button" class="ai-style-option" data-style="Classic Studio" data-prompt="Create a timeless premium African studio portrait with elegant clothing, clean seamless background, soft flattering studio lighting and professional photography. Preserve the person's exact identity, face and natural skin tone.">📸 Classic Studio <small>Portrait</small></button>
+  </div>
   <label for="aiImagePrompt">Me kake son AI ya ƙirƙira ko ya gyara?</label>
   <textarea id="aiImagePrompt" maxlength="1200" placeholder="Misali: Create a beautiful realistic portrait of a young African entrepreneur in a modern office, cinematic lighting..."></textarea>
   <label for="aiImageFile">Ɗora hoto idan kana son gyara (na zaɓi)</label>
@@ -929,6 +952,13 @@ imageFile?.addEventListener("change",()=>{
  $("aiImageFileName").textContent=file?file.name+" · "+(file.size/1024/1024).toFixed(2)+" MB":"Ba a zaɓi hoto ba. Idan babu hoto, AI zai ƙirƙiri sabo daga rubutunka.";
  $("aiImageResult").style.display="none";$("aiImageDownload").style.display="none";
 });
+const nigerianStyleButtons=[...document.querySelectorAll("#aiNigerianStyles .ai-style-option")];
+nigerianStyleButtons.forEach(styleButton=>styleButton.addEventListener("click",()=>{
+ nigerianStyleButtons.forEach(button=>button.classList.toggle("active",button===styleButton));
+ imagePrompt.value=styleButton.dataset.prompt||"";
+ $("aiImageStatus").textContent="An zaɓi salon "+styleButton.dataset.style+". Ɗora hotonka sannan ka danna Create image.";
+ imagePrompt.focus();
+}));
 async function readImageStudioFile(file){
  const data=await blobToBase64(file);
  if(!data)throw new Error("Hoton babu bayanai ko ba a iya karantawa ba. Ajiye shi a wayarka sannan ka sake zaɓarsa.");
