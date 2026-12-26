@@ -20,7 +20,54 @@
 .ai-command-panel{margin:0 0 16px;border:1px solid #5b4825;background:linear-gradient(145deg,#17150f,#0c0c0b);border-radius:16px;overflow:hidden}.ai-command-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 16px;border-bottom:1px solid #393225}.ai-command-head strong{font:800 15px Manrope,sans-serif;letter-spacing:.02em}.ai-command-head small{display:block;color:#b9a36e;font-size:9px;letter-spacing:.12em;margin-top:4px}.ai-command-body{padding:16px}.ai-command-row{display:flex;gap:10px;flex-wrap:wrap}.ai-command-row select{flex:1;min-width:190px;background:#0b0b0a;border:1px solid #514326;color:#f5f1e8;padding:12px;font:12px 'DM Sans',sans-serif;border-radius:8px}.ai-command-body textarea{width:100%;min-height:105px;resize:vertical;background:#0b0b0a;border:1px solid #514326;color:#f5f1e8;padding:13px;font:12px/1.7 'DM Sans',sans-serif;border-radius:8px;margin:12px 0}.ai-command-result{display:none;white-space:pre-wrap;overflow-wrap:anywhere;background:#090909;border:1px solid #393225;color:#e8e0d0;padding:14px;font:12px/1.8 'DM Sans',sans-serif;margin:12px 0 0;border-radius:8px}.plugin-drawer{display:none;padding:14px 16px;border-top:1px solid #393225;background:#10100e}.plugin-drawer.open{display:block}.plugin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.plugin-link{display:block;padding:12px;border:1px solid #393225;border-radius:9px;color:#f4e8c9;text-decoration:none;font-size:12px}.plugin-link span{display:block;color:#958b78;font-size:10px;margin-top:4px}@media(max-width:600px){.ai-command-head{align-items:flex-start}.plugin-grid{grid-template-columns:1fr}.ai-command-row button{width:100%}}
 
 
-</style></head>
+</style>
+<style>
+/* DAMARUN SMART WORKSPACE VISUAL UPGRADE */
+/* Presentation-only upgrade. Existing editor, preview, save and AI handlers remain untouched. */
+.studio{max-width:1240px}
+.studio-head{padding:clamp(18px,3vw,30px);border:1px solid #4b3b22;border-radius:22px;background:radial-gradient(ellipse at 88% 0%,rgba(211,169,86,.16),transparent 42%),linear-gradient(135deg,#1c1912,#10100e);box-shadow:0 18px 50px rgba(0,0,0,.22)}
+.studio-head .eyebrow{color:#d9b66e;letter-spacing:.15em}
+.studio-head h1{line-height:1.12}
+.studio-head h1 em{background:linear-gradient(100deg,#f7e6bd,#d3a64f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.studio-head p{font-size:13px;max-width:650px}
+.studio-btn{border-radius:10px;transition:transform .18s ease,border-color .18s ease,background .18s ease}
+.studio-btn:hover{border-color:#d3ad65;transform:translateY(-1px)}
+.studio-btn.primary{background:linear-gradient(135deg,#f2d99f,#c99b48);border-color:#e8c77f;box-shadow:0 6px 18px rgba(201,155,72,.16)}
+.studio-panel{border-radius:16px;overflow:hidden;background:linear-gradient(145deg,#171612,#0d0d0c);border-color:#403521;box-shadow:0 12px 32px rgba(0,0,0,.18)}
+.studio-panel-head{background:linear-gradient(90deg,#211b10,#121210);padding:15px 17px}
+.editor-tabs{background:#11110f;gap:7px}
+.editor-tab{border-radius:8px}
+.editor-tab.active{background:linear-gradient(135deg,#49371b,#282012);border-color:#b18a48}
+.code-editor{line-height:1.75;caret-color:#e7c477}
+.preview-device-bar{background:#15140f}
+.device-choice{border-radius:9px}
+.preview-stage{border-top:1px solid #29251c;background:radial-gradient(ellipse at center,#1a1b20,#0c1016)}
+.preview-frame{border-radius:10px}
+.ai-command-panel{border-radius:18px;background:radial-gradient(ellipse at 100% 0%,rgba(190,149,67,.14),transparent 45%),linear-gradient(145deg,#1b1913,#0d0d0c);box-shadow:0 14px 38px rgba(0,0,0,.24)}
+.ai-command-head{padding:18px 19px}
+.ai-command-head strong{font-size:16px;color:#f3dfb2}
+.ai-command-body{padding:18px}
+.ai-command-row select,.ai-command-body textarea,.project-name,.mentor-input{border-radius:11px;transition:border-color .18s ease,box-shadow .18s ease}
+.ai-command-row select:focus,.ai-command-body textarea:focus,.project-name:focus,.mentor-input:focus{outline:none;border-color:#b8914b;box-shadow:0 0 0 3px rgba(184,145,75,.13)}
+.ai-command-result,.mentor-output{border-radius:12px;background:#0d0d0c;border-color:#51452f}
+.plugin-drawer{background:#11110f}
+.plugin-link{border-radius:11px;background:linear-gradient(145deg,#1b1913,#10100e);transition:border-color .18s ease,transform .18s ease}
+.plugin-link:hover{border-color:#b8914b;transform:translateY(-2px)}
+.saved-list{gap:10px}
+.saved-item{border-radius:11px;background:linear-gradient(145deg,#211d14,#121210);border-color:#443722;padding:13px}
+.saved-item button{padding:7px 9px;border:1px solid #5a4728;border-radius:8px;background:#211b10}
+.studio-tip,.studio-note{border-radius:0 12px 12px 0}
+.studio-status{border-top:1px solid #30291d}
+@media(max-width:760px){
+ .studio-head{border-radius:17px;padding:18px}
+ .studio-panel{border-radius:13px}
+ .ai-command-body{padding:13px}
+ .studio-actions .studio-btn{flex:1}
+}
+@media(prefers-reduced-motion:reduce){.studio-btn,.plugin-link,.ai-command-row select,.ai-command-body textarea,.project-name,.mentor-input{transition:none}}
+</style>
+
+</head>
 <body>
 <div class="announcement"><span class="live-dot"></span>YOUR FIRST DIGITAL PRODUCT STARTS HERE</div>
 <header class="nav wrap"><a class="brand" href="./index.html"><span class="brand-mark">D</span><span>DAMARUN <b>ACADEMY</b></span></a><nav><a href="./courses.html">Learning paths</a><a href="./lessons.html">Lessons</a><a href="./student.html">Dashboard</a></nav><div class="nav-actions"><a class="button button-small" href="./index.html">Home</a></div></header>
