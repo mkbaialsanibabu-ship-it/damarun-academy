@@ -1,0 +1,2 @@
+import { issueGuestToken } from "../_lib/guest.js";
+export async function onRequestPost({request,env}){try{const body=await request.json().catch(()=>({}));const token=await issueGuestToken(body.deviceId,env);return Response.json({token},{headers:{"Cache-Control":"no-store"}});}catch(error){return Response.json({error:error?.message||"Could not create anonymous session."},{status:400,headers:{"Cache-Control":"no-store"}});}}
