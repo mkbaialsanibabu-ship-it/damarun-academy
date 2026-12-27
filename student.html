@@ -875,10 +875,18 @@ async function startLiveVoice(){
  try{
   const microphone=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
   liveVoiceStream=microphone;
-  const auth=await getAIAuthToken();
-  if(!auth)throw new Error("Your secure sign-in session is not ready. Please sign in again.");
-  const tokenResponse=await fetch("/api/live-token",{method:"POST",headers:{"Authorization":"Bearer "+auth,"Content-Type":"application/json"},body:"{}"});
-  const tokenData=await tokenResponse.json().catch(()=>({}));
+  let auth=null;
+  try{auth=await getAIAuthToken(false,!signedInUser);}catch(error){}
+  if(!auth&&signedInUser)auth=await getAIAuthToken(true,true);
+  if(!auth)throw new Error("Ba a iya shirya zaman DAMARUN ba. Ka sake gwadawa.");
+  let tokenResponse=await fetch("/api/live-token",{method:"POST",headers:{"Authorization":"Bearer "+auth,"Content-Type":"application/json"},body:"{}"});
+  let tokenData=await tokenResponse.json().catch(()=>({}));
+  // Expired student/guest sessions are renewed automatically; Live Voice remains usable without student login.
+  if(tokenResponse.status===401){
+   auth=await getAIAuthToken(true,true);
+   tokenResponse=await fetch("/api/live-token",{method:"POST",headers:{"Authorization":"Bearer "+auth,"Content-Type":"application/json"},body:"{}"});
+   tokenData=await tokenResponse.json().catch(()=>({}));
+  }
   liveVoiceTokenData=tokenData;
   if(!tokenResponse.ok)throw new Error(tokenData.error||"Could not create a secure Live Voice session.");
   const peer=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});
