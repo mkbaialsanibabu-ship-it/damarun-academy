@@ -38,6 +38,29 @@ async function loadAds(){
  }catch(error){status.textContent=error.message||"Could not load advertiser campaigns.";}
 }
 async function refreshAll(){await Promise.all([loadStudents(),loadRequests(),loadLearningContent(),loadAds()]);}
+$("runDiagnostics").addEventListener("click",async()=>{
+ const button=$("runDiagnostics"),status=$("diagnosticStatus"),host=$("diagnosticResults");
+ button.disabled=true;button.textContent="Testing…";status.textContent="Checking provider connections. This may take a few seconds…";host.replaceChildren();
+ try{
+  const tokenResult=await client.auth.token();
+  const token=typeof tokenResult==="string"?tokenResult:(tokenResult?.data?.token||tokenResult?.token||null);
+  if(!token)throw new Error("Please sign in again as administrator.");
+  const response=await fetch("/api/diagnostics",{method:"POST",headers:{Authorization:"Bearer "+token}});
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||"API diagnostics failed.");
+  for(const item of data.checks||[]){
+   const card=document.createElement("article");card.className="diagnostic-item";
+   const name=document.createElement("strong");name.textContent=item.name;
+   const result=document.createElement("small");
+   if(item.status==="working"){result.className="ok";result.textContent="WORKING · "+item.latencyMs+" ms · HTTP "+item.httpStatus;}
+   else if(item.status==="not_configured"){result.className="missing";result.textContent="NOT CONFIGURED";}
+   else{result.className="bad";result.textContent="ERROR · "+(item.error||("HTTP "+(item.httpStatus||"unknown")))+(item.latencyMs?" · "+item.latencyMs+" ms":"");}
+   card.append(name,result);host.append(card);
+  }
+  status.textContent="Test completed: "+(data.checks||[]).filter(x=>x.status==="working").length+" working, "+(data.checks||[]).filter(x=>x.status==="error").length+" errors, "+(data.checks||[]).filter(x=>x.status==="not_configured").length+" not configured.";
+ }catch(error){status.textContent=error?.message||"Could not run diagnostics.";}
+ finally{button.disabled=false;button.textContent="Run API tests";}
+});
 $("adCampaignList")?.addEventListener("click",async event=>{
  const button=event.target.closest("button[data-ad-status]");if(!button)return;const card=button.closest("[data-ad-id]");const id=card?.dataset.adId;if(!id)return;
  if(!window.confirm(button.dataset.adStatus==="approved"?"Approve and publish this paid advert?":"Reject this advert?"))return;
