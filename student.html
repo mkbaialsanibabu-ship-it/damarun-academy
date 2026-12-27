@@ -1461,6 +1461,51 @@ $("aiImageGenerate")?.addEventListener("click",async()=>{
 </script><script>
 (()=>{const heading=document.getElementById("aiTimeGreeting");const message=document.getElementById("aiGreetingMessage");if(!heading||!message)return;function updateGreeting(){const hour=new Date().getHours();let greeting="Good morning";if(hour>=12&&hour<17)greeting="Good afternoon";else if(hour>=17&&hour<21)greeting="Good evening";else if(hour>=21||hour<5)greeting="Good night";heading.textContent=greeting+"!";message.textContent="Welcome to DAMARUN AI. What would you like to create today?";}updateGreeting();setInterval(updateGreeting,60000);})();
 </script>
+<script>
+/* Reliable workspace controls: capture clicks before optional module handlers. */
+(()=> {
+ const byId=id=>document.getElementById(id);
+ let desktopSidebarHidden=false;
+ document.addEventListener("click",event=>{
+  const control=event.target.closest("#aiMenuToggle,#aiMoreButton,#aiSidebarMore,#aiNewChat");
+  if(!control)return;
+  event.preventDefault();
+  event.stopPropagation();
+  event.stopImmediatePropagation();
+  if(control.id==="aiMenuToggle"){
+   const sidebar=byId("aiSidebar"),backdrop=byId("aiSidebarBackdrop");
+   if(!sidebar)return;
+   if(window.innerWidth<=800){
+    const open=!sidebar.classList.contains("open");
+    sidebar.classList.toggle("open",open);
+    backdrop?.classList.toggle("open",open);
+   }else{
+    desktopSidebarHidden=!desktopSidebarHidden;
+    sidebar.style.display=desktopSidebarHidden?"none":"flex";
+    const shell=document.querySelector(".ai-shell");
+    if(shell)shell.style.gridTemplateColumns=desktopSidebarHidden?"minmax(0,1fr)":"280px minmax(0,1fr)";
+   }
+  }else if(control.id==="aiMoreButton"){
+   byId("aiMorePanel")?.classList.toggle("open");
+  }else if(control.id==="aiSidebarMore"){
+   byId("aiSidebarTools")?.classList.toggle("open");
+  }else if(control.id==="aiNewChat"){
+   byId("aiChatHistory")?.replaceChildren();
+   const input=byId("aiChatInput");
+   if(input){input.value="";input.focus();}
+   byId("aiMain")?.classList.remove("tools-mode");
+   byId("aiToolsView")?.classList.remove("open","workspace-page");
+   byId("aiToolsView")?.replaceChildren();
+   const dash=byId("legacyDashboard");if(dash)dash.style.display="none";
+   byId("aiMorePanel")?.classList.remove("open");
+  }
+ },true);
+ document.addEventListener("click",event=>{
+  const panel=byId("aiMorePanel"),more=byId("aiMoreButton");
+  if(panel&&!panel.contains(event.target)&&event.target!==more)panel.classList.remove("open");
+ });
+})();
+</script>
 <script src="./language.js"></script>
 
 
