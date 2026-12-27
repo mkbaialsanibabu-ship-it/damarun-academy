@@ -311,6 +311,46 @@ body{font-family:"DM Sans",Arial,sans-serif;text-rendering:optimizeLegibility}
 @keyframes damarunVoiceFade{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){#damarunLiveVoiceScreen *{animation:none!important}}
 </style>
+
+<style id="damarun-spacious-gemini-layout">
+/* Spacious, full-width mobile-first workspace inspired by the reference screenshot.
+   Visual-only: preserve all existing controls, scripts and event handlers. */
+.ai-shell{width:100%;max-width:none;margin:0 auto}
+.ai-main{width:100%;min-width:0}
+.ai-topbar{width:100%;min-height:70px;padding-left:clamp(16px,3vw,34px);padding-right:clamp(16px,3vw,34px)}
+.ai-chat-wrap{width:min(1040px,100%);max-width:1040px;margin-left:auto;margin-right:auto;padding-left:clamp(18px,4vw,42px);padding-right:clamp(18px,4vw,42px)}
+.ai-welcome{padding-top:clamp(42px,8vh,90px);padding-bottom:clamp(28px,6vh,62px)}
+.ai-welcome h1{font-size:clamp(30px,5vw,46px);line-height:1.25}
+.ai-welcome p{font-size:clamp(14px,1.5vw,16px);line-height:1.8;max-width:680px}
+.ai-chat-history{width:100%;gap:22px;padding-top:16px;padding-bottom:28px}
+.ai-message{max-width:min(88%,820px);padding:16px 19px;font-size:15px;line-height:1.8;border-radius:20px}
+.ai-message.assistant{padding:14px 4px;max-width:94%}
+.ai-chat-box{width:auto;max-width:960px;left:clamp(14px,3vw,34px);right:clamp(14px,3vw,34px);padding:13px 16px;border-radius:30px}
+.ai-chat-box textarea{min-height:54px;font-size:16px;padding:10px 7px}
+.ai-tools-view{width:min(1200px,100%);max-width:1200px;margin:0 auto;padding:clamp(16px,3vw,30px)}
+@media(min-width:801px){
+ .ai-shell{grid-template-columns:280px minmax(0,1fr)}
+ .ai-chat-wrap{width:min(1080px,100%);padding-left:44px;padding-right:44px}
+ .ai-chat-box{left:calc(280px + clamp(24px,4vw,54px));right:clamp(24px,4vw,54px)}
+}
+@media(max-width:800px){
+ .ai-chat-wrap{width:100%;max-width:none;margin:0;padding-left:22px;padding-right:22px;padding-bottom:205px}
+ .ai-welcome{text-align:center;padding:clamp(54px,10vh,105px) 4px 36px}
+ .ai-welcome h1{font-size:clamp(29px,7vw,38px);line-height:1.3}
+ .ai-welcome p{font-size:14px;line-height:1.75;margin:0 auto;max-width:560px}
+ .ai-chat-history{min-height:180px;padding-left:0;padding-right:0}
+ .ai-message{max-width:96%;padding:15px 17px;font-size:14px}
+ .ai-message.assistant{max-width:100%;padding-left:2px;padding-right:2px}
+ .ai-chat-box{left:14px;right:14px;bottom:calc(83px + env(safe-area-inset-bottom));max-width:none;padding:12px 14px;border-radius:30px}
+ .ai-chat-box textarea{min-height:50px;max-height:150px;font-size:16px}
+ .ai-tools-view{padding:18px 16px}
+}
+@media(max-width:380px){
+ .ai-chat-wrap{padding-left:17px;padding-right:17px}
+ .ai-chat-box{left:10px;right:10px}
+}
+</style>
+
 </head>
 <body>
 <div class="announcement"><span class="live-dot"></span>YOUR PERSONAL LEARNING SPACE</div>
