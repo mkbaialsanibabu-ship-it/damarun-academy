@@ -77,7 +77,7 @@ export async function onRequestPost({ request, env }) {
       })),
       probe("Quran Foundation", Boolean(env.QF_CLIENT_ID && env.QF_CLIENT_SECRET), async () => {
         const basic = btoa(env.QF_CLIENT_ID + ":" + env.QF_CLIENT_SECRET);
-        return fetch("https://oauth.quran.foundation/oauth2/token", {
+        return fetch("https://oauth2.quran.foundation/oauth2/token", {
           method: "POST",
           headers: { Authorization: "Basic " + basic, "Content-Type": "application/x-www-form-urlencoded" },
           body: "grant_type=client_credentials&scope=content.quran.read",
