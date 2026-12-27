@@ -6,7 +6,8 @@
 import { createClient } from "https://esm.sh/@neon/neon-js";
 const authClient=createClient({auth:{url:"https://ep-wispy-mud-bjemc8t9.neonauth.c-3.eu-west-2.aws.neon.tech/damarun_academy/auth"},dataApi:{url:"https://ep-wispy-mud-bjemc8t9.apirest.c-3.eu-west-2.aws.neon.tech/damarun_academy/rest/v1"}});
 const button=document.getElementById("premiumCheckout");
-const status=document.getElementById("premiumStatus");\nlet selectedPlan="monthly";\ndocument.querySelectorAll(".premium-plan").forEach(card=>card.addEventListener("click",()=>{selectedPlan=card.dataset.plan;document.querySelectorAll(".premium-plan").forEach(item=>{const active=item===card;item.classList.toggle("selected",active);item.setAttribute("aria-pressed",String(active));item.style.border=active?"2px solid #d8b45c":"1px solid #55452a";item.style.background=active?"#17130c":"#0c0b09";});status.textContent=selectedPlan==="monthly"?"Monthly Premium selected — ₦5,000.":"Yearly Premium selected — ₦50,000.";}));
+const status=document.getElementById("premiumStatus");
+let selectedPlan="monthly";\ndocument.querySelectorAll(".premium-plan").forEach(card=>card.addEventListener("click",()=>{selectedPlan=card.dataset.plan;document.querySelectorAll(".premium-plan").forEach(item=>{const active=item===card;item.classList.toggle("selected",active);item.setAttribute("aria-pressed",String(active));item.style.border=active?"2px solid #d8b45c":"1px solid #55452a";item.style.background=active?"#17130c":"#0c0b09";});status.textContent=selectedPlan==="monthly"?"Monthly Premium selected — ₦5,000.":"Yearly Premium selected — ₦50,000.";}));
 async function getToken(){
  const result=await authClient.auth.token();
  return typeof result==="string"?result:(result?.data?.token||result?.token||null);
