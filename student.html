@@ -895,7 +895,8 @@ function handleLiveVoiceEvent(event){
  }
 }
 async function startLiveVoice(){
- if(liveVoiceMode){stopLiveVoice("Live Voice ended.");return;}
+ if(liveVoiceMode){window.damarunTrack?.('damarun_live_voice_stopped');stopLiveVoice("Live Voice ended.");return;}
+ window.damarunTrack?.('damarun_live_voice_start_requested');
 
  if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection){
   addChatMessage("assistant","Live Voice requires a modern browser with microphone and WebRTC support. Please open DAMARUN in Chrome.");return;
@@ -941,7 +942,7 @@ async function startLiveVoice(){
    audio.play().catch(()=>setStatus("Tap the page once to allow Live Voice audio playback."));
   };
   peer.onconnectionstatechange=()=>{
-   if(peer.connectionState==="connected")setStatus("DAMARUN Live Voice connected. Speak naturally — you can interrupt anytime.");
+   if(peer.connectionState==="connected"){window.damarunTrack?.("damarun_live_voice_connected");setStatus("DAMARUN Live Voice connected. Speak naturally — you can interrupt anytime.");}
    if(["failed","disconnected","closed"].includes(peer.connectionState)&&liveVoiceMode)stopLiveVoice("Live Voice connection ended. Tap Live to reconnect.");
   };
   const offer=await peer.createOffer();
@@ -958,6 +959,7 @@ async function startLiveVoice(){
   button.classList.remove("connecting");button.classList.add("active");button.textContent="Stop Live Voice";button.title="End Live Voice conversation";button.setAttribute("aria-label","Stop Live Voice conversation");
   setStatus("Connecting to DAMARUN Live Voice…");
  }catch(error){
+  window.damarunTrack?.("damarun_live_voice_failed",{stage:"connection"});
   stopLiveVoice(error?.message||"Could not start Live Voice.");
  }finally{
   button.disabled=false;
@@ -1183,6 +1185,7 @@ async function addAppVisualPreview(messageNode,userPrompt,token){
 async function sendToDamarunAI(){
  const prompt=chatInput.value.trim();
  if(!prompt&&!selectedAIFiles.length)return;
+ window.damarunTrack?.('damarun_chat_submitted',{attachment_count:selectedAIFiles.length,has_text:!!prompt});
 
  const files=selectedAIFiles.slice();
  const userPrompt=prompt||(files.length?"Please inspect the attached file(s) and explain what you find.":"");
