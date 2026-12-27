@@ -6,7 +6,7 @@ const AUTH_JWKS_URL = "https://ep-wispy-mud-bjemc8t9.neonauth.c-3.eu-west-2.aws.
 const jwks = createRemoteJWKSet(new URL(AUTH_JWKS_URL));
 
 export async function authenticateStudent(request) {
-  const token = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").trim();
+  const token = (request.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "").trim();
   if (!token) throw new Error("Please sign in with Google before continuing.");
   let payload;
   try {
@@ -33,29 +33,46 @@ export async function verifyFlutterwaveTransaction(transactionId, secretKey) {
 }
 
 export async function activateVerifiedPayment(sql, transaction) {
-  if (transaction.status !== "successful" || transaction.currency !== "NGN" || Number(transaction.amount) !== 3000 || !transaction.tx_ref) {
+  if (transaction.status !== "successful" || transaction.currency !== "NGN" || !transaction.tx_ref) {
     throw new Error("The payment details do not match the Premium fee.");
   }
-  const rows = await sql`
-    WITH paid AS (
-      UPDATE public.premium_payments
-      SET status = 'successful',
-          transaction_id = ${String(transaction.id)},
-          paid_at = COALESCE(paid_at, now())
-      WHERE tx_ref = ${String(transaction.tx_ref)}
-        AND amount = 3000
-        AND currency = 'NGN'
-      RETURNING user_id
-    )
-    INSERT INTO public.student_entitlements (user_id, premium_active, approved_at, approved_by)
-    SELECT user_id, true, now(), NULL
-    FROM paid
-    ON CONFLICT (user_id) DO UPDATE
-      SET premium_active = true,
-          approved_at = now(),
-          approved_by = NULL
-    RETURNING user_id
+  const amount = Number(transaction.amount);
+  if (!Number.isSafeInteger(amount)) throw new Error("Invalid Premium payment amount.");
+  const paid = await sql`
+    UPDATE public.premium_payments
+    SET status = 'successful',
+        transaction_id = ${String(transaction.id)},
+        paid_at = COALESCE(paid_at, now())
+    WHERE tx_ref = ${String(transaction.tx_ref)}
+      AND amount = ${amount}
+      AND currency = 'NGN'
+      AND status IN ('pending', 'successful')
+    RETURNING user_id, plan
   `;
-  if (!rows.length) throw new Error("No matching pending Premium payment was found.");
-  return rows[0];
+  if (!paid.length) throw new Error("No matching pending Premium payment was found.");
+  const { user_id: userId, plan } = paid[0];
+  if (plan === "monthly") {
+    await sql`
+      INSERT INTO public.student_entitlements (user_id, premium_active, approved_at, approved_by, premium_expires_at)
+      VALUES (${userId}, true, now(), NULL, now() + interval '1 month')
+      ON CONFLICT (user_id) DO UPDATE SET
+        premium_active = true,
+        approved_at = now(),
+        approved_by = NULL,
+        premium_expires_at = GREATEST(COALESCE(student_entitlements.premium_expires_at, now()), now()) + interval '1 month'
+    `;
+  } else if (plan === "yearly") {
+    await sql`
+      INSERT INTO public.student_entitlements (user_id, premium_active, approved_at, approved_by, premium_expires_at)
+      VALUES (${userId}, true, now(), NULL, now() + interval '1 year')
+      ON CONFLICT (user_id) DO UPDATE SET
+        premium_active = true,
+        approved_at = now(),
+        approved_by = NULL,
+        premium_expires_at = GREATEST(COALESCE(student_entitlements.premium_expires_at, now()), now()) + interval '1 year'
+    `;
+  } else {
+    throw new Error("Unknown Premium plan on payment record.");
+  }
+  return { user_id: userId, plan };
 }
