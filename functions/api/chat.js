@@ -37,12 +37,12 @@ export async function onRequestPost({ request, env }) {
     if (!token || !authenticatedUser?.id) return Response.json({ error: "Could not identify this AI session." }, { status: 401 });
     let premiumActive = false;
     if (!authenticatedUser.isGuest) {
-      const entitlementResponse = await fetch("https://ep-wispy-mud-bjemc8t9.apirest.c-3.eu-west-2.aws.neon.tech/damarun_academy/rest/v1/student_entitlements?select=premium_active&limit=1", {
+      const entitlementResponse = await fetch("https://ep-wispy-mud-bjemc8t9.apirest.c-3.eu-west-2.aws.neon.tech/damarun_academy/rest/v1/student_entitlements?select=premium_active,premium_expires_at&limit=1", {
         headers: { "Authorization": "Bearer " + token, "Accept": "application/json" }
       });
       if (!entitlementResponse.ok) return Response.json({ error: "Could not verify your Premium access. Please try again." }, { status: 401 });
       const entitlementRows = await entitlementResponse.json().catch(() => []);
-      premiumActive = Array.isArray(entitlementRows) && entitlementRows[0]?.premium_active === true;
+      premiumActive = Array.isArray(entitlementRows) && entitlementRows[0]?.premium_active === true && (!entitlementRows[0]?.premium_expires_at || new Date(entitlementRows[0].premium_expires_at).getTime() > Date.now());
     }
     const key = env.GEMINI_API_KEY;
     if (!key && !env.AI && !env.GROQ_API_KEY && !env.OPENROUTER_API_KEY && !env.SAMBANOVA_API_KEY) return Response.json({ error: "No AI provider is configured. Please configure at least one AI provider key." }, { status: 503 });
