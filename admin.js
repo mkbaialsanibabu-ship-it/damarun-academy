@@ -29,7 +29,20 @@ async function loadRequests(){
  $("requestList").innerHTML=rows.length?rows.map(row=>`<article class="request" data-id="${esc(row.id)}" data-user-id="${esc(row.user_id)}"><div class="request-top"><div><h3>${esc(row.full_name)}</h3><p>Transfer reference: <code>${esc(row.transfer_reference)}</code></p><p>Student ID: <code>${esc(row.user_id)}</code></p><p>Submitted: ${esc(new Date(row.created_at).toLocaleString())}</p></div><span class="pending">PENDING REVIEW</span></div><textarea class="note" maxlength="500" placeholder="Optional admin note"></textarea><div class="actions"><button class="approve" data-status="approved">Approve Premium</button><button class="reject" data-status="rejected">Reject request</button></div></article>`).join(""):'<div class="empty">No pending Premium requests.</div>';
  $("pageStatus").textContent=rows.length?rows.length+" request(s) waiting for review.":"All payment requests reviewed.";
 }
-async function refreshAll(){await Promise.all([loadStudents(),loadRequests(),loadLearningContent()]);}
+async function loadAds(){
+ const host=$("adCampaignList");if(!host)return;const status=$("adCampaignStatus");status.textContent="Loading advertiser submissions…";
+ try{const tokenResult=await client.auth.token();const token=typeof tokenResult==="string"?tokenResult:(tokenResult?.data?.token||tokenResult?.token||null);if(!token)throw new Error("Please sign in again.");
+ const response=await fetch("/api/ads/admin",{headers:{Authorization:"Bearer "+token}});const data=await response.json();if(!response.ok)throw new Error(data.error||"Could not load adverts.");
+ const rows=data.ads||[];host.innerHTML=rows.length?rows.map(ad=>'<article class="request" data-ad-id="'+esc(ad.id)+'"><div class="request-top"><div><h3>'+esc(ad.title)+'</h3><p>'+esc(ad.description)+'</p><p>Advertiser: '+esc(ad.advertiser_email)+' · ₦'+Number(ad.amount).toLocaleString()+' · '+esc(ad.duration_days)+' days</p><p>Placement: '+esc(ad.placement)+' · Status: '+esc(ad.status)+'</p><p><a href="'+esc(ad.image_url)+'" target="_blank" rel="noopener">View image</a> · <a href="'+esc(ad.target_url)+'" target="_blank" rel="noopener">Open destination</a></p></div><span class="pending">'+esc(ad.status).toUpperCase()+'</span></div>'+(ad.status==="pending_review"?'<div class="actions"><button class="approve" data-ad-status="approved">Approve & publish</button><button class="reject" data-ad-status="rejected">Reject advert</button></div>':'')+'</article>').join(""):'<div class="empty">No advertiser campaigns yet.</div>';
+ status.textContent=rows.length+" advertiser campaign(s).";
+ }catch(error){status.textContent=error.message||"Could not load advertiser campaigns.";}
+}
+async function refreshAll(){await Promise.all([loadStudents(),loadRequests(),loadLearningContent(),loadAds()]);}
+$("adCampaignList")?.addEventListener("click",async event=>{
+ const button=event.target.closest("button[data-ad-status]");if(!button)return;const card=button.closest("[data-ad-id]");const id=card?.dataset.adId;if(!id)return;
+ if(!window.confirm(button.dataset.adStatus==="approved"?"Approve and publish this paid advert?":"Reject this advert?"))return;
+ button.disabled=true;try{const tr=await client.auth.token();const token=typeof tr==="string"?tr:(tr?.data?.token||tr?.token||null);const response=await fetch("/api/ads/admin",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({id,status:button.dataset.adStatus})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Review failed.");await loadAds();}catch(error){$("adCampaignStatus").textContent=error.message||"Could not review advert.";button.disabled=false;}
+});
 async function init(){
  try{
   const {data}=await client.auth.getSession();const user=data?.user;
