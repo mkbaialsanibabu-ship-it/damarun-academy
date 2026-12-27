@@ -351,6 +351,40 @@ body{font-family:"DM Sans",Arial,sans-serif;text-rendering:optimizeLegibility}
 }
 </style>
 
+<script>
+/* DAMARUN AI observability — PostHog EU project. Never capture chat text or credentials. */
+!function(t,e){var o,n,p,r;e.__SV||(window.posthog&&window.posthog.__loaded)||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}p||((p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",p.onerror=function(){p=null},(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r));var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),o="init capture captureException register reset identify setPersonProperties opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing",n=0;n<o.split(" ").length;n++)g(u,o.split(" ")[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+posthog.init('phc_oU2nBYBTFxmbQ9zYcufEWswMU7R5Nc7EzmP8b8RA5tAa',{
+ api_host:'https://eu.i.posthog.com',
+ defaults:'2026-08-30',
+ autocapture:true,
+ capture_pageview:true,
+ capture_exceptions:true,
+ disable_session_recording:true,
+ persistence:'localStorage+cookie'
+});
+(function(){
+ if(window.__damarunPosthogFetchWrapped)return;
+ window.__damarunPosthogFetchWrapped=true;
+ var originalFetch=window.fetch;
+ window.fetch=function(){
+  var args=arguments, request=args[0], url=typeof request==='string'?request:(request&&request.url)||'';
+  var route='';
+  try{var parsed=new URL(url,location.href);if(parsed.origin===location.origin&&/^\/api\/(chat|live-token|quran|premium\/checkout|premium\/verify)(\/|$|\?)/.test(parsed.pathname+parsed.search))route=parsed.pathname;}catch(e){}
+  if(!route)return originalFetch.apply(this,args);
+  var started=performance.now();
+  return originalFetch.apply(this,args).then(function(response){
+   try{if(window.posthog&&window.posthog.capture)window.posthog.capture('damarun_api_request',{api_route:route,status_code:response.status,success:response.ok,duration_ms:Math.round(performance.now()-started)});}catch(e){}
+   return response;
+  }).catch(function(error){
+   try{if(window.posthog&&window.posthog.capture)window.posthog.capture('damarun_api_error',{api_route:route,error_type:'network',duration_ms:Math.round(performance.now()-started)});}catch(e){}
+   throw error;
+  });
+ };
+ window.addEventListener('error',function(event){try{if(window.posthog&&window.posthog.captureException)window.posthog.captureException(event.error||new Error('Browser runtime error'),{source:'damarun_student'});}catch(e){}});
+ window.addEventListener('unhandledrejection',function(event){try{if(window.posthog&&window.posthog.captureException)window.posthog.captureException(event.reason instanceof Error?event.reason:new Error('Unhandled promise rejection'),{source:'damarun_student'});}catch(e){}});
+})();
+</script>
 </head>
 <body>
 <div class="announcement"><span class="live-dot"></span>YOUR PERSONAL LEARNING SPACE</div>
