@@ -1172,12 +1172,10 @@ async function sendToDamarunAI(){
    memory:aiLongTermMemory
   });
   let response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:chatPayload});
-  if(!signedInUser&&response.status===401){
-   const expired=await response.clone().json().catch(()=>({}));
-   if(/anonymous session|session expired|identify this ai session/i.test(expired.error||"")){
-    const renewedToken=await getAIAuthToken(true);
-    response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+renewedToken},body:chatPayload});
-   }
+  if(response.status===401){
+   // Recover automatically from expired student or guest credentials without asking the learner to refresh.
+   const renewedToken=await getAIAuthToken(true,true);
+   response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+renewedToken},body:chatPayload});
   }
   let data={};
   if(!response.ok){
@@ -1249,8 +1247,8 @@ chatSend.addEventListener("click",sendToDamarunAI);chatInput.addEventListener("k
 let CHAT_STORE_KEY="damarun_ai_chats_v1_guest";
 let savedChats=[];let activeChatId=null;
 let cloudSaveTimer=null;
-async function getAIAuthToken(forceGuestRefresh=false){
- if(signedInUser){
+async function getAIAuthToken(forceGuestRefresh=false,forceGuest=false){
+ if(signedInUser&&!forceGuest){
   const result=await client.auth.token();
   return typeof result==="string"?result:(result?.data?.token||result?.token||null);
  }
