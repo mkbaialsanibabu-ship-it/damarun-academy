@@ -1502,7 +1502,7 @@ $("aiImageGenerate")?.addEventListener("click",async()=>{
  },true);
  document.addEventListener("click",event=>{
   const panel=byId("aiMorePanel"),more=byId("aiMoreButton");
-  if(panel&&!panel.contains(event.target)&&event.target!==more)panel.classList.remove("open");
+  if(panel&&!panel.contains(event.target)&&!more?.contains(event.target))panel.classList.remove("open");
  });
 })();
 </script>
