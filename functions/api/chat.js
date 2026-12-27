@@ -217,7 +217,7 @@ export async function onRequestPost({ request, env }) {
     }
     const isSupportSearch = /\b(tallafi|tallafin|tallafawa|sana['’]?a|grant|grants|government support|business support|funding|small business|msme|smedan|boi|scholarship|rancen|rancen kudi|tallafin gwamnati|neman tallafi|yadda ake nema|inda ake nema|rajista|registration|apply|application|eligibility|open now|available now)\b/i.test(latestQuestion);
     const isEmergencyHealthSearch = /\b(emergency|ambulance|hospital|clinic|doctor|medical|healthcare|first aid|trauma centre|trauma center|agajin gaggawa|asibiti|asibitin|likita|motar asibiti|gaggawa|jinya|ceto)\b/i.test(latestQuestion);
-    const wantsLiveSearch = isSupportSearch || isEmergencyHealthSearch || /\b(nemo min|nemo mana|ki\s*nemo|ka\s*nemo|ina\s*neman|kinemomin|nemomin|bincika|yi bincike|tattara bayanai|research|investigate|search the web|web search|browse the web|fact.?check|verify this|find me|look up|source for|madogara|tushen bayani|suratul?\s+[a-z]+|aya ta|ayat|verse|verses|quran|qur'an|hadith|hadisi|human rights|human right|nhrc|hakkokin dan adam|haqqin dan adam|haƙƙin ɗan adam|official link|official website|link din|link na|link to|send me the link|give me the link|website of|contact details|ina zan samu|inda zan samu|yadda ake nema|latest|current|today|right now|breaking news|news|price of|weather|exchange rate|2026|2027|yanzu|a yau|na yanzu|a wannan lokaci|sabbin bayanai|farashin|labaran yau|halin yanzu|waye shugaban|ina shugaban|wacece shugabar|wanene shugaban|menene sabon|me ya faru|a wannan shekara|wannan makon|watan nan|sabon farashi|canjin kudi|musayar kudi|hasashen yanayi|lokacin sallah|jadawalin)\b/i.test(latestQuestion);
+    const wantsLiveSearch = isSupportSearch || isEmergencyHealthSearch || /\b(nemo min|nemo mana|ki\s*nemo|ka\s*nemo|ina\s*neman|kinemomin|nemomin|bincika|yi bincike|tattara bayanai|research|investigate|search the web|web search|browse the web|fact.?check|verify this|find me|look up|source for|madogara|tushen bayani|suratul?\s+[a-z]+|aya ta|ayat|verse|verses|quran|qur'an|hadith|hadisi|human rights|human right|nhrc|hakkokin dan adam|haqqin dan adam|haƙƙin ɗan adam|official link|official website|link din|link na|link to|send me the link|give me the link|website of|contact details|ina zan samu|inda zan samu|yadda ake nema|latest|current|today|right now|breaking news|news|price of|weather|exchange rate|2026|2027|sabbin bayanai|farashin|labaran yau|halin yanzu|waye shugaban|ina shugaban|wacece shugabar|wanene shugaban|menene sabon|me ya faru|a wannan shekara|wannan makon|watan nan|sabon farashi|canjin kudi|musayar kudi|hasashen yanayi|lokacin sallah|jadawalin)\b/i.test(latestQuestion);
     let webSearchContext = "";
     let webSearchStatus = null;
     if (wantsLiveSearch) {
@@ -228,7 +228,7 @@ export async function onRequestPost({ request, env }) {
             method: "POST",
             headers: { "Authorization": "Bearer " + tavilyKey, "Content-Type": "application/json" },
             body: JSON.stringify({ query: (isEmergencyHealthSearch ? latestQuestion + " official hospital emergency department contact phone ambulance Nigeria Borno Maiduguri" : isSupportSearch ? latestQuestion + " official current government grants and small business support application Nigeria 2026" : latestQuestion).slice(0, 500), topic: "general", search_depth: "basic", max_results: 4, include_answer: false }),
-            signal: AbortSignal.timeout(8000)
+            signal: AbortSignal.timeout(4500)
           });
           const searchData = await searchResponse.json().catch(() => ({}));
           if (searchResponse.ok && Array.isArray(searchData.results)) {
@@ -349,7 +349,7 @@ export async function onRequestPost({ request, env }) {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(geminiPayload),
-          signal: AbortSignal.timeout(35000)
+          signal: AbortSignal.timeout(18000)
         });
       } catch { return null; }
     };
@@ -402,7 +402,7 @@ export async function onRequestPost({ request, env }) {
             max_completion_tokens: 1200,
             stream: true
           }),
-          signal: AbortSignal.timeout(25000)
+          signal: AbortSignal.timeout(12000)
         });
       } catch { return null; }
     };
@@ -431,7 +431,7 @@ export async function onRequestPost({ request, env }) {
             max_tokens: (isCodeFix || isCodeExplanation || isCodeReview || isDeepReasoning) ? 3500 : 1200,
             stream: true
           }),
-          signal: AbortSignal.timeout(30000)
+          signal: AbortSignal.timeout(15000)
         });
       } catch { return null; }
     };
