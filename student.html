@@ -655,10 +655,7 @@ async function loadGamification(){
 loadGamification();
 
 }
-// Keep core workspace controls responsive while account and cloud data load.
-$("aiNewChat")?.addEventListener("click",startNewChat);
-$("aiMoreButton")?.addEventListener("click",()=>{$("aiMorePanel")?.classList.toggle("open");});
-$("aiSidebarMore")?.addEventListener("click",()=>{$("aiSidebarTools")?.classList.toggle("open");});
+// Core workspace controls are registered once above; avoid duplicate toggles here.
 import("https://esm.sh/@neon/neon-js").then(({createClient})=>{client=createClient(neonConfig);}).catch(error=>{console.error("Neon SDK unavailable; guest workspace remains active.",error);}).finally(()=>{initializeStudent().then(initializeAIStorage);});
 // One signed-in AI workspace: the sidebar routes to the academy's existing tools.
 const chatHistory=[];
