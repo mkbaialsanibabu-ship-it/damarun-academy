@@ -1163,18 +1163,22 @@ async function sendToDamarunAI(){
   const attachments=await Promise.all(files.map(readAIFile));
   const isMobileAppRequest=nextAITask==="mobile"||/\b(build|create|make|develop|design)\b.{0,45}\b(app|application|android app|mobile app)\b|\b(gina|kirkiro|ƙirƙiro)\b.{0,45}\b(app|manhaja)\b/i.test(userPrompt);
   const taskType=isMobileAppRequest?"mobile_app_generation":(nextAITask==="build"||((Boolean(savedChats.find(x=>x.id===activeChatId)?.builderArtifact)||chatHistory.some(m=>m.role==="assistant"&&extractBuilderArtifact(m.content)))&&/\b(change|update|edit|modify|add|remove|delete|fix|improve|redesign|continue|finish|make|gyara|kara|ƙara|cire|sake|canza)\b/i.test(userPrompt)))?"website_generation":nextAITask==="mentor"?"mentor":nextAITask==="fix"?"code_fix":nextAITask==="explain"?"code_explanation":nextAITask==="review"?"code_review":"chat";
-  const response=await fetch("/api/chat",{
-   method:"POST",
-   headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
-   body:JSON.stringify({
-    messages:[...chatHistory,{role:"user",content:userPrompt}],
-    attachments,
-    taskType,
-    replyLanguage:({en:"English",ha:"Hausa",yo:"Yoruba",ig:"Igbo",pcm:"Nigerian Pidgin",kau:"Kanuri",ff:"Fulfulde"}[window.DAMARUN_LANGUAGE?.get?.()]||"English"),
-    learnerProfile:{level:"Beginner",subject:"Web and mobile app development, AI and no-code",goal:"Learn and build useful digital products",learningStyle:"Step-by-step"},
-    memory:aiLongTermMemory
-   })
+  const chatPayload=JSON.stringify({
+   messages:[...chatHistory,{role:"user",content:userPrompt}],
+   attachments,
+   taskType,
+   replyLanguage:({en:"English",ha:"Hausa",yo:"Yoruba",ig:"Igbo",pcm:"Nigerian Pidgin",kau:"Kanuri",ff:"Fulfulde"}[window.DAMARUN_LANGUAGE?.get?.()]||"English"),
+   learnerProfile:{level:"Beginner",subject:"Web and mobile app development, AI and no-code",goal:"Learn and build useful digital products",learningStyle:"Step-by-step"},
+   memory:aiLongTermMemory
   });
+  let response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:chatPayload});
+  if(!signedInUser&&response.status===401){
+   const expired=await response.clone().json().catch(()=>({}));
+   if(/anonymous session|session expired|identify this ai session/i.test(expired.error||"")){
+    const renewedToken=await getAIAuthToken(true);
+    response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+renewedToken},body:chatPayload});
+   }
+  }
   let data={};
   if(!response.ok){
    data=await response.json().catch(()=>({}));
@@ -1245,16 +1249,17 @@ chatSend.addEventListener("click",sendToDamarunAI);chatInput.addEventListener("k
 let CHAT_STORE_KEY="damarun_ai_chats_v1_guest";
 let savedChats=[];let activeChatId=null;
 let cloudSaveTimer=null;
-async function getAIAuthToken(){
+async function getAIAuthToken(forceGuestRefresh=false){
  if(signedInUser){
   const result=await client.auth.token();
   return typeof result==="string"?result:(result?.data?.token||result?.token||null);
  }
+ if(forceGuestRefresh)aiGuestToken=null;
  if(aiGuestToken)return aiGuestToken;
  aiGuestDeviceId=aiGuestDeviceId||ensureAIGuestDeviceId();
- const response=await fetch("/api/guest-session",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({deviceId:aiGuestDeviceId})});
+ const response=await fetch("/api/guest-session",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({deviceId:aiGuestDeviceId}),cache:"no-store"});
  const data=await response.json().catch(()=>({}));
- if(!response.ok||!data.token)throw new Error(data.error||"Could not start your private guest workspace.");
+ if(!response.ok||!data.token)throw new Error(data.error||"Could not start your free DAMARUN AI chat.");
  aiGuestToken=data.token;
  return aiGuestToken;
 }
