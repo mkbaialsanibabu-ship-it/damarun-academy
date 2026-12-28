@@ -3,6 +3,65 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#080b09;--panel:#121914;--line:#29392d;--gold:#e5c274;--muted:#a8b3a8;--green:#9cce9e}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f3f5ef;font-family:'DM Sans',sans-serif}a{color:inherit}.wrap{width:min(1100px,calc(100% - 28px));margin:auto}.top{padding:18px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font:800 15px Manrope;color:var(--gold)}.back{border:1px solid var(--line);padding:10px 13px;border-radius:10px;text-decoration:none;font-size:12px}.hero{padding:38px 0 25px}.eyebrow{color:var(--green);font-size:10px;letter-spacing:.17em;font-weight:800}.hero h1{font:800 clamp(30px,6vw,48px)/1.1 Manrope;margin:10px 0}.hero p{max-width:700px;color:var(--muted);line-height:1.8;font-size:14px}.chips{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.chips a{padding:10px 13px;background:#172219;border:1px solid var(--line);border-radius:30px;text-decoration:none;font-size:11px;color:#dbe9d9}.section{padding:24px 0;scroll-margin-top:15px}.section h2{font:800 22px Manrope;margin:0 0 8px}.lead{color:var(--muted);font-size:13px;line-height:1.7;margin:0 0 17px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.card{background:linear-gradient(145deg,#17221a,#101611);border:1px solid var(--line);border-radius:15px;padding:17px}.card h3{font:700 15px Manrope;color:var(--gold);margin:0 0 8px}.card p,.card li{font-size:12px;line-height:1.75;color:#c4cec4}.card ul{padding-left:18px;margin:8px 0}.tag{display:inline-block;color:var(--green);font-size:9px;letter-spacing:.1em;font-weight:800;margin-bottom:10px}.two{display:grid;grid-template-columns:1fr 1fr;gap:13px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}.panel h3{margin:0 0 12px;font:700 16px Manrope;color:var(--gold)}label{display:block;font-size:11px;color:#c6d0c5;margin:11px 0 5px}input,select{width:100%;padding:12px;border:1px solid #394a3d;border-radius:9px;background:#090f0b;color:#fff;font:13px 'DM Sans'}button,.btn{cursor:pointer;border:0;border-radius:10px;background:var(--gold);color:#15170f;font-weight:800;padding:12px 15px;font-size:12px;text-decoration:none;display:inline-block;margin-top:12px}.result{margin-top:14px;padding:14px;border:1px solid #465b48;background:#0c160e;border-radius:10px;line-height:1.8;font-size:13px}.muted{color:var(--muted)}.warning{border-left:3px solid #d8a64f;background:#211a0d;padding:14px;border-radius:0 10px 10px 0;color:#e7d6b4;font-size:12px;line-height:1.8}.steps{counter-reset:step;display:grid;gap:10px}.step{padding:14px;border:1px solid var(--line);border-radius:12px;background:#111813;font-size:12px;line-height:1.8;color:#c9d3c9}.step b{color:var(--gold)}.footer{padding:28px 0 50px;border-top:1px solid var(--line);color:#8f9b90;font-size:11px;line-height:1.8}@media(max-width:760px){.grid{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.hero{padding-top:27px}}@media(max-width:430px){.grid{grid-template-columns:1fr}.top{align-items:flex-start}.top-tools{flex-wrap:wrap;justify-content:flex-end}}.top-tools{display:flex;align-items:center;gap:8px}.top-tools label{margin:0;color:var(--muted);font-size:11px}.top-tools select{width:auto;max-width:145px;padding:9px;font-size:11px}.farm-chat{background:linear-gradient(145deg,#142019,#0d130f);border:1px solid #36513b;border-radius:18px;overflow:hidden}.farm-chat-head{display:flex;align-items:center;gap:10px;padding:15px 17px;border-bottom:1px solid var(--line)}.farm-chat-head strong{display:block;color:var(--gold);font:800 12px Manrope;letter-spacing:.08em}.farm-chat-head small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.online-dot{width:9px;height:9px;border-radius:50%;background:#79d58b;box-shadow:0 0 12px #79d58b}.farm-chat-messages{height:290px;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px}.farm-bubble{max-width:88%;padding:12px 14px;border-radius:13px;font-size:12px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}.farm-bubble.assistant{align-self:flex-start;background:#1b2a20;border:1px solid #344b38;color:#e1e9df}.farm-bubble.user{align-self:flex-end;background:#e5c274;color:#15170f}.farm-chat-form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}.farm-chat-form input{flex:1;min-width:0}.farm-chat-form button{margin:0;min-width:72px}.farm-chat-note{padding:0 14px 13px;margin:0;color:#94a294;font-size:10px;line-height:1.6}.animal-card{padding:0;overflow:hidden;display:flex;flex-direction:column}.animal-photo{display:block;width:100%;height:165px;object-fit:cover;background:#1b2a20}.animal-card-body{padding:14px;display:flex;flex-direction:column;align-items:flex-start;flex:1}.animal-card-body h3{margin:0 0 7px}.animal-card-body p{margin:0 0 10px}.animal-open{margin-top:auto;width:100%;text-align:center;background:#e5c274;color:#15170f}.animal-modal{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;padding:16px}.animal-modal.open{display:flex}.animal-modal-box{width:min(620px,100%);max-height:92vh;overflow:auto;background:#121914;border:1px solid #52664f;border-radius:18px;box-shadow:0 20px 80px #000}.animal-modal-box img{width:100%;height:min(42vh,300px);object-fit:cover;display:block;background:#1b2a20}.animal-modal-content{padding:18px}.animal-modal-content h2{font:800 22px Manrope;color:var(--gold);margin:0 0 8px}.animal-modal-content p,.animal-modal-content li{font-size:13px;line-height:1.8;color:#d1dbd0}.animal-modal-content ul{padding-left:20px}.animal-modal-close{float:right;margin:0 0 12px 12px;background:#d9e2d6;color:#111}.animal-modal-content:after{content:"";display:block;clear:both}
+
+/* DAMARUN AGRI — unified emerald visual finish */
+:root{--bg:#07110d;--panel:#101d16;--line:rgba(133,190,148,.19);--gold:#e6c477;--green:#9be4b0;--muted:#a9b9ad}
+html{scroll-behavior:smooth;scroll-padding-top:18px}
+body{background:radial-gradient(ellipse at 12% 0%,rgba(41,112,70,.20),transparent 38%),radial-gradient(ellipse at 92% 18%,rgba(191,151,76,.09),transparent 30%),linear-gradient(180deg,#07110d,#09130e 58%,#07110d);-webkit-font-smoothing:antialiased}
+.top{border-bottom-color:var(--line);padding-top:20px;padding-bottom:20px}
+.brand{letter-spacing:.09em}
+.back,.chips a{border-radius:999px;transition:all .2s ease}
+.back:hover,.chips a:hover{border-color:var(--green);background:#1b3022;transform:translateY(-1px)}
+.hero{padding-top:54px;padding-bottom:38px}
+.hero h1{letter-spacing:-.055em;max-width:850px}
+.hero p,.lead{max-width:760px}
+.eyebrow{letter-spacing:.2em}
+.chips a{background:linear-gradient(145deg,#17281d,#101b14);padding:11px 15px}
+.section{padding-top:34px;padding-bottom:34px}
+.section h2{letter-spacing:-.035em}
+.grid{gap:15px}
+.card,.panel,.farm-chat{border-radius:19px;box-shadow:0 15px 38px rgba(0,0,0,.22)}
+.card{background:linear-gradient(150deg,rgba(24,42,29,.97),rgba(13,24,17,.98));border-color:rgba(133,190,148,.2);transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.card:hover{transform:translateY(-3px);border-color:rgba(155,228,176,.55);box-shadow:0 20px 45px rgba(0,0,0,.3)}
+.panel{background:linear-gradient(145deg,#14231a,#0d1711);border-color:rgba(133,190,148,.25)}
+.step{border-radius:14px;background:linear-gradient(145deg,#142219,#0e1711);border-color:rgba(133,190,148,.2)}
+input,select{min-height:45px;border-radius:12px;border-color:#395441;background:#09140d}
+input:focus,select:focus{outline:0;border-color:var(--green);box-shadow:0 0 0 3px rgba(155,228,176,.12)}
+button,.btn{border-radius:12px;min-height:44px;transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+button:hover,.btn:hover{filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 8px 22px rgba(230,196,119,.15)}
+button:active,.btn:active{transform:scale(.98)}
+.warning{border-radius:0 13px 13px 0}
+.farm-chat{border-color:rgba(155,228,176,.34);box-shadow:0 20px 55px rgba(0,0,0,.28)}
+.farm-chat-head{background:rgba(155,228,176,.035)}
+.farm-chat-messages{scrollbar-color:#3d6247 transparent}
+.farm-chat-form{background:rgba(0,0,0,.12)}
+.animal-card{overflow:hidden}
+.animal-photo{transition:transform .35s ease}
+.animal-card:hover .animal-photo{transform:scale(1.025)}
+.animal-card-body{background:linear-gradient(180deg,#14231a,#0e1711)}
+.animal-open{border-radius:10px}
+.animal-modal-box{box-shadow:0 25px 90px rgba(0,0,0,.6)}
+.footer{border-top-color:var(--line);padding-top:24px}
+@media(max-width:760px){
+ .wrap{width:calc(100% - 30px)}
+ .top{align-items:center}
+ .top-tools{gap:7px}
+ .top-tools select{max-width:125px}
+ .back{padding:10px;font-size:11px}
+ .hero{padding-top:38px}
+ .hero h1{font-size:clamp(31px,9vw,43px)}
+ .hero p{font-size:13px}
+ .chips{gap:7px}
+ .chips a{font-size:10px;padding:9px 11px}
+ .section{padding:25px 0}
+ .section h2{font-size:21px}
+ .card,.panel{padding:15px}
+ .farm-chat-messages{height: min(42vh,330px);min-height:230px}
+ .farm-chat-form{padding:10px}
+ .farm-chat-form button{min-width:65px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
 </style></head><body><div class="wrap">
 <header class="top"><div class="brand">DAMARUN · AGRI</div><div class="top-tools"><label class="language-label" for="farmLanguage">Language</label><select id="farmLanguage" aria-label="Choose language"><option value="en">English</option><option value="ha">Hausa</option><option value="yo">Yorùbá</option><option value="ig">Igbo</option><option value="pcm">Nigerian Pidgin</option><option value="kau">Kanuri</option><option value="ff">Fulfulde</option></select><a class="back" href="./student.html">← Back to DAMARUN AI</a></div></header>
 <section class="hero"><div class="eyebrow" id="eyebrow">LEARNING · MANAGEMENT · BUSINESS</div><h1 id="pageTitle">Livestock & Farming Centre</h1><p id="intro">A practical guide to choosing animals, preparing housing, feeding, hygiene, animal health, farm finances, buying livestock and selling farm produce. Designed for beginners and experienced farmers.</p><div class="chips" id="chips"></div></section>
