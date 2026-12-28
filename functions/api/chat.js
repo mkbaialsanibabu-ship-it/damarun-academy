@@ -363,7 +363,7 @@ export async function onRequestPost({ request, env }) {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(geminiPayload),
-          signal: AbortSignal.timeout(18000)
+          signal: AbortSignal.timeout(15000)
         });
       } catch { return null; }
     };
@@ -416,7 +416,7 @@ export async function onRequestPost({ request, env }) {
             max_completion_tokens: outputTokenBudget,
             stream: true
           }),
-          signal: AbortSignal.timeout(12000)
+          signal: AbortSignal.timeout(9000)
         });
       } catch { return null; }
     };
@@ -445,7 +445,7 @@ export async function onRequestPost({ request, env }) {
             max_tokens: outputTokenBudget,
             stream: true
           }),
-          signal: AbortSignal.timeout(15000)
+          signal: AbortSignal.timeout(10000)
         });
       } catch { return null; }
     };
@@ -472,7 +472,7 @@ export async function onRequestPost({ request, env }) {
             max_tokens: outputTokenBudget,
             stream: true
           }),
-          signal: AbortSignal.timeout(30000)
+          signal: AbortSignal.timeout(20000)
         });
       } catch { return null; }
     };
