@@ -45,7 +45,7 @@ export async function onRequestPost({ request, env }) {
       premiumActive = Array.isArray(entitlementRows) && entitlementRows[0]?.premium_active === true && (!entitlementRows[0]?.premium_expires_at || new Date(entitlementRows[0].premium_expires_at).getTime() > Date.now());
     }
     const key = env.GEMINI_API_KEY;
-    if (!key && !env.AI && !env.GROQ_API_KEY && !env.OPENROUTER_API_KEY && !env.SAMBANOVA_API_KEY) return Response.json({ error: "No AI provider is configured. Please configure at least one AI provider key." }, { status: 503 });
+    if (!key && !env.AI && !env.GROQ_API_KEY && !env.OPENROUTER_API_KEY && !env.SAMBANOVA_API_KEY && !env.OPENAI_API_KEY) return Response.json({ error: "No AI provider is configured. Please configure at least one AI provider key." }, { status: 503 });
     let body;
     try { body = await request.json(); } catch { return Response.json({ error: "Invalid JSON request." }, { status: 400 }); }
     const messages = Array.isArray(body.messages) ? body.messages : [];
@@ -337,6 +337,7 @@ export async function onRequestPost({ request, env }) {
     // GLM handles selected deep-reasoning and code-analysis tasks first.
     // Groq remains first for everyday text; Gemini remains the multimodal and
     // long-form generation engine. Every route has an automatic fallback.
+    const useOpenAIFirst = Boolean(env.OPENAI_API_KEY) && attachments.length === 0;
     const useOpenRouterFirst = Boolean(env.OPENROUTER_API_KEY) &&
       attachments.length === 0 &&
       !isWebsiteGeneration && !isMobileAppGeneration &&
@@ -391,6 +392,35 @@ export async function onRequestPost({ request, env }) {
       } catch {
         return null;
       }
+    };
+    // Optional OpenAI text engine. The key stays server-side; Gemini remains the
+    // multimodal route and all existing providers remain available as fallbacks.
+    const makeOpenAIStream = async () => {
+      if (!env.OPENAI_API_KEY || attachments.length) return null;
+      try {
+        const openAIMessages = [
+          { role: "system", content: systemInstruction },
+          ...contents.map(message => ({
+            role: message.role === "model" ? "assistant" : "user",
+            content: message.parts.map(part => part.text || "").join("\\n")
+          }))
+        ];
+        return await fetch("https://api.openai.com/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + env.OPENAI_API_KEY,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            model: env.OPENAI_MODEL || "gpt-5.4-mini",
+            messages: openAIMessages,
+            max_completion_tokens: outputTokenBudget,
+            stream: true,
+            store: false
+          }),
+          signal: AbortSignal.timeout(20000)
+        });
+      } catch { return null; }
     };
     const makeGroqStream = async () => {
       try {
@@ -471,10 +501,18 @@ export async function onRequestPost({ request, env }) {
         });
       } catch { return null; }
     };
-    let upstream = useOpenRouterFirst
-      ? await makeOpenRouterStream()
-      : (useGroq ? await makeGroqStream() : null);
-    let provider = upstream?.ok ? (useOpenRouterFirst ? "openrouter" : "groq") : "";
+    let upstream = useOpenAIFirst
+      ? await makeOpenAIStream()
+      : (useOpenRouterFirst
+        ? await makeOpenRouterStream()
+        : (useGroq ? await makeGroqStream() : null));
+    let provider = upstream?.ok
+      ? (useOpenAIFirst ? "openai" : (useOpenRouterFirst ? "openrouter" : "groq"))
+      : "";
+    if ((!upstream || !upstream.ok || !upstream.body) && useOpenAIFirst && useOpenRouterFirst) {
+      upstream = await makeOpenRouterStream();
+      provider = upstream?.ok ? "openrouter" : "";
+    }
     if ((!upstream || !upstream.ok || !upstream.body) && useGroq) {
       upstream = await makeOpenRouterStream();
       provider = upstream?.ok ? "openrouter" : "";
@@ -521,7 +559,7 @@ export async function onRequestPost({ request, env }) {
       }, { status: quotaExceeded ? 429 : 503 });
     }
     let responseBody = upstream.body;
-    if (provider === "groq" || provider === "openrouter" || provider === "sambanova") {
+    if (provider === "openai" || provider === "groq" || provider === "openrouter" || provider === "sambanova") {
       const reader = upstream.body.getReader();
       const encoder = new TextEncoder();
       const decoder = new TextDecoder();
