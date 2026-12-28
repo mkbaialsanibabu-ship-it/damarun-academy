@@ -494,7 +494,7 @@ export async function onRequestPost({ request, env }) {
             model: "gpt-oss-120b",
             messages: sambaMessages,
             temperature: 0.4,
-            max_tokens: (isCodeFix || isCodeExplanation || isCodeReview || isDeepReasoning) ? 3500 : 1200,
+            max_tokens: outputTokenBudget,
             stream: true
           }),
           signal: AbortSignal.timeout(30000)
@@ -512,6 +512,10 @@ export async function onRequestPost({ request, env }) {
     if ((!upstream || !upstream.ok || !upstream.body) && useOpenAIFirst && useOpenRouterFirst) {
       upstream = await makeOpenRouterStream();
       provider = upstream?.ok ? "openrouter" : "";
+    }
+    if ((!upstream || !upstream.ok || !upstream.body) && useOpenAIFirst && useGroq) {
+      upstream = await makeGroqStream();
+      provider = upstream?.ok ? "groq" : "";
     }
     if ((!upstream || !upstream.ok || !upstream.body) && useGroq) {
       upstream = await makeOpenRouterStream();
