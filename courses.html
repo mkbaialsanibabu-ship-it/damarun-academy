@@ -9,6 +9,56 @@
 <style>
 .course-wrap{max-width:1120px;margin:auto;padding:56px 24px 90px}.course-intro{max-width:760px;margin:35px 0 42px}.course-intro h1{font:800 clamp(2.4rem,7vw,5rem)/1.05 Manrope,sans-serif;letter-spacing:-.06em;margin:18px 0}.course-intro h1 em{color:#d8b45c;font-style:normal}.course-intro p,.course-card p{color:#aaa;line-height:1.75}.course-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.course-card{background:#111;border:1px solid #30291b;border-radius:16px;padding:25px;display:flex;flex-direction:column;min-height:360px}.course-card .num{color:#d8b45c;font-size:.76rem;letter-spacing:.12em}.course-card h2{font:750 1.45rem Manrope,sans-serif;margin:18px 0 8px}.course-card ul{padding-left:19px;color:#ddd;line-height:1.9;font-size:.92rem}.course-card .level{margin-top:auto;padding-top:15px;color:#d8b45c;font-size:.82rem}.course-note{margin-top:28px;padding:18px 20px;border-left:2px solid #d8b45c;background:#14120e;color:#bbb;line-height:1.7}.back-link{color:#e3c16d;text-decoration:none}.course-footer{margin-top:45px;color:#777;font-size:.85rem}@media(max-width:760px){.course-grid{grid-template-columns:1fr}.course-wrap{padding:32px 18px 65px}.course-card{min-height:unset}}
 </style>
+<style id="damarun-unified-visual-system">
+:root{--bg:#07120f;--panel:#0e1d18;--gold:#d8b56b;--gold2:#f0d79c;--text:#f3f7f3;--muted:#a5b6ad;--line:#20372d;--mint:#79e0b4;--deep:#091713}
+html{background:var(--bg);scroll-padding-top:20px}
+body{background:radial-gradient(ellipse at 88% -8%,rgba(47,130,91,.19),transparent 38%),linear-gradient(180deg,#07120f,#091510 58%,#07110e);color:var(--text);font-family:"DM Sans",sans-serif}
+.announcement{background:#0d2119;color:#a9e7c7;border-bottom:1px solid #1c3c2c;letter-spacing:.14em;font-weight:700}
+.live-dot,.eyebrow span:first-child{background:var(--mint);box-shadow:0 0 13px #79e0b477}
+.nav{border-bottom-color:#244235}
+.brand{letter-spacing:.1em}.brand-mark{border-color:var(--mint);color:var(--mint);border-radius:9px;background:#10271d;box-shadow:0 0 25px #65d5a31a}
+.brand b{color:var(--mint)}
+.nav nav{color:#b5c9be}.nav nav a{transition:color .2s}.nav nav a:hover{color:var(--mint)}
+.button,.premium-cta{border-radius:10px;background:linear-gradient(135deg,#9ae8c0,#55c99a);color:#062016;box-shadow:0 8px 22px #43b98520;font-weight:800}
+.button:hover,.premium-cta:hover{background:linear-gradient(135deg,#b5f4d2,#75ddb0);transform:translateY(-2px)}
+.course-wrap,.premium-wrap,.studio,.guide{position:relative}
+.course-intro h1,.studio-head h1,.guide h1,.premium-hero h1{letter-spacing:-.065em}
+.course-intro h1 em,.studio-head h1 em,.guide h1 em,.guide h2 em{color:var(--mint)}
+.course-card,.premium-card,.guide-card,.step,.studio-panel,.mock-screen{background:linear-gradient(145deg,#10231b,#0b1712 76%);border:1px solid #254638;border-radius:17px;box-shadow:0 16px 40px #0002}
+.course-card,.premium-card,.guide-card,.step{transition:transform .22s,border-color .22s,box-shadow .22s}
+.course-card:hover,.premium-card:hover,.guide-card:hover{transform:translateY(-3px);border-color:#4b9875;box-shadow:0 18px 42px #0004}
+.course-card .num,.course-card .level,.premium-card .symbol,.tool-logo,.step-num,.step-no{color:var(--mint)}
+.course-card h2,.premium-card h2,.guide h3{color:#eef8f1}
+.course-card p,.course-card ul,.premium-card p,.guide p,.step p{color:#adbbb3}
+.course-note,.notice,.premium-warning{background:#10231a;border-left-color:var(--mint);border-radius:0 12px 12px 0;color:#c4d8cb}
+.back-link,.guide a{color:var(--mint)}
+.premium-hero{border:1px solid #397958;border-radius:23px;background:radial-gradient(ellipse at 85% 0%,#62d6a326,transparent 46%),linear-gradient(145deg,#12291e,#0b1712);box-shadow:0 20px 55px #0003}
+.premium-crown{color:var(--mint)}
+.premium-hero p{color:#b7c9bd}
+.premium-plan{border-radius:15px!important;box-shadow:inset 0 1px #ffffff0a}
+.premium-plan.selected{border-color:#77dcae!important;background:linear-gradient(145deg,#173a29,#10251b)!important}
+.premium-plan small{color:#91e8bd!important}
+.premium-cta{border:0}
+.studio-head{padding:22px 24px;border:1px solid #244a38;border-radius:19px;background:radial-gradient(ellipse at 100% 0%,#4cc48d20,transparent 42%),linear-gradient(145deg,#10251b,#0b1712)}
+.studio-btn{border-radius:9px;border-color:#35664c;background:#10271d;color:#b5efce}
+.studio-btn.primary{background:linear-gradient(135deg,#9ae8c0,#55c99a);color:#062016;border-color:#69d5a3}
+.studio-panel-head,.studio-panel,.ai-command-panel,.challenge-arena,.mentor-panel{border-color:#2a513d}
+.ai-command-panel,.challenge-arena,.mentor-panel{background:radial-gradient(ellipse at 100% 0%,#5dd7a31a,transparent 42%),linear-gradient(145deg,#10251b,#0b1712);border-radius:18px}
+.ai-command-head strong,.challenge-top h2{color:#d5f6e2}
+.ai-command-head small,.challenge-kicker,.challenge-week{color:#8de4b5}
+.ai-command-row select,.ai-command-body textarea,.mentor-input,.challenge-submit textarea,.project-name,.code-editor{background:#07120f;border-color:#2b5140;color:#eaf6ed;border-radius:10px}
+.ai-command-result,.mentor-output,.challenge-result{background:#07120f;border-color:#315740;color:#d7e9dc;border-radius:12px}
+.preview-stage{background:radial-gradient(ellipse at center,#172b22,#08120e);border-top-color:#244235}
+.device-choice.active,.editor-tab.active{border-color:#6fd7a4;color:#b9f1d0;background:#153325}
+.editor-tab,.device-choice{border-radius:8px}
+.saved-item{background:#10251b;border-color:#2b513d;border-radius:11px}
+.saved-item button{border-radius:8px;color:#a5ebc3}
+.studio-note,.studio-tip{background:#10231a;border-left-color:var(--mint);color:#bfd0c5;border-radius:0 12px 12px 0}
+.prompt{background:#07120f;border-color:#315740;color:#bdebd0;border-radius:12px}
+.mock-screen{box-shadow:0 22px 60px #0005}
+@media(max-width:760px){.nav{height:68px}.studio-head{padding:17px}.course-wrap,.guide{padding-top:27px}.premium-wrap{margin-top:25px}.course-card{min-height:unset}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+</style>
 </head>
 <body>
 <div class="announcement"><span class="live-dot"></span>YOUR LEARNING JOURNEY STARTS HERE</div>
