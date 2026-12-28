@@ -888,14 +888,13 @@ function handleLiveVoiceEvent(event){
  }
  if(event.event_type==="output.interrupted")setStatus("You interrupted DAMARUN. Listening…");
  if(event.event_type==="output.transcript.delta"||event.event_type==="input.transcription.delta"){
-  const id=String(event.transcript_id||event.event_type);
   const source=event.source|| (event.event_type.startsWith("input.")?"user":"assistant");
-  const key=source+":"+id;
+  const key=source+":"+String(event.transcript_id||"active");
   liveVoiceCaptions[key]=(liveVoiceCaptions[key]||"")+(event.text||"");
  }
  if(event.event_type==="output.transcript.stop"||event.event_type==="input.transcription.completed"||event.event_type==="input.transcription.stop"){
   const source=event.source||(event.event_type.startsWith("input.")?"user":"assistant");
-  const key=source+":"+String(event.transcript_id||event.event_type);
+  const key=source+":"+String(event.transcript_id||"active");
   const transcript=(liveVoiceCaptions[key]||event.text||"").trim();
   delete liveVoiceCaptions[key];
   if(transcript)addChatMessage(source==="user"?"user":"assistant",transcript);
