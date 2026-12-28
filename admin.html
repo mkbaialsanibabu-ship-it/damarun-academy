@@ -31,6 +31,30 @@
  .student-card .actions button{min-height:46px}
 }
 </style>
+<style id="damarun-unified-emerald-pages">
+:root{--bg:#07120f;--panel:#0e1d18;--gold:#d8b56b;--gold2:#f0d79c;--text:#f3f7f3;--muted:#a5b6ad;--line:#20372d;--mint:#79e0b4}
+body{background:radial-gradient(ellipse at 88% -8%,rgba(47,130,91,.19),transparent 38%),linear-gradient(180deg,#07120f,#091510 58%,#07110e);color:var(--text)}
+.announcement{background:#0d2119;color:#a9e7c7;border-bottom:1px solid #1c3c2c}
+.live-dot,.eyebrow span:first-child{background:var(--mint);box-shadow:0 0 13px #79e0b477}
+.brand-mark{border-color:var(--mint);color:var(--mint);border-radius:9px;background:#10271d}
+.brand b{color:var(--mint)}
+.button,.ad-submit,.gate-primary{background:linear-gradient(135deg,#9ae8c0,#55c99a)!important;color:#062016!important;border:0!important;border-radius:10px;box-shadow:0 8px 22px #43b98520}
+.ad-panel,.admin-shell{background:radial-gradient(ellipse at 100% 0%,#4cc48d20,transparent 42%),linear-gradient(145deg,#10251b,#0b1712);border:1px solid #35684d;border-radius:20px;box-shadow:0 18px 50px #0003}
+.ad-panel h1 em,.admin-head h1 em{color:var(--mint)}
+.ad-intro,.ad-help,.admin-head p,.muted{color:#adbbb3}
+.ad-form label{color:#c4e3d0}
+.ad-form input,.ad-form textarea,.ad-form select,.search-input,.request textarea{background:#07120f;border-color:#2b5140;color:#eff8f1;border-radius:10px}
+.ad-price,.stat,.student-card,.request,.diagnostic-item{background:linear-gradient(145deg,#10231b,#0b1712);border-color:#2a513d;border-radius:13px}
+.ad-price b,.stat strong,.request code,.pending{color:var(--mint)}
+.admin-toolbar button,.admin-tools button,.gate-secondary{background:#10271d;border-color:#35664c;color:#b5efce;border-radius:9px}
+.admin-section h2,.student-card h3,.request h3{color:#e7f4eb}
+.premium-tag{border-color:#47795b;color:#9ae8c0}.premium-tag.off{border-color:#3b4a40;color:#a5b6ad}
+.actions .approve{background:linear-gradient(135deg,#9ae8c0,#55c99a);color:#062016}
+.actions .reject{background:#34221e;color:#ffc0ad}
+.status,.ad-status{color:#9ae8c0}
+.empty{border-color:#3c684d;color:#b5c7ba}
+@media(max-width:600px){.admin-stats{grid-template-columns:1fr 1fr}.ad-wrap{margin-top:22px}}
+</style>
 </head><body><div class="announcement"><span class="live-dot"></span>PRIVATE · ADMIN CONTROL CENTER</div><header class="nav wrap"><a class="brand" href="./index.html"><span class="brand-mark">D</span><span>DAMARUN <b>ACADEMY</b></span></a><div class="nav-actions"><a class="button button-small" href="./student.html">Student view</a></div></header>
 <main class="admin-wrap"><div class="admin-head"><div class="eyebrow"><span></span><span>SUPER ADMIN DASHBOARD</span></div><h1>Control your <em>academy.</em></h1><p>Manage student accounts, monitor Premium access and verify bank-transfer requests. Only the configured administrator account can use these controls.</p></div><div id="gate" class="empty">Checking administrator access…</div>
 <section id="dashboard" class="admin-shell hidden"><div class="admin-toolbar"><span class="admin-identity" id="adminIdentity"></span><button id="refreshBtn">↻ Refresh dashboard</button></div>
