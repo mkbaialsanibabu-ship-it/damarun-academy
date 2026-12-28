@@ -25,8 +25,11 @@ After changing a Cloudflare Pages secret, trigger a new deployment so the runtim
 
 Configure secrets in the Cloudflare Pages project settings. Never put secret values in frontend code or commit them to this repository.
 
-- `GEMINI_API_KEY` — Gemini API access for AI chat
-- `TAVILY_API_KEY` — optional live web search
+- `OPENAI_API_KEY` — optional primary text-chat provider; when present, DAMARUN uses streamed OpenAI text responses first. The key is read only on the server.
+- `OPENAI_MODEL` — optional model override; defaults to `gpt-5.4-mini`.
+- `GEMINI_API_KEY` — Gemini fallback and multimodal image/PDF analysis.
+- `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `SAMBANOVA_API_KEY` — optional text-provider fallbacks.
+- `TAVILY_API_KEY` — optional live web search.
 - `GITHUB_TOKEN` — fine-grained GitHub token for the repository integration
 
 The GitHub token should be restricted to this repository and granted only the required Contents read/write permission.
