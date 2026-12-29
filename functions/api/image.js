@@ -46,6 +46,16 @@ export async function onRequestPost({ request, env }) {
       return Response.json({ error: "Write a clear prompt (maximum 1,200 characters)." }, { status: 400 });
     }
 
+    const aspectRatio = typeof body.aspectRatio === "string" ? body.aspectRatio : "1:1";
+    const dimensions = {
+      "1:1": [1024, 1024],
+      "4:5": [896, 1120],
+      "3:2": [1152, 768],
+      "16:9": [1280, 720],
+      "9:16": [720, 1280]
+    };
+    const [imageWidth, imageHeight] = dimensions[aspectRatio] || dimensions["1:1"];
+
     const imageData = typeof body.imageData === "string" ? body.imageData : "";
     const mimeType = typeof body.mimeType === "string" ? body.mimeType : "";
     const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
@@ -84,8 +94,8 @@ export async function onRequestPost({ request, env }) {
       // FLUX.2 Klein supports image editing; keep edits on this model.
       const form = new FormData();
       form.set("prompt", prompt);
-      form.set("width", "1024");
-      form.set("height", "1024");
+      form.set("width", String(imageWidth));
+      form.set("height", String(imageHeight));
       const binary = Uint8Array.from(atob(imageData), char => char.charCodeAt(0));
       form.set("input_image_0", new Blob([binary], { type: mimeType }), "source-image");
       const multipartRequest = new Response(form);
