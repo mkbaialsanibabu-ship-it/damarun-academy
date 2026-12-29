@@ -9,6 +9,38 @@
 <style>
 .learn{max-width:1040px;margin:auto;padding:42px 22px 80px}.learn-head{margin:30px 0}.learn-head h1{font:800 clamp(2.2rem,6vw,4rem)/1.08 Manrope,sans-serif;letter-spacing:-.05em}.learn-head em{color:#d8b45c;font-style:normal}.learn-head p{color:#aaa;line-height:1.7;max-width:700px}.lesson-layout{display:grid;grid-template-columns:260px 1fr;gap:20px}.lesson-menu,.lesson-content{background:#111;border:1px solid #30291b;border-radius:15px;padding:22px}.lesson-menu h2{font:700 1rem Manrope;margin:0 0 15px}.lesson-menu h3{font:700 .72rem Manrope;color:#d8b45c;letter-spacing:.12em;margin:20px 0 8px}.lesson-menu button{width:100%;text-align:left;background:transparent;border:1px solid #292929;color:#ddd;border-radius:9px;padding:12px;margin:5px 0;font:600 .85rem 'DM Sans';cursor:pointer}.lesson-menu button.active{border-color:#d8b45c;color:#e8c66d;background:#1b180f}.lesson-content .kicker{color:#d8b45c;font-size:.75rem;letter-spacing:.13em}.lesson-content h2{font:800 clamp(1.6rem,4vw,2.4rem) Manrope;margin:13px 0}.lesson-content p,.lesson-content li{color:#c4c4c4;line-height:1.8}.lesson-content h3{font:700 1.05rem Manrope;margin-top:25px}.lesson-content pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#080808;border:1px solid #292929;border-radius:10px;padding:15px;color:#e8c66d;line-height:1.7}.lesson-content .task{padding:15px;background:#17140d;border-left:2px solid #d8b45c;margin-top:22px}.lesson-content .lesson-nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:25px}.lesson-nav button{background:#d8b45c;color:#111;border:0;border-radius:8px;padding:11px 15px;font-weight:700;cursor:pointer}.lesson-nav button.secondary{background:#242424;color:#eee}.lesson-nav button:disabled{opacity:.4;cursor:not-allowed}.notice{color:#888;font-size:.85rem;margin-top:25px;line-height:1.6}@media(max-width:720px){.lesson-layout{grid-template-columns:1fr}.lesson-menu{padding:15px}.lesson-menu button{width:auto;display:inline-block}.learn{padding:28px 16px 60px}}
 .complete-btn{margin-top:14px;border:1px solid #80672e;border-radius:8px;background:#17140d;color:#e8c66d;padding:10px 13px;font-weight:700;cursor:pointer}.complete-btn.done{background:#173022;border-color:#39734f;color:#a5e2bb}.quiz{margin-top:24px;background:#111;border:1px solid #30291b;border-radius:15px;padding:22px}.quiz h2{font:800 1.5rem Manrope;margin:0 0 8px}.quiz p{color:#aaa;line-height:1.6}.quiz-question{border-top:1px solid #292929;padding:16px 0}.quiz-question h3{font:700 1rem Manrope;margin:0 0 12px}.quiz-option{display:block;margin:8px 0;color:#ddd}.quiz-option input{accent-color:#d8b45c;margin-right:8px}.quiz-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}.quiz-actions button{border:0;border-radius:8px;padding:11px 15px;background:#d8b45c;color:#111;font-weight:700;cursor:pointer}.quiz-actions .reset{background:#292929;color:#eee}.quiz-result{margin-top:16px;padding:14px;border-radius:9px;background:#19160e;color:#e8c66d;line-height:1.6}.quiz-result:empty{display:none}.quiz-feedback{font-size:.85rem;color:#aaa;margin-top:8px;line-height:1.5}.quiz-question.correct{border-left:2px solid #55b981;padding-left:12px}.quiz-question.incorrect{border-left:2px solid #d87968;padding-left:12px}@media(max-width:720px){.quiz{padding:16px}}
+
+/* DAMARUN ACADEMY — emerald classroom experience */
+:root{--bg:#080f0b;--panel:#111d15;--gold:#e5c477;--gold2:#f3d995;--text:#f4f7f1;--muted:#a9b8ac;--line:rgba(139,190,150,.2)}
+body{background:radial-gradient(ellipse at 8% 0%,rgba(38,112,66,.19),transparent 36%),radial-gradient(ellipse at 92% 18%,rgba(195,155,79,.08),transparent 30%),linear-gradient(180deg,#080f0b,#0a130d 65%,#080f0b);color:var(--text);-webkit-font-smoothing:antialiased}
+.announcement{background:rgba(18,39,24,.88);color:#b5e4bf;border-bottom:1px solid var(--line);letter-spacing:.13em}
+.nav{border-bottom-color:var(--line)}
+.brand-mark{border-radius:9px;background:linear-gradient(145deg,rgba(155,218,168,.15),rgba(155,218,168,.025));border-color:#8acb98;color:#a9e5b6}
+.brand b{color:#a9e5b6}
+.button,.complete-action,.complete-btn,.lesson-nav button,.quiz-actions button,.actions button,.reward-button{border-radius:11px;transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+.button:hover,.complete-action:hover,.complete-btn:hover,.lesson-nav button:hover,.quiz-actions button:hover,.actions button:hover,.reward-button:hover{transform:translateY(-2px);filter:brightness(1.07);box-shadow:0 10px 24px rgba(135,205,150,.12)}
+.class-panel,.lesson-menu,.lesson-content,.quiz,.reward-card,.reward-panel{background:linear-gradient(150deg,#14231a,#0e1711);border:1px solid var(--line);border-radius:17px;box-shadow:0 15px 38px rgba(0,0,0,.22)}
+.class-head h1,.learn-head h1,.reward-head h1{letter-spacing:-.055em}
+.class-head h1 em,.learn-head em,.reward-head h1 em{color:#9ed9aa}
+.class-head p,.learn-head p,.reward-head p,.notice,.reward-note{color:var(--muted)}
+.course-select,.lesson-menu button,.lesson-item,.media-frame,.lesson-content pre,.option,.badge-item,.daily-box{background:#0b1510;border-color:rgba(139,190,150,.2);border-radius:11px}
+.lesson-item.active,.lesson-menu button.active,.option:has(input:checked){background:#1a3020;border-color:#9ed9aa;color:#e8f7e9}
+.lesson-number,.lesson-item .lesson-number,.lesson-menu h3,.lesson-content .kicker,.eyebrow,.lesson-meta,.class-status,.status,.reward-status{color:#a7e4b2}
+.class-progress{background:#24352a;border-radius:99px;overflow:hidden}
+.class-progress span{background:linear-gradient(90deg,#4b9c67,#b0e6b5)}
+.lesson-copy,.lesson-content p,.lesson-content li{color:#d1ddd2}
+.resource-row a,.complete-action,.complete-btn,.lesson-nav button,.quiz-actions button,.actions button,.reward-button{background:linear-gradient(135deg,#a6dcae,#77b98b);color:#07130b;border:0}
+.resource-row a,.lesson-nav button.secondary,.quiz-actions .reset{background:#17271d;color:#d9efdd;border:1px solid #3b6246}
+.reward-number{color:#a8e4b3}
+.badge-icon{background:#203b28;color:#b8eac0}
+.badge-item{border-color:var(--line)}
+.leader-row{border-bottom-color:var(--line)}
+.rank,.leader-points{color:#e7ca82}
+.class-empty{border-color:#47664d;color:#a9b8ac;border-radius:13px}
+input:focus-visible,button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #a8e4b3;outline-offset:3px}
+@media(max-width:760px){.classroom,.learn,.reward-shell{width:calc(100% - 28px)}.class-panel,.lesson-menu,.lesson-content,.quiz,.reward-panel{padding:15px}.class-layout,.lesson-layout,.reward-main{gap:12px}.class-head,.learn-head,.reward-head{margin-top:24px}.lesson-stage{min-height:260px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
 </style>
 </head>
 <body>
