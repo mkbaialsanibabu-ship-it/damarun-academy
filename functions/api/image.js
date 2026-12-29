@@ -109,8 +109,8 @@ export async function onRequestPost({ request, env }) {
       try {
         const form = new FormData();
         form.set("prompt", prompt);
-        form.set("width", "1024");
-        form.set("height", "1024");
+        form.set("width", String(imageWidth));
+        form.set("height", String(imageHeight));
         const multipartRequest = new Response(form);
         const contentType = multipartRequest.headers.get("content-type");
         const result = await env.AI.run(usedModel, {
