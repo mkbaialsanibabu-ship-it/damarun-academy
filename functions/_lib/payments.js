@@ -19,8 +19,12 @@ export async function authenticateStudent(request) {
 }
 
 export function getPaymentDb(env) {
-  if (!env.DATABASE_URL) throw new Error("Payment database is not configured yet.");
-  return neon(env.DATABASE_URL);
+  // Accept the common Neon/Postgres binding names used by deployment environments.
+  const connectionString = env.DATABASE_URL || env.NEON_DATABASE_URL || env.POSTGRES_URL || env.POSTGRES_PRISMA_URL;
+  if (!connectionString) {
+    throw new Error("Neon database connection is missing. Configure DATABASE_URL (or NEON_DATABASE_URL) in the deployment environment.");
+  }
+  return neon(connectionString);
 }
 
 export async function verifyFlutterwaveTransaction(transactionId, secretKey) {
