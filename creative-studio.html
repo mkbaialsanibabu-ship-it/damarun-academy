@@ -83,12 +83,12 @@ function renderPortraitGallery(query=""){
  const q=query.trim().toLowerCase();let shown=0;const html=[];
  portraitThemes.forEach((theme,ti)=>portraitFinishes.forEach((finish,fi)=>{
   const name=theme[0]+" — "+finish[0];if(q&&!name.toLowerCase().includes(q)&&!theme[1].toLowerCase().includes(q)&&!finish[1].toLowerCase().includes(q))return;
-  shown++;const photo=theme[2];const hue=(ti*37+fi*19)%360;
+  shown++;const uniqueLock=ti*10+fi+1;const imageKeywords=(theme[0]+" portrait "+finish[0]).toLowerCase().replace(/[^a-z0-9 ]/g," ").trim().replace(/ +/g,",");const imageUrl="https://loremflickr.com/640/820/"+encodeURIComponent(imageKeywords)+"?lock="+uniqueLock;const hue=(ti*37+fi*19)%360;
   const prompt="Create a photorealistic portrait transformation using the uploaded reference photo. "+IDENTITY_LOCK+
   "STRICT RULE: The person must remain unmistakably the exact same individual as in the reference. Preserve the original face geometry and every identity-defining feature pixel-faithfully as far as the model allows: face shape, forehead, eyes and eye spacing, eyebrows, nose bridge and tip, nostrils, lips, mouth, teeth if visible, cheeks, cheekbones, jaw, chin, ears, skin tone and undertone, age, hairline, hairstyle unless the user explicitly requests a hairstyle change, and all distinctive marks. Do not swap faces, beautify, slim or reshape the face, change age, alter ethnicity, lighten or darken skin, invent facial details, or create a lookalike. Keep natural body proportions. "+ 
   "STYLE DIRECTION: "+theme[1]+". "+finish[1]+". "+
   "Only adapt clothing, non-identity accessories, pose, camera framing, lighting, background, environment and color grading to achieve this style. Keep anatomy realistic, hands natural, clothing properly fitted, and the scene coherent. No text, watermark, logo, collage, extra fingers or duplicate people. If any style instruction conflicts with identity preservation, preserve the original person's identity first. Output one polished, high-resolution, realistic photograph.";
-  html.push('<button class="portrait-card" type="button" data-style="'+name.replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'" data-prompt="'+prompt.replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'" style="--portrait:url(https://images.unsplash.com/'+photo+'?auto=format&amp;fit=crop&amp;w=900&amp;q=82);--hue:'+hue+'"><small>✦ '+theme[0].toUpperCase()+'</small><span>'+name+'</span></button>');
+  html.push('<button class="portrait-card" type="button" data-style="'+name.replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'" data-prompt="'+prompt.replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'" style="--portrait:url(&quot;'+imageUrl+'&quot;);--hue:'+hue+'"><small>✦ '+theme[0].toUpperCase()+'</small><span>'+name+'</span></button>');
  }));
  portraitGrid.innerHTML=html.join("");$("portraitCount").textContent=shown+" of 200 portrait styles";$("portraitEmpty").hidden=shown!==0;
 }
