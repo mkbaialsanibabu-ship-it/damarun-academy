@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080808">
+<title>Creative Studio — DAMARUN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#080808;--panel:#121212;--panel2:#191714;--line:#332b1e;--gold:#e7c47a;--gold2:#f5dda7;--muted:#a59d8f;--white:#f7f4ed}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#3b2d162b,transparent 35%),var(--bg);color:var(--white);font-family:"DM Sans",sans-serif}a{color:inherit;text-decoration:none}button,input,textarea{font:inherit}.top{height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 max(18px,calc((100% - 1180px)/2));border-bottom:1px solid #ffffff12;background:#090909eF;position:sticky;top:0;z-index:5;backdrop-filter:blur(16px)}.brand{display:flex;align-items:center;gap:10px;font:800 13px Manrope;letter-spacing:.08em}.brand-mark{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(145deg,#f3d99c,#a77b32);color:#161109;font:900 19px Manrope}.brand small{display:block;font:600 8px "DM Sans";letter-spacing:.16em;color:#9c8b67;margin-top:3px}.top-actions{display:flex;gap:9px;align-items:center}.top-link,.top-btn{border:1px solid #473a25;background:#17140e;color:var(--gold2);border-radius:10px;padding:10px 13px;font-size:11px;font-weight:700}.top-btn{cursor:pointer}.wrap{width:min(1180px,calc(100% - 30px));margin:0 auto;padding:30px 0 70px}.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:22px;margin:10px 0 25px}.eyebrow{color:var(--gold);font-size:9px;font-weight:800;letter-spacing:.2em;text-transform:uppercase}.hero h1{font:800 clamp(30px,5vw,48px)/1.08 Manrope;letter-spacing:-.055em;margin:12px 0}.hero h1 span{color:var(--gold)}.hero p{max-width:570px;color:var(--muted);font-size:13px;line-height:1.8;margin:0}.status{font-size:10px;color:#a8c99c;min-height:18px;margin-top:10px}.layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(300px,.95fr);gap:15px;align-items:start}.panel{border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#171612,#101010);overflow:hidden;box-shadow:0 18px 55px #0005}.panel-head{padding:17px 19px;border-bottom:1px solid #ffffff12;display:flex;justify-content:space-between;align-items:center;gap:12px}.panel-head strong{font:700 13px Manrope}.panel-head small{color:#938a79;font-size:9px}.panel-body{padding:18px}.label{display:block;color:#cfc4ae;font-size:10px;font-weight:700;margin:0 0 9px}.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}.mode{border:1px solid #393326;background:#111;color:#c5bcad;border-radius:12px;padding:12px 9px;text-align:left;cursor:pointer;min-height:78px}.mode b{display:block;font-size:11px;margin-bottom:6px;color:#f2dfb5}.mode small{display:block;color:#958c7c;font-size:9px;line-height:1.45}.mode.active{border-color:#b48b45;background:linear-gradient(145deg,#302515,#17130d);box-shadow:inset 0 0 0 1px #a77b3233}.prompt{width:100%;min-height:124px;resize:vertical;border:1px solid #393326;border-radius:12px;background:#090909;color:#f5f0e6;padding:13px;outline:none;font-size:12px;line-height:1.7}.prompt:focus,.filebox:focus-within{border-color:#b48b45}.hint{color:#8f8779;font-size:9px;line-height:1.6;margin:8px 0 16px}.filebox{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px dashed #665333;border-radius:12px;background:#0d0d0c}.filebox span{min-width:0}.filebox b{display:block;font-size:10px}.filebox small{display:block;color:#8e8678;font-size:9px;margin-top:4px;overflow-wrap:anywhere}.filebox input{max-width:135px;color:#b8aa8f;font-size:9px}.primary{width:100%;margin-top:15px;padding:14px;border:0;border-radius:12px;background:linear-gradient(120deg,#f0d798,#bd9144);color:#1b150b;font-weight:800;font-size:12px;cursor:pointer;box-shadow:0 10px 30px #c69a4322}.primary:disabled{opacity:.55;cursor:wait}.quota{display:flex;justify-content:space-between;gap:10px;color:#9b927f;font-size:9px;margin-top:12px}.preview{min-height:390px;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#3a2d1722,transparent 55%),#0b0b0b;padding:15px}.empty{text-align:center;color:#8e8679;font-size:11px;line-height:1.8;max-width:230px}.empty i{display:grid;place-items:center;width:58px;height:58px;border:1px solid #574629;border-radius:18px;margin:0 auto 14px;color:var(--gold);font-size:25px;font-style:normal;background:#211a0f}.result{display:none;width:100%;height:auto;max-height:600px;object-fit:contain;border-radius:12px}.result-actions{display:none;gap:8px;padding:13px;border-top:1px solid #ffffff12}.result-actions a,.result-actions button{flex:1;text-align:center;border:1px solid #665333;border-radius:9px;padding:11px;background:#1c180f;color:var(--gold2);font-size:10px;font-weight:700;cursor:pointer}.section-title{display:flex;justify-content:space-between;align-items:center;margin:27px 2px 12px}.section-title strong{font:700 13px Manrope}.section-title small{color:#8e8679;font-size:9px}.features{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.feature{border:1px solid #30291e;border-radius:13px;padding:14px;background:#111}.feature b{display:block;color:#e9d19c;font-size:11px;margin-bottom:6px}.feature span{display:block;color:#918979;font-size:9px;line-height:1.6}.footnote{color:#81796c;font-size:9px;line-height:1.7;margin-top:18px}.toast{color:var(--gold2);font-size:10px;min-height:18px;margin-top:8px}
+@media(max-width:760px){.top{height:60px;padding:0 13px}.top-link,.top-btn{padding:9px 10px;font-size:10px}.wrap{padding-top:20px}.hero{display:block}.hero p{font-size:12px}.layout{grid-template-columns:1fr}.preview{min-height:290px}.features{grid-template-columns:1fr}.modes{gap:6px}.mode{padding:10px 7px;min-height:76px}.mode b{font-size:10px}.mode small{font-size:8px}.panel-body{padding:14px}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="./student.html"><span class="brand-mark">D</span><span>DAMARUN<small>CREATIVE STUDIO</small></span></a><div class="top-actions"><a class="top-link" href="./student.html">← Workspace</a><button class="top-btn" id="signInBtn" type="button" hidden>Continue with Google</button><a class="top-link" href="./premium.html">★ Premium</a></div></header>
+<main class="wrap">
+<section class="hero"><div><div class="eyebrow">Create · Transform · Share</div><h1>Your ideas, <span>made visual.</span></h1><p>Generate original images or transform your own photos with DAMARUN AI. Create portraits, product visuals, posters and social content from one simple studio.</p><div class="status" id="authStatus" aria-live="polite">Checking your DAMARUN account…</div></div></section>
+<div class="layout">
+<section class="panel"><div class="panel-head"><strong>✦ Create something</strong><small>AI IMAGE WORKSPACE</small></div><div class="panel-body">
+<label class="label">Choose a creative tool</label>
+<div class="modes" id="modes">
+<button class="mode active" data-mode="create" type="button"><b>✧ Create</b><small>Generate a new image from words</small></button>
+<button class="mode" data-mode="restore" type="button"><b>◈ Restore</b><small>Improve an old or unclear photo</small></button>
+<button class="mode" data-mode="edit" type="button"><b>✎ Edit</b><small>Change or restyle your photo</small></button>
+<button class="mode" data-mode="portrait" type="button"><b>◎ Portrait</b><small>Professional profile portraits</small></button>
+<button class="mode" data-mode="product" type="button"><b>▣ Product</b><small>Clean product and shop visuals</small></button>
+<button class="mode" data-mode="poster" type="button"><b>▤ Poster</b><small>Social media and promo artwork</small></button>
+</div>
+<label class="label" for="prompt">Describe what you want</label>
+<textarea class="prompt" id="prompt" maxlength="1200" placeholder="Example: Create a realistic professional portrait of an African entrepreneur in a modern office, warm cinematic lighting, elegant dark outfit, premium editorial photography."></textarea>
+<p class="hint">Tip: Describe the subject, background, lighting, mood and visual style. For photo editing, upload a picture and explain exactly what should change.</p>
+<label class="label" for="imageFile">Upload a photo to restore or edit (optional)</label>
+<div class="filebox"><span><b>Choose an image</b><small id="fileName">JPG, PNG or WEBP · maximum 5 MB</small></span><input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp"></div>
+<button class="primary" id="generateBtn" type="button">✨ Generate image</button>
+<div class="quota"><span id="quotaText">Free: 10 images per 24 hours · Premium: unlimited</span><span>Private gallery on this device</span></div>
+<div class="toast" id="status" aria-live="polite"></div>
+</div></section>
+<section class="panel"><div class="panel-head"><strong>Your result</strong><small>PREVIEW & DOWNLOAD</small></div><div class="preview"><div class="empty" id="empty"><i>✧</i>Your creation will appear here. Choose a style, describe your idea and create.</div><img class="result" id="result" alt="Your DAMARUN AI creation"></div><div class="result-actions" id="resultActions"><a id="downloadBtn" download="damarun-creation.png">↓ Download</a><button id="shareBtn" type="button">↗ Share</button></div></section>
+</div>
+<div class="section-title"><strong>More ways to create</strong><small>TOOLS IN THIS STUDIO</small></div>
+<div class="features"><article class="feature"><b>Photo restoration</b><span>Ask AI to improve faded, noisy or low-quality photos while preserving the subject.</span></article><article class="feature"><b>Business visuals</b><span>Create product scenes, promotional artwork and branded visual concepts.</span></article><article class="feature"><b>Creator content</b><span>Prepare eye-catching portraits and visual posts to share with your audience.</span></article></div>
+<p class="footnote">DAMARUN Creative Studio currently provides live AI image generation and image editing through the connected DAMARUN image service. Video generation, background removal and virtual try-on are not enabled in this first release; they will only be shown as available when real processing is connected. Free image usage follows the existing 10-images-per-24-hours limit. Premium access is checked by the server.</p>
+</main>
+<script type="module">
+import { createClient } from "https://esm.sh/@neon/neon-js";
+const client=createClient({auth:{url:"https://ep-wispy-mud-bjemc8t9.neonauth.c-3.eu-west-2.aws.neon.tech/damarun_academy/auth"},dataApi:{url:"https://ep-wispy-mud-bjemc8t9.apirest.c-3.eu-west-2.aws.neon.tech/damarun_academy/rest/v1"}});
+const $=id=>document.getElementById(id);
+let user=null,token=null,mode="create",latestImage=null;
+const presets={
+ create:"Create a high-quality, realistic, beautifully composed image of [describe your subject]. Premium professional photography, thoughtful lighting, detailed textures, balanced composition.",
+ restore:"Restore and enhance this uploaded photograph. Reduce blur, noise and fading, improve clarity and natural lighting, preserve the person's identity and original details. Do not invent facial features or change who the person is.",
+ edit:"Edit this uploaded photo as follows: [describe the exact changes]. Preserve the main subject's identity, natural proportions and important details.",
+ portrait:"Create a premium professional portrait from the uploaded photo. Use elegant studio lighting, a refined background and realistic skin texture. Preserve the person's identity and facial features.",
+ product:"Create a premium commercial product photograph of [describe the product]. Clean studio lighting, realistic materials, elegant background, sharp product focus and professional advertising composition.",
+ poster:"Create a polished promotional poster for [business, event or message]. Strong visual hierarchy, attractive layout, professional colors and space for clear readable headline text."
+};
+document.querySelectorAll(".mode").forEach(button=>button.addEventListener("click",()=>{
+ document.querySelectorAll(".mode").forEach(item=>item.classList.toggle("active",item===button));
+ mode=button.dataset.mode;$("prompt").value=presets[mode];
+ if(mode==="restore"||mode==="edit"||mode==="portrait")$("prompt").focus();
+}));
+$("imageFile").addEventListener("change",()=>{$("fileName").textContent=$("imageFile").files?.[0]?.name||"JPG, PNG or WEBP · maximum 5 MB";});
+async function refreshSession(){
+ try{
+  const session=await client.auth.getSession();user=session?.data?.user||null;
+  if(user){const result=await client.auth.token();token=typeof result==="string"?result:(result?.data?.token||result?.token||null);$("authStatus").textContent="Signed in as "+(user.name||user.email||"DAMARUN student")+". Your image tools are ready.";$("signInBtn").hidden=true;}
+  else{$("authStatus").textContent="Sign in with Google to use the AI image generator.";$("signInBtn").hidden=false;}
+ }catch(error){$("authStatus").textContent="Could not verify your session. Please reload or sign in again.";$("signInBtn").hidden=false;}
+}
+$("signInBtn").addEventListener("click",async()=>{
+ const button=$("signInBtn");button.disabled=true;button.textContent="Connecting…";
+ try{await client.auth.signIn.social({provider:"google",callbackURL:"https://damarun-academy.pages.dev/creative-studio.html",newUserCallbackURL:"https://damarun-academy.pages.dev/creative-studio.html",errorCallbackURL:"https://damarun-academy.pages.dev/creative-studio.html"});}
+ catch(error){$("authStatus").textContent=error?.message||"Google sign-in could not start.";button.disabled=false;button.textContent="Continue with Google";}
+});
+function fileToBase64(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]||"");reader.onerror=()=>reject(new Error("Could not read the selected image."));reader.readAsDataURL(file);});}
+$("generateBtn").addEventListener("click",async()=>{
+ const prompt=$("prompt").value.trim(),file=$("imageFile").files?.[0],button=$("generateBtn");
+ if(!user||!token){$("status").textContent="Please sign in with Google first.";$("signInBtn").hidden=false;return;}
+ if(!prompt){$("status").textContent="Describe the image or edit you want first.";$("prompt").focus();return;}
+ if(file&&(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024)){$("status").textContent="Choose a JPG, PNG or WEBP image smaller than 5 MB.";return;}
+ button.disabled=true;button.textContent="⏳ Creating your image…";$("status").textContent="DAMARUN AI is working on your image. Please wait.";
+ try{
+  const payload={prompt};if(file){payload.imageData=await fileToBase64(file);payload.mimeType=file.type;}
+  const response=await fetch("/api/image",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify(payload)});
+  const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Image generation failed.");
+  latestImage=data.image;$("result").src=latestImage;$("result").style.display="block";$("empty").style.display="none";$("downloadBtn").href=latestImage;$("resultActions").style.display="flex";
+  $("status").textContent=data.mode==="edit"?"Your photo has been transformed.":"Your image is ready.";
+  if(data.imageQuota?.used!==undefined){$("quotaText").textContent="Free allowance used: "+data.imageQuota.used+"/10 in the last 24 hours.";}
+  else if(data.imageQuota?.unlimited){$("quotaText").textContent="Premium image access: unlimited.";}
+  try{localStorage.setItem("damarun_creative_last_image",latestImage);}catch(e){}
+ }catch(error){$("status").textContent=error?.message||"Could not create the image. Please try again.";}
+ finally{button.disabled=false;button.textContent="✨ Generate image";}
+});
+$("shareBtn").addEventListener("click",async()=>{
+ if(!latestImage)return;
+ try{const blob=await(await fetch(latestImage)).blob();const file=new File([blob],"damarun-creation.png",{type:blob.type||"image/png"});if(navigator.share&&navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:"My creation with DAMARUN"});}else{await navigator.clipboard.writeText(location.href);$("status").textContent="Image sharing is not supported here. Download the image and share it from your gallery."}}
+ catch(error){if(error?.name!=="AbortError")$("status").textContent="Download your image, then share it from your phone gallery.";}
+});
+refreshSession();
+</script>
+</body></html>
