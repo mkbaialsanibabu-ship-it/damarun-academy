@@ -412,7 +412,7 @@ export async function onRequestPost({ request, env }) {
           method: "POST",
           headers: { "Authorization": "Bearer " + env.GROQ_API_KEY, "Content-Type": "application/json" },
           body: JSON.stringify({
-            model: "openai/gpt-oss-120b",
+            model: "qwen/qwen3.6-27b",
             messages: groqMessages,
             temperature: (isWebsiteGeneration || isMobileAppGeneration) ? 0.55 : 0.4,
             max_completion_tokens: outputTokenBudget,
@@ -468,7 +468,7 @@ export async function onRequestPost({ request, env }) {
             "Content-Type": "application/json"
           },
           body: JSON.stringify({
-            model: "gpt-oss-120b",
+            model: "Meta-Llama-3.3-70B-Instruct",
             messages: sambaMessages,
             temperature: 0.4,
             max_tokens: outputTokenBudget,
