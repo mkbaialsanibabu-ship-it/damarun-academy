@@ -1437,12 +1437,23 @@ $("aiManageMemory")?.addEventListener("click",async()=>{
   const response=await fetch("/api/memory",{headers:{"Authorization":"Bearer "+token}});
   if(!response.ok)throw new Error("Memory could not be loaded.");
   const data=await response.json();aiLongTermMemory=typeof data.memory==="string"?data.memory:"";
-  if(!aiLongTermMemory){alert("DAMARUN AI has not saved any long-term memory yet.");return;}
-  if(confirm("SAVED DAMARUN AI MEMORY:\n\n"+aiLongTermMemory+"\n\nPress OK to delete this saved memory, or Cancel to keep it.")){
+  const choice=prompt("DAMARUN AI MEMORY\\n\\n"+(aiLongTermMemory||"No memory saved yet.")+"\\n\\nType EDIT to change it, DELETE to clear it, or leave blank to cancel.");
+  if(choice===null||!choice.trim())return;
+  if(choice.trim().toLowerCase()==="delete"){
+   if(!confirm("Delete all saved DAMARUN AI memory for this account?"))return;
    const removed=await fetch("/api/memory",{method:"DELETE",headers:{"Authorization":"Bearer "+token}});
    if(!removed.ok)throw new Error("Memory could not be deleted.");
-   aiLongTermMemory="";alert("Saved AI memory deleted.");
+   aiLongTermMemory="";alert("Saved AI memory deleted.");return;
   }
+  if(choice.trim().toLowerCase()==="edit"){
+   const edited=prompt("Edit the information DAMARUN AI may remember (maximum 1800 characters):",aiLongTermMemory);
+   if(edited===null)return;
+   if(edited.length>1800)throw new Error("Memory must be 1800 characters or fewer.");
+   const saved=await fetch("/api/memory",{method:"PATCH",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({memory:edited})});
+   if(!saved.ok)throw new Error("Memory could not be saved.");
+   aiLongTermMemory=edited.trim();alert(aiLongTermMemory?"Saved AI memory updated.":"Saved AI memory cleared.");return;
+  }
+  alert("Please type EDIT or DELETE, or leave blank to cancel.");
  }catch(error){alert(error.message||"Could not manage saved memory.");}
 });
 $("aiUpgrade")?.addEventListener("click",()=>openWorkspacePage("./premium.html","Premium"));
