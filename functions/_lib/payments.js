@@ -6,7 +6,7 @@ const AUTH_JWKS_URL = "https://ep-wispy-mud-bjemc8t9.neonauth.c-3.eu-west-2.aws.
 const jwks = createRemoteJWKSet(new URL(AUTH_JWKS_URL));
 
 export async function authenticateStudent(request) {
-  const token = (request.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "").trim();
+  const token = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").trim();
   if (!token) throw new Error("Please sign in with Google before continuing.");
   let payload;
   try {
