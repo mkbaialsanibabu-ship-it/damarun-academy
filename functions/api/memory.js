@@ -52,7 +52,7 @@ export async function onRequestPost({ request, env }) {
     ].join("\n\n");
 
     const response = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + encodeURIComponent(key),
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=" + encodeURIComponent(key),
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
