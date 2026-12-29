@@ -47,14 +47,23 @@ export async function onRequestPost({ request, env }) {
     }
 
     const aspectRatio = typeof body.aspectRatio === "string" ? body.aspectRatio : "1:1";
-    const dimensions = {
+    const quality = body.quality === "high" ? "high" : "standard";
+    const standardDimensions = {
       "1:1": [1024, 1024],
       "4:5": [896, 1120],
       "3:2": [1152, 768],
       "16:9": [1280, 720],
       "9:16": [720, 1280]
     };
-    const [imageWidth, imageHeight] = dimensions[aspectRatio] || dimensions["1:1"];
+    const highDimensions = {
+      "1:1": [1536, 1536],
+      "4:5": [1280, 1600],
+      "3:2": [1728, 1152],
+      "16:9": [1920, 1080],
+      "9:16": [1080, 1920]
+    };
+    const selectedDimensions = quality === "high" ? highDimensions : standardDimensions;
+    const [imageWidth, imageHeight] = selectedDimensions[aspectRatio] || selectedDimensions["1:1"];
 
     const imageData = typeof body.imageData === "string" ? body.imageData : "";
     const mimeType = typeof body.mimeType === "string" ? body.mimeType : "";
@@ -168,6 +177,8 @@ export async function onRequestPost({ request, env }) {
       image: "data:image/png;base64," + imageBase64,
       mode: imageData ? "edit" : "generate",
       generator: usedModel.endsWith("flux-1-schnell") ? "FLUX.1 Schnell (backup)" : "FLUX.2 Klein 4B",
+      quality: usedModel.endsWith("flux-1-schnell") ? "standard" : quality,
+      dimensions: { width: imageWidth, height: imageHeight },
       imageQuota: premiumActive ? { unlimited: true } : imageQuota
     });
   } catch (error) {
