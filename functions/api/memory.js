@@ -86,6 +86,32 @@ export async function onRequestPost({ request, env }) {
   }
 }
 
+
+export async function onRequestPatch({ request, env }) {
+  try {
+    const user = await authenticateAIUser(request, env);
+    const body = await request.json().catch(() => null);
+    if (typeof body?.memory !== "string") return json({ error: "Memory text is required." }, 400);
+    const summary = body.memory.trim();
+    if (summary.length > 1800) return json({ error: "Memory must be 1800 characters or fewer." }, 400);
+    const sql = getPaymentDb(env);
+    if (!summary) {
+      await sql`DELETE FROM public.ai_conversations WHERE user_id = ${user.id}::uuid AND conversation_id = 'chat_memory_v1'`;
+      return json({ saved: true, memory: "" });
+    }
+    await sql`
+      INSERT INTO public.ai_conversations (user_id, conversation_id, title, messages, updated_at)
+      VALUES (${user.id}::uuid, 'chat_memory_v1', 'DAMARUN AI Memory', ${JSON.stringify([{ role: "assistant", content: summary }])}::jsonb, now())
+      ON CONFLICT (user_id, conversation_id) DO UPDATE
+      SET title = EXCLUDED.title, messages = EXCLUDED.messages, updated_at = now()
+    `;
+    return json({ saved: true, memory: summary });
+  } catch (error) {
+    const message = error?.message || "Could not save AI memory.";
+    return json({ error: message }, /sign in|session|verified/i.test(message) ? 401 : 503);
+  }
+}
+
 export async function onRequestDelete({ request, env }) {
   try {
     const user = await authenticateAIUser(request, env);
