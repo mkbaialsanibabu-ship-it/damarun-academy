@@ -1432,25 +1432,26 @@ $("aiLogout")?.addEventListener("click",async()=>{const button=$("aiLogout");but
 $("aiSavePrompt")?.addEventListener("click",()=>{const text=chatInput.value.trim()||[...chatHistory].reverse().find(m=>m.role==="user")?.content;if(!text){$("aiMoreStatus").textContent="Type a prompt first, or send a message to save it.";return;}try{const key="damarun_prompt_library_v1_"+(signedInUser?.id||"guest");const items=JSON.parse(localStorage.getItem(key)||"[]");items.unshift({prompt:text,savedAt:Date.now()});localStorage.setItem(key,JSON.stringify(items.slice(0,100)));$("aiMoreStatus").textContent="Prompt saved in this browser's Library."; }catch(e){$("aiMoreStatus").textContent="Could not save this prompt on this device."; }});
 $("aiOpenLibrary")?.addEventListener("click",()=>openWorkspacePage("./prompt-library.html","Prompt Library"));
 $("aiManageMemory")?.addEventListener("click",async()=>{
+ const readError=async(response,fallback)=>{const data=await response.json().catch(()=>({}));return data.error||data.message||fallback+" (HTTP "+response.status+")";};
  try{
-  const token=await getAIAuthToken();if(!token){alert("Please sign in to manage your saved AI memory.");return;}
-  const response=await fetch("/api/memory",{headers:{"Authorization":"Bearer "+token}});
-  if(!response.ok)throw new Error("Memory could not be loaded.");
+  const token=await getAIAuthToken();if(!token){alert("Ba a samu token na shiga ba. Ki sake shiga sannan ki gwada.");return;}
+  const response=await fetch("/api/memory",{headers:{"Authorization":"Bearer "+token,"Accept":"application/json","Cache-Control":"no-store"}});
+  if(!response.ok)throw new Error(await readError(response,"Memory could not be loaded."));
   const data=await response.json();aiLongTermMemory=typeof data.memory==="string"?data.memory:"";
   const choice=prompt("DAMARUN AI MEMORY\\n\\n"+(aiLongTermMemory||"No memory saved yet.")+"\\n\\nType EDIT to change it, DELETE to clear it, or leave blank to cancel.");
   if(choice===null||!choice.trim())return;
   if(choice.trim().toLowerCase()==="delete"){
    if(!confirm("Delete all saved DAMARUN AI memory for this account?"))return;
-   const removed=await fetch("/api/memory",{method:"DELETE",headers:{"Authorization":"Bearer "+token}});
-   if(!removed.ok)throw new Error("Memory could not be deleted.");
+   const removed=await fetch("/api/memory",{method:"DELETE",headers:{"Authorization":"Bearer "+token,"Accept":"application/json"}});
+   if(!removed.ok)throw new Error(await readError(removed,"Memory could not be deleted."));
    aiLongTermMemory="";alert("Saved AI memory deleted.");return;
   }
   if(choice.trim().toLowerCase()==="edit"){
    const edited=prompt("Edit the information DAMARUN AI may remember (maximum 1800 characters):",aiLongTermMemory);
    if(edited===null)return;
    if(edited.length>1800)throw new Error("Memory must be 1800 characters or fewer.");
-   const saved=await fetch("/api/memory",{method:"PATCH",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({memory:edited})});
-   if(!saved.ok)throw new Error("Memory could not be saved.");
+   const saved=await fetch("/api/memory",{method:"PATCH",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,"Accept":"application/json"},body:JSON.stringify({memory:edited})});
+   if(!saved.ok)throw new Error(await readError(saved,"Memory could not be saved."));
    aiLongTermMemory=edited.trim();alert(aiLongTermMemory?"Saved AI memory updated.":"Saved AI memory cleared.");return;
   }
   alert("Please type EDIT or DELETE, or leave blank to cancel.");
