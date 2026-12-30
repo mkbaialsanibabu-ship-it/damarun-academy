@@ -1025,7 +1025,7 @@ async function startLiveVoice(){
   stopLiveVoice(error?.message||"Could not start Live Voice.");
  }finally{
   button.disabled=false;
-  if(!liveVoiceMode&&button.textContent==="Connecting…"){button.classList.remove("connecting");button.textContent="Live Voice";}
+  if(!liveVoiceMode&&(button.textContent==="Ana haɗawa…"||button.textContent==="Connecting…")){button.classList.remove("connecting");button.textContent="Murya kai tsaye";}
  }
 }
 async function renegotiateLiveVoice(){
