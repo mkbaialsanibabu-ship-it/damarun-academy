@@ -41,13 +41,32 @@ export async function onRequestPost({ request, env }) {
 
     const ratio = ["16:9", "9:16", "1:1"].includes(body.ratio) ? body.ratio : "16:9";
     const resolution = body.resolution === "768P" ? "768P" : "480P";
+    const imageUrl = typeof body.imageUrl === "string" ? body.imageUrl.trim() : "";
+    if (imageUrl) {
+      let parsed;
+      try { parsed = new URL(imageUrl); } catch { return Response.json({ error: "Enter a valid public image URL." }, { status: 400 }); }
+      const host = parsed.hostname.toLowerCase();
+      if (parsed.protocol !== "https:" || !host || host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") ||
+          /^(127\\.|10\\.|192\\.168\\.|169\\.254\\.|0\\.)/.test(host) || host === "::1" || host.startsWith("fc") || host.startsWith("fe80")) {
+        return Response.json({ error: "Use a public HTTPS image link. Private or local addresses are not allowed." }, { status: 400 });
+      }
+      if (!/\\.(png|jpe?g|webp)(?:$|[?#])/i.test(parsed.pathname + parsed.search)) {
+        return Response.json({ error: "The link should point directly to a JPG, PNG or WEBP image." }, { status: 400 });
+      }
+    }
 
-    // MiniMax H3 Highspeed: text-to-video, 5 seconds, with a strict
-    // server-side limit so a client cannot request longer expensive clips.
+    // MiniMax H3 Highspeed supports first-frame image-to-video as well
+    // as text-to-video. Five seconds is fixed server-side to control cost.
+    const content = [{ type: "text", text: prompt }];
+    if (imageUrl) content.push({
+      type: "image_url",
+      image_url: { url: imageUrl },
+      role: "first_frame"
+    });
     const result = await env.AI.run("minimax/h3-highspeed", {
-      content: [{ type: "text", text: prompt }],
+      content,
       duration: 5,
-      ratio,
+      ratio: imageUrl ? "adaptive" : ratio,
       resolution
     });
 
