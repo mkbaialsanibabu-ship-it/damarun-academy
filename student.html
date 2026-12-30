@@ -485,6 +485,83 @@ body{background:radial-gradient(ellipse at 50% -20%,#15442a55,transparent 48%),#
 }
 </style>
 
+
+<style id="damarun-mobile-header-chat-final">
+/* Final mobile header and chat sizing: override earlier conflicting rules */
+.ai-topbar{
+  box-sizing:border-box!important;
+  width:100%!important;
+  height:60px!important;
+  min-height:60px!important;
+  padding:0 12px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:8px!important;
+  overflow:visible!important;
+}
+.ai-topbar>div:first-child{
+  display:flex!important;
+  align-items:center!important;
+  gap:9px!important;
+  min-width:0!important;
+  flex:1 1 auto!important;
+}
+.ai-topbar>div:first-child>div{min-width:0!important;line-height:1.2!important}
+.ai-topbar strong{display:inline-block!important;font-size:15px!important;line-height:1.2!important;white-space:nowrap!important}
+.ai-topbar small{display:none!important}
+.ai-top-actions{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  gap:7px!important;
+  flex:0 0 auto!important;
+  min-width:0!important;
+}
+.ai-menu-toggle,.ai-round-action{
+  box-sizing:border-box!important;
+  width:39px!important;height:39px!important;
+  min-width:39px!important;min-height:39px!important;
+  flex:0 0 39px!important;
+  padding:0!important;
+  display:inline-flex!important;
+  align-items:center!important;justify-content:center!important;
+  border-radius:50%!important;
+  font-size:18px!important;
+}
+.ai-menu-toggle:before{font-size:19px!important}
+.ai-top-actions .ai-upgrade-top{
+  box-sizing:border-box!important;
+  min-height:36px!important;
+  padding:7px 9px!important;
+  border-radius:9px!important;
+  font-size:11px!important;
+  line-height:1!important;
+  white-space:nowrap!important;
+}
+.ai-chat-wrap{padding-left:16px!important;padding-right:16px!important}
+.ai-welcome{padding-top:29px!important;padding-bottom:20px!important}
+.ai-welcome h1{font-size:clamp(25px,6vw,32px)!important;line-height:1.28!important}
+.ai-welcome p{font-size:15px!important;line-height:1.7!important}
+.ai-chat-history{gap:18px!important}
+.ai-message{font-size:16px!important;line-height:1.75!important;padding:13px 15px!important}
+.ai-message.assistant{padding-left:0!important;padding-right:0!important}
+.ai-chat-box textarea{font-size:16px!important;line-height:1.55!important}
+.ai-chat-send{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;flex:0 0 40px!important}
+@media(max-width:380px){
+ .ai-topbar{padding-left:9px!important;padding-right:9px!important;gap:5px!important}
+ .ai-topbar>div:first-child{gap:7px!important}
+ .ai-topbar strong{font-size:13px!important}
+ .ai-menu-toggle,.ai-round-action{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;flex-basis:36px!important}
+ .ai-top-actions .ai-upgrade-top{padding:7px!important;font-size:10px!important}
+}
+@media(min-width:801px){
+ .ai-topbar{padding-left:22px!important;padding-right:22px!important}
+ .ai-topbar small{display:inline!important}
+ .ai-message{font-size:16px!important}
+}
+</style>
+
 </head>
 <body>
 <div class="announcement"><span class="live-dot"></span>YOUR PERSONAL LEARNING SPACE</div>
