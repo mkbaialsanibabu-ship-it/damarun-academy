@@ -469,6 +469,20 @@ body{background:radial-gradient(ellipse at 50% -20%,#15442a55,transparent 48%),#
  .ai-message.user{font-size:15.5px!important;line-height:1.7!important}
  .ai-chat-send{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;flex-basis:40px!important}
 }
+
+/* Mobile header repair: prevent menu label and brand subtitle from colliding */
+@media(max-width:800px){
+ .ai-topbar{height:66px!important;min-height:66px!important;padding:0 10px!important;gap:8px!important;overflow:visible!important}
+ .ai-topbar>div:first-child{display:flex!important;align-items:center!important;flex:1 1 auto!important;min-width:0!important;gap:8px!important}
+ .ai-topbar>div:first-child>div{min-width:0!important;overflow:hidden!important}
+ .ai-topbar strong{display:block!important;font-size:14px!important;line-height:1.2!important;white-space:nowrap!important}
+ .ai-topbar small{display:none!important}
+ .ai-menu-toggle{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;flex:0 0 40px!important;padding:0!important;font-size:0!important;line-height:0!important}
+ .ai-menu-toggle:before{font-size:20px!important;line-height:1!important}
+ .ai-top-actions{display:flex!important;align-items:center!important;gap:6px!important;flex:0 0 auto!important}
+ .ai-upgrade-top{min-height:36px!important;padding:7px 9px!important;font-size:11px!important}
+ .ai-round-action{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;flex:0 0 40px!important;font-size:17px!important}
+}
 </style>
 
 </head>
