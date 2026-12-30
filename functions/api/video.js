@@ -1,0 +1,80 @@
+import { authenticateStudent } from "../_lib/payments.js";
+
+export async function onRequestPost({ request, env }) {
+  try {
+    let user;
+    try {
+      user = await authenticateStudent(request);
+    } catch {
+      return Response.json({ error: "Your session is invalid or expired. Please sign in again." }, { status: 401 });
+    }
+
+    const authorization = request.headers.get("Authorization") || "";
+    const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
+    if (!token || !user?.id) {
+      return Response.json({ error: "Sign in with Google to use DAMARUN Video Studio." }, { status: 401 });
+    }
+    if (!env.AI || typeof env.AI.run !== "function") {
+      return Response.json({ error: "The video engine is not connected to this deployment yet." }, { status: 503 });
+    }
+
+    const entitlementResponse = await fetch(
+      "https://ep-wispy-mud-bjemc8t9.apirest.c-3.eu-west-2.aws.neon.tech/damarun_academy/rest/v1/student_entitlements?select=premium_active&limit=1",
+      { headers: { Authorization: "Bearer " + token, Accept: "application/json" } }
+    );
+    if (!entitlementResponse.ok) {
+      return Response.json({ error: "Could not verify your account. Please sign in again." }, { status: 401 });
+    }
+    const rows = await entitlementResponse.json().catch(() => []);
+    if (!Array.isArray(rows) || rows[0]?.premium_active !== true) {
+      return Response.json({ error: "AI Video Generator is currently available to Premium students only because each video has a provider cost. Upgrade to Premium to use it." }, { status: 403 });
+    }
+
+    let body;
+    try { body = await request.json(); }
+    catch { return Response.json({ error: "Invalid request." }, { status: 400 }); }
+
+    const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
+    if (!prompt || prompt.length > 1800) {
+      return Response.json({ error: "Write a video prompt between 1 and 1,800 characters." }, { status: 400 });
+    }
+
+    const ratio = ["16:9", "9:16", "1:1"].includes(body.ratio) ? body.ratio : "16:9";
+    const resolution = body.resolution === "768P" ? "768P" : "480P";
+
+    // MiniMax H3 Highspeed: text-to-video, 5 seconds, with a strict
+    // server-side limit so a client cannot request longer expensive clips.
+    const result = await env.AI.run("minimax/h3-highspeed", {
+      content: [{ type: "text", text: prompt }],
+      duration: 5,
+      ratio,
+      resolution
+    });
+
+    const task = result?.task || result;
+    const videoUrl = task?.content?.url || task?.result?.video || result?.video || null;
+    const state = String(task?.status || result?.state || "").toLowerCase();
+    if (!videoUrl || (state && !["succeeded", "completed", "success"].includes(state))) {
+      return Response.json({
+        error: state === "failed" ? "The video provider could not complete this request. Please try a different prompt." : "The video is not ready yet. Please try again in a moment."
+      }, { status: 502 });
+    }
+
+    return Response.json({
+      ok: true,
+      videoUrl,
+      model: "MiniMax H3 Highspeed",
+      duration: 5,
+      ratio,
+      resolution
+    });
+  } catch (error) {
+    const message = String(error?.message || "");
+    const unavailable = /billing|payment|credit|quota|limit|not enabled|unauthorized/i.test(message);
+    return Response.json({
+      error: unavailable
+        ? "The video provider is not enabled or its AI billing balance is unavailable. The administrator must enable the provider billing before video generation can work."
+        : "DAMARUN could not generate this video right now. Please try again with a simpler prompt."
+    }, { status: unavailable ? 503 : 502 });
+  }
+}
