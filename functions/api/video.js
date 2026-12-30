@@ -47,10 +47,10 @@ export async function onRequestPost({ request, env }) {
       try { parsed = new URL(imageUrl); } catch { return Response.json({ error: "Enter a valid public image URL." }, { status: 400 }); }
       const host = parsed.hostname.toLowerCase();
       if (parsed.protocol !== "https:" || !host || host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") ||
-          /^(127\\.|10\\.|192\\.168\\.|169\\.254\\.|0\\.)/.test(host) || host === "::1" || host.startsWith("fc") || host.startsWith("fe80")) {
+          /^(127\.|10\.|192\.168\.|169\.254\.|0\.)/.test(host) || host === "::1" || host.startsWith("fc") || host.startsWith("fe80")) {
         return Response.json({ error: "Use a public HTTPS image link. Private or local addresses are not allowed." }, { status: 400 });
       }
-      if (!/\\.(png|jpe?g|webp)(?:$|[?#])/i.test(parsed.pathname + parsed.search)) {
+      if (!/\.(png|jpe?g|webp)(?:$|[?#])/i.test(parsed.pathname + parsed.search)) {
         return Response.json({ error: "The link should point directly to a JPG, PNG or WEBP image." }, { status: 400 });
       }
     }
@@ -81,6 +81,7 @@ export async function onRequestPost({ request, env }) {
 
     return Response.json({
       ok: true,
+      mode: imageUrl ? "image-to-video" : "text-to-video",
       videoUrl,
       model: "MiniMax H3 Highspeed",
       duration: 5,
