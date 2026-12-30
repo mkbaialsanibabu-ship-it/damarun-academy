@@ -1638,7 +1638,7 @@ $("aiImageGenerate")?.addEventListener("click",async()=>{
 
 
 </script><script>
-(()=>{const heading=document.getElementById("aiTimeGreeting");const message=document.getElementById("aiGreetingMessage");if(!heading||!message)return;function updateGreeting(){const hour=new Date().getHours();let greeting="Good morning";if(hour>=12&&hour<17)greeting="Good afternoon";else if(hour>=17&&hour<21)greeting="Good evening";else if(hour>=21||hour<5)greeting="Good night";heading.textContent=greeting+"!";message.textContent="Welcome to DAMARUN AI. What would you like to create today?";}updateGreeting();setInterval(updateGreeting,60000);})();
+(()=>{const heading=document.getElementById("aiTimeGreeting");const message=document.getElementById("aiGreetingMessage");if(!heading||!message)return;function updateGreeting(){const hour=new Date().getHours();let greeting="Good morning",haGreeting="Barka da safe";if(hour>=12&&hour<17){greeting="Good afternoon";haGreeting="Barka da rana";}else if(hour>=17&&hour<21){greeting="Good evening";haGreeting="Barka da yamma";}else if(hour>=21||hour<5){greeting="Good night";haGreeting="Barka da dare";}const ha=window.DAMARUN_LANGUAGE?.get?.()==="ha";heading.textContent=(ha?haGreeting:greeting)+"!";message.textContent=ha?"Barka da zuwa DAMARUN AI. Me kake son ƙirƙira a yau?":"Welcome to DAMARUN AI. What would you like to create today?";}updateGreeting();document.addEventListener("damarun:languagechange",updateGreeting);setInterval(updateGreeting,60000);})();
 </script>
 <script>
 /* Reliable workspace controls: capture clicks before optional module handlers. */
