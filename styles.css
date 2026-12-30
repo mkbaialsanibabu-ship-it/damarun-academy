@@ -271,3 +271,12 @@ hr{border:0;border-top:1px solid var(--line)}
 @media(prefers-reduced-motion:reduce){
  .path-card:hover,.student-feature:hover,.student-panel:hover,.student-card:hover,.request:hover{transform:none}
 }
+
+
+/* Accessibility: improve readability across DAMARUN pages */
+body{font-size:17px}
+p,li,small,label,button,input,textarea,select,.nav nav,.button,.text-link,.eyebrow,.path-card p,.tags span,.card-link,.steps small,.steps strong,.announcement,.footer,.premium-copy>p,.premium-benefits,.payment-detail small,.payment-note,.pending-note,.student-muted,.student-course p,.student-course a,.student-feature span,.student-note,.game-status,.game-badge,.game-leaderboard li{font-size:calc(1em + 2px)!important}
+@media(max-width:760px){
+ body{font-size:17px}
+ p,li,small,label,button,input,textarea,select,.nav nav,.button,.text-link,.eyebrow,.path-card p,.tags span,.card-link,.steps small,.steps strong,.announcement,.footer,.premium-copy>p,.premium-benefits,.payment-detail small,.payment-note,.pending-note,.student-muted,.student-course p,.student-course a,.student-feature span,.student-note,.game-status,.game-badge,.game-leaderboard li{font-size:calc(1em + 2px)!important;line-height:1.65}
+}
