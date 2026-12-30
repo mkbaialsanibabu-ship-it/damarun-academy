@@ -591,7 +591,25 @@ body{background:radial-gradient(ellipse at 50% -20%,#15442a55,transparent 48%),#
  <div class="ai-chat-wrap" id="aiChatWrap">
   <div class="ai-welcome"><div class="ai-orb">D</div><h1 id="aiTimeGreeting">Welcome to <em>DAMARUN AI</em></h1><p id="aiGreetingMessage">What would you like to create today?</p></div>
   <div class="ai-chat-history" id="aiChatHistory" aria-live="polite"></div>
-  <div class="ai-attachment-list" id="aiAttachmentList" aria-live="polite"></div><input id="aiFileInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf" multiple hidden><div class="ai-chat-box"><textarea id="aiChatInput" placeholder="Message DAMARUN AI" rows="2"></textarea><div class="ai-chat-actions"><button class="ai-round-action" id="aiPlusButton" type="button" aria-label="Attach images or PDF" style="width:38px;height:38px">＋</button><small>Free: 10 images / 24h · Premium: unlimited</small><button class="ai-mic-button" id="aiVoiceButton" type="button" aria-label="Start voice input" title="Speak your message"><span class="ai-mic-icon" aria-hidden="true">🎙</span><span class="ai-voice-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button><button class="ai-live-voice" id="aiLiveVoiceButton" type="button" aria-label="Fara tattaunawa da murya" title="Yi magana da DAMARUN AI da Hausa">Murya kai tsaye</button><button class="ai-chat-send" id="aiChatSend" type="button">Send</button></div></div>
+  <div class="ai-attachment-list" id="aiAttachmentList" aria-live="polite"></div><input id="aiFileInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf" multiple hidden><div class="ai-chat-box"><textarea id="aiChatInput" placeholder="Message DAMARUN AI" rows="2"></textarea><div class="ai-chat-actions"><button class="ai-round-action" id="aiPlusButton" type="button" aria-label="Attach images or PDF" style="width:38px;height:38px">＋</button><button class="ai-round-action" id="aiStickerButton" type="button" aria-label="Open stickers" title="Stickers" style="width:38px;height:38px;font-size:21px">☻</button><small>Free: 10 images / 24h · Premium: unlimited</small><button class="ai-mic-button" id="aiVoiceButton" type="button" aria-label="Start voice input" title="Speak your message"><span class="ai-mic-icon" aria-hidden="true">🎙</span><span class="ai-voice-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button><button class="ai-live-voice" id="aiLiveVoiceButton" type="button" aria-label="Fara tattaunawa da murya" title="Yi magana da DAMARUN AI da Hausa">Murya kai tsaye</button><button class="ai-chat-send" id="aiChatSend" type="button">Send</button></div>
+<div class="damarun-sticker-panel" id="damarunStickerPanel" hidden aria-label="Sticker picker">
+ <div class="damarun-sticker-head"><strong>Stickers</strong><button type="button" id="damarunStickerClose" aria-label="Close stickers">×</button></div>
+ <div class="damarun-sticker-grid">
+  <button type="button" class="damarun-sticker" data-sticker="😂" aria-label="Sticker 1">😂</button><button type="button" class="damarun-sticker" data-sticker="🥰" aria-label="Sticker 2">🥰</button><button type="button" class="damarun-sticker" data-sticker="😍" aria-label="Sticker 3">😍</button><button type="button" class="damarun-sticker" data-sticker="😭" aria-label="Sticker 4">😭</button><button type="button" class="damarun-sticker" data-sticker="😎" aria-label="Sticker 5">😎</button><button type="button" class="damarun-sticker" data-sticker="🤔" aria-label="Sticker 6">🤔</button><button type="button" class="damarun-sticker" data-sticker="🙏" aria-label="Sticker 7">🙏</button><button type="button" class="damarun-sticker" data-sticker="❤️" aria-label="Sticker 8">❤️</button><button type="button" class="damarun-sticker" data-sticker="🔥" aria-label="Sticker 9">🔥</button><button type="button" class="damarun-sticker" data-sticker="👏" aria-label="Sticker 10">👏</button><button type="button" class="damarun-sticker" data-sticker="💯" aria-label="Sticker 11">💯</button><button type="button" class="damarun-sticker" data-sticker="🎉" aria-label="Sticker 12">🎉</button><button type="button" class="damarun-sticker" data-sticker="👍" aria-label="Sticker 13">👍</button><button type="button" class="damarun-sticker" data-sticker="👎" aria-label="Sticker 14">👎</button><button type="button" class="damarun-sticker" data-sticker="🤝" aria-label="Sticker 15">🤝</button><button type="button" class="damarun-sticker" data-sticker="💪" aria-label="Sticker 16">💪</button><button type="button" class="damarun-sticker" data-sticker="✨" aria-label="Sticker 17">✨</button><button type="button" class="damarun-sticker" data-sticker="🌹" aria-label="Sticker 18">🌹</button><button type="button" class="damarun-sticker" data-sticker="🤣" aria-label="Sticker 19">🤣</button><button type="button" class="damarun-sticker" data-sticker="🥳" aria-label="Sticker 20">🥳</button><button type="button" class="damarun-sticker" data-sticker="😅" aria-label="Sticker 21">😅</button><button type="button" class="damarun-sticker" data-sticker="😴" aria-label="Sticker 22">😴</button><button type="button" class="damarun-sticker" data-sticker="🤗" aria-label="Sticker 23">🤗</button><button type="button" class="damarun-sticker" data-sticker="😇" aria-label="Sticker 24">😇</button><button type="button" class="damarun-sticker" data-sticker="💔" aria-label="Sticker 25">💔</button><button type="button" class="damarun-sticker" data-sticker="🙌" aria-label="Sticker 26">🙌</button><button type="button" class="damarun-sticker" data-sticker="🤩" aria-label="Sticker 27">🤩</button><button type="button" class="damarun-sticker" data-sticker="😋" aria-label="Sticker 28">😋</button><button type="button" class="damarun-sticker" data-sticker="🐐" aria-label="Sticker 29">🐐</button><button type="button" class="damarun-sticker" data-sticker="🦁" aria-label="Sticker 30">🦁</button><button type="button" class="damarun-sticker" data-sticker="🌍" aria-label="Sticker 31">🌍</button><button type="button" class="damarun-sticker" data-sticker="🚀" aria-label="Sticker 32">🚀</button><button type="button" class="damarun-sticker" data-sticker="💡" aria-label="Sticker 33">💡</button><button type="button" class="damarun-sticker" data-sticker="🎯" aria-label="Sticker 34">🎯</button><button type="button" class="damarun-sticker" data-sticker="📚" aria-label="Sticker 35">📚</button><button type="button" class="damarun-sticker" data-sticker="💻" aria-label="Sticker 36">💻</button><button type="button" class="damarun-sticker" data-sticker="📱" aria-label="Sticker 37">📱</button><button type="button" class="damarun-sticker" data-sticker="⚽" aria-label="Sticker 38">⚽</button><button type="button" class="damarun-sticker" data-sticker="🌙" aria-label="Sticker 39">🌙</button><button type="button" class="damarun-sticker" data-sticker="☀️" aria-label="Sticker 40">☀️</button><button type="button" class="damarun-sticker" data-sticker="🍀" aria-label="Sticker 41">🍀</button><button type="button" class="damarun-sticker" data-sticker="🫶" aria-label="Sticker 42">🫶</button>
+ </div>
+</div>
+<style id="damarun-sticker-styles">
+.damarun-sticker-panel{position:absolute;z-index:80;left:12px;bottom:calc(100% + 9px);width:min(330px,calc(100vw - 42px));max-height:280px;overflow:auto;padding:12px;border:1px solid #426b50;border-radius:16px;background:#0e1d14;box-shadow:0 14px 40px #0009}
+.damarun-sticker-panel[hidden]{display:none!important}
+.damarun-sticker-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;color:#e9f5eb;font-size:14px}
+.damarun-sticker-head button{border:0;background:transparent;color:#d7e8d9;font-size:25px}
+.damarun-sticker-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.damarun-sticker{height:43px;border:1px solid #284b35;border-radius:10px;background:#14291c;font-size:25px;cursor:pointer}
+.damarun-sticker:active{transform:scale(.92);background:#245335}
+.ai-chat-box{position:relative}
+#aiStickerButton{flex:0 0 38px}
+@media(max-width:430px){.ai-chat-actions{gap:7px!important}.ai-chat-actions small{display:none!important}.damarun-sticker-panel{bottom:calc(100% + 8px)}}
+</style></div>
  </div>
  <div class="ai-tools-view" id="aiToolsView"></div>
 <div id="damarunLiveVoiceScreen" role="dialog" aria-modal="true" aria-label="Muryar DAMARUN">
@@ -1362,6 +1380,33 @@ function attachBuilderArtifact(messageNode,artifact){
 }
 </style>
 
+
+<script id="damarun-sticker-picker-script">
+(()=> {
+ const input=document.getElementById("aiChatInput");
+ const button=document.getElementById("aiStickerButton");
+ const panel=document.getElementById("damarunStickerPanel");
+ const close=document.getElementById("damarunStickerClose");
+ if(!input||!button||!panel)return;
+ const hide=()=>{panel.hidden=true;button.setAttribute("aria-expanded","false");};
+ button.setAttribute("aria-expanded","false");
+ button.addEventListener("click",event=>{event.stopPropagation();panel.hidden=!panel.hidden;button.setAttribute("aria-expanded",String(!panel.hidden));});
+ close?.addEventListener("click",hide);
+ panel.addEventListener("click",event=>{
+  const sticker=event.target.closest("[data-sticker]");
+  if(!sticker)return;
+  const value=sticker.dataset.sticker;
+  const start=input.selectionStart??input.value.length;
+  const end=input.selectionEnd??start;
+  input.setRangeText(value,start,end,"end");
+  input.focus();
+  input.dispatchEvent(new Event("input",{bubbles:true}));
+  hide();
+ });
+ document.addEventListener("click",event=>{if(!panel.contains(event.target)&&event.target!==button)hide();});
+ document.addEventListener("keydown",event=>{if(event.key==="Escape")hide();});
+})();
+</script>
 </body></html>';
  const actions=document.createElement("div");actions.className="ai-builder-artifact-actions";
  const download=document.createElement("button");download.type="button";download.textContent="↓ Download website";
