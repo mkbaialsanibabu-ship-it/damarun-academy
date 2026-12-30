@@ -586,7 +586,7 @@ body{background:radial-gradient(ellipse at 50% -20%,#15442a55,transparent 48%),#
 </aside>
 <div class="ai-sidebar-backdrop" id="aiSidebarBackdrop" aria-hidden="true"></div>
 <section class="ai-main" id="aiMain">
- <header class="ai-topbar"><div style="display:flex;align-items:center;gap:12px"><button class="ai-menu-toggle" id="aiMenuToggle" type="button" aria-label="Open menu"></button><div><strong>DAMARUN AI</strong><br><small id="aiUserLabel">Your learning assistant</small></div></div><div class="ai-top-actions"><a href="./premium.html" class="ai-upgrade-top" style="display:inline-flex;align-items:center;justify-content:center;padding:9px 13px;border:1px solid #b9934e;border-radius:10px;background:linear-gradient(135deg,#30230e,#17130c);color:#f0d18a;text-decoration:none;font-size:12px;font-weight:800;white-space:nowrap">★ Upgrade</a><button class="ai-round-action" id="aiMoreButton" type="button" aria-label="More options">⋮</button></div></header>
+ <header class="ai-topbar"><div class="ai-brand-area"><button class="ai-menu-toggle" id="aiMenuToggle" type="button" aria-label="Open menu"><span aria-hidden="true">☰</span></button><strong>DAMARUN AI</strong></div><div class="ai-top-actions"><a href="./premium.html" class="ai-upgrade-top" style="display:inline-flex;align-items:center;justify-content:center;padding:9px 13px;border:1px solid #b9934e;border-radius:10px;background:linear-gradient(135deg,#30230e,#17130c);color:#f0d18a;text-decoration:none;font-size:12px;font-weight:800;white-space:nowrap">★ Upgrade</a><button class="ai-round-action" id="aiMoreButton" type="button" aria-label="More options">⋮</button></div></header>
  <div class="ai-more-panel" id="aiMorePanel"><a href="https://heartmula.com" target="_blank" rel="noopener noreferrer" class="ai-side-action" style="text-decoration:none">♫ Create a song · Free studio</a><p>AI TOOLS</p><button type="button" data-task="mentor">✦ AI Tutor & Mentor</button><a href="./project-studio.html" class="ai-side-action" style="text-decoration:none;border-color:#80643a;background:#211b10;color:#f0d18a">▣ Open Project Studio — Build apps</a><p>LIBRARY & ACCOUNT</p><button type="button" id="aiSavePrompt">＋ Save current message as prompt</button><button type="button" id="aiOpenLibrary">▤ Open Prompt Library</button><button type="button" id="aiManageMemory">🧠 Manage saved AI memory</button><button type="button" id="aiUpgrade">★ Upgrade to Premium</button><button type="button" id="aiExportChat">↓ Export this conversation</button><button type="button" id="aiDeleteChat">⌫ Delete this conversation</button><button type="button" id="aiOpenImageStudio">🎨 Open AI Image Studio</button><a href="./creative-studio.html" class="ai-side-action" style="text-decoration:none;border-color:#80643a;background:#211b10;color:#f0d18a">✦ DAMARUN Creative Studio</a><a href="https://www.canva.com/create/" target="_blank" rel="noopener noreferrer" class="ai-side-action" style="text-decoration:none;border-color:#80643a;background:#211b10;color:#f0d18a">▧ Canva Design Studio</a><p id="aiMoreStatus">Tools and connected plugins will appear here as they are enabled.</p></div>
  <div class="ai-chat-wrap" id="aiChatWrap">
   <div class="ai-welcome"><div class="ai-orb">D</div><h1 id="aiTimeGreeting">Welcome to <em>DAMARUN AI</em></h1><p id="aiGreetingMessage">What would you like to create today?</p></div>
@@ -1299,7 +1299,70 @@ function attachBuilderArtifact(messageNode,artifact){
  const frame=document.createElement("iframe");frame.title="DAMARUN AI generated website preview";frame.setAttribute("sandbox","allow-scripts");
  const safeCss=String(artifact.css||"").replace(/<\/style/gi,"<\\/style");
  const safeJs=String(artifact.js||"").replace(/<\/script/gi,"<\\/script");
- frame.srcdoc='<!doctype html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+safeCss+'.ai-speak-button{display:inline-flex;align-items:center;margin-top:9px;padding:7px 11px;border:1px solid rgba(214,174,88,.45);border-radius:10px;background:#211b10;color:#f0d18a;font-size:12px;font-weight:700;cursor:pointer}.ai-speak-button:active{transform:scale(.98)}\n</style></head><body>'+artifact.html+'<script>'+safeJs+'<\/script></body></html>';
+ frame.srcdoc='<!doctype html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+safeCss+'.ai-speak-button{display:inline-flex;align-items:center;margin-top:9px;padding:7px 11px;border:1px solid rgba(214,174,88,.45);border-radius:10px;background:#211b10;color:#f0d18a;font-size:12px;font-weight:700;cursor:pointer}.ai-speak-button:active{transform:scale(.98)}\n</style></head><body>'+artifact.html+'<script>'+safeJs+'<\/script>
+<style id="damarun-header-layout-hard-fix">
+/* Applied last so older page styles cannot distort the mobile header */
+.ai-topbar{
+ box-sizing:border-box!important;width:100%!important;height:62px!important;min-height:62px!important;
+ padding:0 12px!important;display:flex!important;align-items:center!important;
+ justify-content:space-between!important;gap:8px!important;overflow:visible!important;
+}
+.ai-brand-area{
+ display:flex!important;align-items:center!important;gap:10px!important;
+ flex:1 1 auto!important;min-width:0!important;white-space:nowrap!important;
+}
+.ai-brand-area>strong{
+ display:block!important;flex:0 1 auto!important;min-width:0!important;
+ margin:0!important;padding:0!important;font:800 15px/1.15 Manrope,sans-serif!important;
+ letter-spacing:-.02em!important;white-space:nowrap!important;color:#f5f5f5!important;
+}
+.ai-brand-area .ai-menu-toggle{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ box-sizing:border-box!important;width:40px!important;height:40px!important;
+ min-width:40px!important;min-height:40px!important;flex:0 0 40px!important;
+ margin:0!important;padding:0!important;border-radius:50%!important;
+ font-size:0!important;line-height:0!important;text-indent:0!important;overflow:hidden!important;
+}
+.ai-brand-area .ai-menu-toggle:before,.ai-brand-area .ai-menu-toggle:after{content:none!important;display:none!important}
+.ai-brand-area .ai-menu-toggle span{display:block!important;font:22px/1 Arial,sans-serif!important;color:#b8f5d0!important}
+.ai-topbar #aiUserLabel{display:none!important}
+.ai-top-actions{
+ display:flex!important;align-items:center!important;justify-content:flex-end!important;
+ gap:7px!important;flex:0 0 auto!important;min-width:0!important;margin:0!important;
+}
+.ai-top-actions .ai-upgrade-top{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ box-sizing:border-box!important;min-height:36px!important;padding:7px 10px!important;
+ margin:0!important;border-radius:10px!important;font:800 11px/1 'DM Sans',sans-serif!important;
+ white-space:nowrap!important;
+}
+.ai-top-actions .ai-round-action{
+ box-sizing:border-box!important;width:40px!important;height:40px!important;
+ min-width:40px!important;min-height:40px!important;flex:0 0 40px!important;
+ padding:0!important;margin:0!important;font-size:18px!important;
+}
+.ai-chat-wrap{padding-left:16px!important;padding-right:16px!important}
+.ai-welcome h1{font-size:clamp(25px,6vw,33px)!important;line-height:1.25!important}
+.ai-welcome p{font-size:15px!important;line-height:1.65!important}
+.ai-message{font-size:16px!important;line-height:1.75!important}
+.ai-chat-box textarea{font-size:16px!important;line-height:1.55!important}
+@media(max-width:390px){
+ .ai-topbar{padding-left:8px!important;padding-right:8px!important;gap:5px!important}
+ .ai-brand-area{gap:7px!important}
+ .ai-brand-area>strong{font-size:13px!important}
+ .ai-brand-area .ai-menu-toggle{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;flex-basis:36px!important}
+ .ai-brand-area .ai-menu-toggle span{font-size:20px!important}
+ .ai-top-actions{gap:5px!important}
+ .ai-top-actions .ai-upgrade-top{padding:7px 8px!important;font-size:10px!important}
+ .ai-top-actions .ai-round-action{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;flex-basis:36px!important}
+}
+@media(min-width:801px){
+ .ai-topbar{padding-left:22px!important;padding-right:22px!important}
+ .ai-brand-area>strong{font-size:16px!important}
+}
+</style>
+
+</body></html>';
  const actions=document.createElement("div");actions.className="ai-builder-artifact-actions";
  const download=document.createElement("button");download.type="button";download.textContent="↓ Download website";
  download.addEventListener("click",()=>{const blob=new Blob([frame.srcdoc],{type:"text/html;charset=utf-8"});const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="damarun-ai-website.html";document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);});
