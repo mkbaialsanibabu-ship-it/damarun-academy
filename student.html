@@ -467,14 +467,14 @@ body{background:radial-gradient(ellipse at 50% -20%,#15442a55,transparent 48%),#
  <div class="ai-chat-wrap" id="aiChatWrap">
   <div class="ai-welcome"><div class="ai-orb">D</div><h1 id="aiTimeGreeting">Welcome to <em>DAMARUN AI</em></h1><p id="aiGreetingMessage">What would you like to create today?</p></div>
   <div class="ai-chat-history" id="aiChatHistory" aria-live="polite"></div>
-  <div class="ai-attachment-list" id="aiAttachmentList" aria-live="polite"></div><input id="aiFileInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf" multiple hidden><div class="ai-chat-box"><textarea id="aiChatInput" placeholder="Message DAMARUN AI" rows="2"></textarea><div class="ai-chat-actions"><button class="ai-round-action" id="aiPlusButton" type="button" aria-label="Attach images or PDF" style="width:38px;height:38px">＋</button><small>Free: 10 images / 24h · Premium: unlimited</small><button class="ai-mic-button" id="aiVoiceButton" type="button" aria-label="Start voice input" title="Speak your message"><span class="ai-mic-icon" aria-hidden="true">🎙</span><span class="ai-voice-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button><button class="ai-live-voice" id="aiLiveVoiceButton" type="button" aria-label="Start live voice conversation" title="Start a real-time conversation with DAMARUN AI">Live Voice</button><button class="ai-chat-send" id="aiChatSend" type="button">Send</button></div></div>
+  <div class="ai-attachment-list" id="aiAttachmentList" aria-live="polite"></div><input id="aiFileInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf" multiple hidden><div class="ai-chat-box"><textarea id="aiChatInput" placeholder="Message DAMARUN AI" rows="2"></textarea><div class="ai-chat-actions"><button class="ai-round-action" id="aiPlusButton" type="button" aria-label="Attach images or PDF" style="width:38px;height:38px">＋</button><small>Free: 10 images / 24h · Premium: unlimited</small><button class="ai-mic-button" id="aiVoiceButton" type="button" aria-label="Start voice input" title="Speak your message"><span class="ai-mic-icon" aria-hidden="true">🎙</span><span class="ai-voice-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button><button class="ai-live-voice" id="aiLiveVoiceButton" type="button" aria-label="Fara tattaunawa da murya" title="Yi magana da DAMARUN AI da Hausa">Murya kai tsaye</button><button class="ai-chat-send" id="aiChatSend" type="button">Send</button></div></div>
  </div>
  <div class="ai-tools-view" id="aiToolsView"></div>
-<div id="damarunLiveVoiceScreen" role="dialog" aria-modal="true" aria-label="DAMARUN Live Voice">
+<div id="damarunLiveVoiceScreen" role="dialog" aria-modal="true" aria-label="Muryar DAMARUN">
  <div class="voice-stars"></div><div class="voice-energy"><div class="voice-bolts"><i></i><i></i><i></i><i></i><i></i></div><div class="voice-core"></div></div>
- <h2 class="voice-title">DAMARUN LIVE VOICE</h2><p class="voice-subtitle" id="damarunVoiceScreenStatus">Connecting to your voice assistant…</p>
+ <h2 class="voice-title">MURYAR DAMARUN</h2><p class="voice-subtitle" id="damarunVoiceScreenStatus">Ana haɗa ka da mataimakinka…</p>
  <video class="voice-camera-preview" id="damarunVoiceCameraPreview" autoplay muted playsinline></video>
- <div class="voice-controls"><button class="voice-camera" id="damarunVoiceCamera" type="button" aria-label="Turn camera on" title="Turn camera on">▣ Camera</button><button class="voice-cancel" id="damarunVoiceCancel" type="button" aria-label="End voice conversation" title="End voice conversation">×</button></div><span class="voice-cancel-label" id="damarunVoiceControlLabel">CAMERA · END CONVERSATION</span><button class="voice-back-chat" id="damarunVoiceBackChat" type="button">← Back to Chat Board</button>
+ <div class="voice-controls"><button class="voice-camera" id="damarunVoiceCamera" type="button" aria-label="Turn camera on" title="Turn camera on">▣ Camera</button><button class="voice-cancel" id="damarunVoiceCancel" type="button" aria-label="End voice conversation" title="End voice conversation">×</button></div><span class="voice-cancel-label" id="damarunVoiceControlLabel">CAMERA · END CONVERSATION</span><button class="voice-back-chat" id="damarunVoiceBackChat" type="button">← Komawa hira</button>
 </div>
 <div id="aiImageStudio" class="ai-image-modal" aria-hidden="true">
  <style>
@@ -916,7 +916,7 @@ function stopLiveVoice(message){
  if(liveVoiceAudio){liveVoiceAudio.pause();liveVoiceAudio.srcObject=null;liveVoiceAudio.remove();liveVoiceAudio=null;}
  const button=$("aiLiveVoiceButton");
  button?.classList.remove("active");
- if(button){button.classList.remove("connecting");button.textContent="Live Voice";button.title="Start a real-time conversation with DAMARUN AI";button.setAttribute("aria-label","Start Live Voice conversation with DAMARUN AI");}
+ if(button){button.classList.remove("connecting");button.textContent="Murya kai tsaye";button.title="Start a real-time conversation with DAMARUN AI";button.setAttribute("aria-label","Start Live Voice conversation with DAMARUN AI");}
  if(message)setStatus(message);
 }
 function waitForIceGathering(peer){
@@ -962,10 +962,10 @@ async function startLiveVoice(){
  }
  const button=$("aiLiveVoiceButton");
  $("damarunLiveVoiceScreen")?.classList.add("open");
- const screenStatus=$("damarunVoiceScreenStatus");if(screenStatus)screenStatus.textContent="Connecting to your voice assistant…";
+ const screenStatus=$("damarunVoiceScreenStatus");if(screenStatus)screenStatus.textContent="Ana haɗa ka da mataimakinka…";
  button.disabled=true;
  button.classList.add("connecting");
- button.textContent="Connecting…";
+ button.textContent="Ana haɗawa…";
  try{
   const microphone=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
   liveVoiceStream=microphone;
@@ -992,6 +992,9 @@ async function startLiveVoice(){
   events.onmessage=message=>{
    try{handleLiveVoiceEvent(JSON.parse(message.data));}catch(error){}
   };
+  events.onopen=()=>{
+   try{events.send(JSON.stringify({event_type:"input",text:"Ka fara tattaunawar da gaisuwa a Hausa. Ka faɗi da murya: Sannu da zuwa DAMARUN, me zan taimaka maka a yau? Bayan gaisuwar, jira mai amfani ya yi magana."}));}catch(error){}
+  };
   const audio=document.createElement("audio");
   audio.autoplay=true;audio.playsInline=true;audio.setAttribute("playsinline","");
   audio.style.cssText="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:-10px;bottom:-10px";
@@ -1001,7 +1004,7 @@ async function startLiveVoice(){
    audio.play().catch(()=>setStatus("Tap the page once to allow Live Voice audio playback."));
   };
   peer.onconnectionstatechange=()=>{
-   if(peer.connectionState==="connected"){window.damarunTrack?.("damarun_live_voice_connected");setStatus("DAMARUN Live Voice connected. Speak naturally — you can interrupt anytime.");}
+   if(peer.connectionState==="connected"){window.damarunTrack?.("damarun_live_voice_connected");setStatus("An haɗa muryar DAMARUN. Yi magana da Hausa; za ka iya katse ni a kowane lokaci.");}
    if(["failed","disconnected","closed"].includes(peer.connectionState)&&liveVoiceMode)stopLiveVoice("Live Voice connection ended. Tap Live to reconnect.");
   };
   const offer=await peer.createOffer();
@@ -1014,9 +1017,9 @@ async function startLiveVoice(){
   if(!signal.ok||!answer.answer_sdp)throw new Error(answer.error?.message||answer.error||"Gemini Live could not establish the audio connection. Check Live API access and billing on the Gemini key.");
   await peer.setRemoteDescription({type:"answer",sdp:answer.answer_sdp});
   liveVoiceMode=true;
-  const screenStatus=$("damarunVoiceScreenStatus");if(screenStatus)screenStatus.textContent="Connected — speak naturally. Tap the arrow when you are done.";
-  button.classList.remove("connecting");button.classList.add("active");button.textContent="Stop Live Voice";button.title="End Live Voice conversation";button.setAttribute("aria-label","Stop Live Voice conversation");
-  setStatus("Connecting to DAMARUN Live Voice…");
+  const screenStatus=$("damarunVoiceScreenStatus");if(screenStatus)screenStatus.textContent="An haɗa. Yi magana da Hausa; za ka iya katse ni a kowane lokaci.";
+  button.classList.remove("connecting");button.classList.add("active");button.textContent="Dakatar da murya";button.title="Ƙare tattaunawar murya";button.setAttribute("aria-label","Dakatar da tattaunawar murya");
+  setStatus("Ana haɗa muryar DAMARUN…");
  }catch(error){
   window.damarunTrack?.("damarun_live_voice_failed",{stage:"connection"});
   stopLiveVoice(error?.message||"Could not start Live Voice.");
