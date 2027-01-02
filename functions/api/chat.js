@@ -388,7 +388,7 @@ export async function onRequestPost({ request, env }) {
           { role: "system", content: systemInstruction },
           ...contents.map(message => ({
             role: message.role === "model" ? "assistant" : "user",
-            content: message.parts.map(part => part.text || "").join("\\n")
+            content: message.parts.map(part => part.text || "").join("\n")
           }))
         ];
         const result = await env.AI.run("@cf/meta/llama-4-scout-17b-16e-instruct", {
@@ -400,7 +400,7 @@ export async function onRequestPost({ request, env }) {
         if (typeof reply !== "string" || !reply.trim()) return null;
         const event = "data: " + JSON.stringify({
           candidates: [{ content: { role: "model", parts: [{ text: reply }] } }]
-        }) + "\\n\\ndata: [DONE]\\n\\n";
+        }) + "\n\ndata: [DONE]\n\n";
         return new Response(event, {
           headers: { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-cache, no-transform" }
         });
@@ -467,7 +467,7 @@ export async function onRequestPost({ request, env }) {
           { role: "system", content: systemInstruction },
           ...contents.map(message => ({
             role: message.role === "model" ? "assistant" : "user",
-            content: message.parts.map(part => part.text || "").join("\\n")
+            content: message.parts.map(part => part.text || "").join("\n")
           }))
         ];
         return await fetch("https://api.sambanova.ai/v1/chat/completions", {
