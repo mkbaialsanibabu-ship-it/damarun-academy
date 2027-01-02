@@ -271,10 +271,10 @@ export async function onRequestPost({ request, env }) {
     // This API is an ayah-linked reference source, not a comprehensive search for every virtue narration.
     const asksHadith = /\b(hadith|hadisi|hadiths|ahadith|sunnah|falala|falaloli|falalar|ingancin|sahih|ruwaya|riwaya|annabi|manzon)\b/i.test(latestQuestion);
     const isQuranSpecialistRequest = /\b(qur.?an|quran|surah|suratul|ayah|ayat|verse|tafsir|tajwid|qira.?ah|makhraj|hadith|hadisi|sunnah|fiqh|sallah|sujjada|al.?kursi)\b/i.test(latestQuestion);
-    const isDreamInterpretationRequest = /\\b(dream|dreams|dreamt|dreamed|interpret(?:ation)? of (?:a )?dream|mafarki|mafarkai|fassarar mafarki|fassara mafarki|ma'anar mafarki|ma'anar mafarkina|na yi mafarki|nayi mafarki|na yi mafark[iy]|mafarkin)\\b/i.test(latestQuestion);
+    const isDreamInterpretationRequest = /\b(dream|dreams|dreamt|dreamed|interpret(?:ation)? of (?:a )?dream|mafarki|mafarkai|fassarar mafarki|fassara mafarki|ma'anar mafarki|ma'anar mafarkina|na yi mafarki|nayi mafarki|na yi mafark[iy]|mafarkin)\b/i.test(latestQuestion);
     const isAgricultureRequest = /\b(agricultur|farm(?:ing|er)?|crop|soil|seed(?:s|ling)?|fertili[sz]er|compost|irrigat|plant disease|pest control|herbicide|pesticide|harvest|horticultur|poultry|livestock|cattle|cow|goat|sheep|fish farm|aquaculture|feed formulation|noma|manomi|manoma|gona|gonaki|amfanin gona|noman|shuka|shuki|iri na shuka|taki|ban ruwa|kwari|cutar shuka|kiwo|kiwon|kaji|kaza|shanu|saniya|awaki|tumaki|rago|kifi|abincin dabbobi|abincin kaji|gonar kifi)\b/i.test(latestQuestion);
     const isCybersecurityRequest = /\b(cyber ?security|digital security|online safety|internet safety|phishing|scam|fraud|malware|ransomware|hacking|ethical hacking|password|passkey|two.?factor|multi.?factor|2fa|otp|sim swap|account takeover|data breach|privacy settings|suspicious link|fake link|security code|tsaron yanar gizo|tsaron waya|damfara|zamba|satar account|kare account|kare waya|kalmar sirri|saƙon bogi|sakon bogi|hanyar damfara)\b/i.test(latestQuestion);
-    const isFirstAidRequest = /\\b(first aid|first-aid|cpr|cardiopulmonary resuscitation|aed|defibrillator|choking|bleeding|burns?|seizure|stroke|heart attack|poisoning|drowning|fracture|broken bone|shock|heatstroke|heat stroke|emergency response|agajin farko|agajin gaggawa|taimakon farko|zubar jini|ƙonewa|konewa|sha guba|nutsewa|farfaɗo da numfashi|bugun zuciya|bugun jini|farfadiya)\\b/i.test(latestQuestion);
+    const isFirstAidRequest = /\b(first aid|first-aid|cpr|cardiopulmonary resuscitation|aed|defibrillator|choking|bleeding|burns?|seizure|stroke|heart attack|poisoning|drowning|fracture|broken bone|shock|heatstroke|heat stroke|emergency response|agajin farko|agajin gaggawa|taimakon farko|zubar jini|ƙonewa|konewa|sha guba|nutsewa|farfaɗo da numfashi|bugun zuciya|bugun jini|farfadiya)\b/i.test(latestQuestion);
     const explicitHadithAyahKey = /\b(\d{1,3})\s*:\s*(\d{1,3})\b/.exec(latestQuestion);
     const isKursiHadithQuestion = /ayatul?\s*[- ]?kursi|ayat\s+al.?kursi|آية\s+الكرسي/i.test(latestQuestion);
     const hadithAyahKey = explicitHadithAyahKey || (isKursiHadithQuestion ? ["2:255", "2", "255"] : null);
@@ -328,7 +328,7 @@ export async function onRequestPost({ request, env }) {
     const asksForWebsite = /\b(build|create|make|develop|design|launch|code|gina|ƙirƙira|kirkira|samar\s+da)\b[\s\S]{0,90}\b(website|web\s*app|web\s*site|yanar\s*gizo|shafin\s*web|site)\b|\b(website|web\s*app|web\s*site|yanar\s*gizo|shafin\s*web)\b[\s\S]{0,90}\b(build|create|make|develop|design|launch|code|gina|ƙirƙira|kirkira|samar\s+da)\b/i.test(latestQuestion);
     const isWebsiteEditRequest = /\b(change|update|edit|modify|add|remove|delete|fix|improve|redesign|continue|finish|make|gyara|kara|ƙara|cire|sake|canza)\b/i.test(latestQuestion);
     const asksForMobileApp = /\b(build|create|make|develop|design|launch|code|gina|kirkira)\b[\s\S]{0,90}\b(mobile app|android app|ios app|flutter app|mobile application)\b|\b(mobile app|android app|ios app|flutter app)\b[\s\S]{0,90}\b(build|create|make|develop|design|launch|code|gina|kirkira)\b/i.test(latestQuestion);
-    const isWebsiteLearningQuestion = /\\b(how to|how do i|how can i|teach me|learn to|explain|what is|what are)\\b[\\s\\S]{0,100}\\b(website|web\\s*app|web\\s*site|yanar\\s*gizo|shafin\\s*web)\\b/i.test(latestQuestion);
+    const isWebsiteLearningQuestion = /\b(how to|how do i|how can i|teach me|learn to|explain|what is|what are)\b[\s\S]{0,100}\b(website|web\s*app|web\s*site|yanar\s*gizo|shafin\s*web)\b/i.test(latestQuestion);
     const isWebsiteGeneration = !isWebsiteLearningQuestion && (asksForWebsite || (body.taskType === "website_generation" && isWebsiteEditRequest));
     const isMobileAppGeneration = asksForMobileApp || (body.taskType === "mobile_app_generation" && isWebsiteEditRequest);
     const isMentor = body.taskType === "mentor" && /\b(teach|tutor|mentor|lesson|learn|practice|exercise|quiz|study|koyar|koya|koyon)\b/i.test(latestQuestion);
@@ -421,7 +421,7 @@ export async function onRequestPost({ request, env }) {
           method: "POST",
           headers: { "Authorization": "Bearer " + env.GROQ_API_KEY, "Content-Type": "application/json" },
           body: JSON.stringify({
-            model: "qwen/qwen3.6-27b",
+            model: "qwen/qwen3.8-27b",
             messages: groqMessages,
             temperature: (isWebsiteGeneration || isMobileAppGeneration) ? 0.55 : 0.4,
             max_completion_tokens: outputTokenBudget,
