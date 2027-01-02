@@ -562,6 +562,31 @@ body{background:radial-gradient(ellipse at 50% -20%,#15442a55,transparent 48%),#
 }
 </style>
 
+
+<style id="damarun-workboard-styles">
+.damarun-workboard{position:fixed;z-index:99990;inset:0;background:#0d1118;color:#f5f7fb;display:flex;flex-direction:column;font-family:'DM Sans',sans-serif}
+.damarun-workboard[hidden]{display:none!important}
+.damarun-workboard-head{height:64px;flex:0 0 64px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 18px;border-bottom:1px solid #293344;background:#111923}
+.damarun-workboard-head strong{display:block;font:800 14px Manrope;color:#f4d991;letter-spacing:.02em}
+.damarun-workboard-head small{display:block;margin-top:4px;color:#9eabba;font-size:11px}
+.damarun-board-head-actions{display:flex;gap:8px}
+.damarun-board-head-actions button,.damarun-board-editor>button{border:1px solid #46566b;border-radius:9px;padding:9px 12px;background:#1b2939;color:#f5f7fb;font-weight:700}
+#damarunBoardClose{width:38px;height:38px;padding:0;font-size:23px}
+.damarun-board-tabs{display:flex;align-items:center;gap:7px;padding:10px 14px;border-bottom:1px solid #293344;background:#101720;overflow-x:auto}
+.damarun-board-tabs button{border:1px solid #344255;border-radius:9px;padding:8px 13px;background:#172230;color:#cbd5e1;white-space:nowrap}
+.damarun-board-tabs button.active{background:#e1b957;border-color:#e1b957;color:#111827;font-weight:800}
+.damarun-board-tabs span{margin-left:auto;color:#9eabba;font-size:11px;white-space:nowrap}
+.damarun-board-body{position:relative;display:flex;flex:1;min-height:0;padding:12px}
+.damarun-board-body iframe{width:100%;height:100%;border:1px solid #344255;border-radius:12px;background:white}
+.damarun-board-editor{position:absolute;inset:12px;display:flex;flex-direction:column;gap:10px}
+.damarun-board-editor[hidden]{display:none!important}
+.damarun-board-editor textarea{flex:1;min-height:0;width:100%;resize:none;border:1px solid #344255;border-radius:12px;background:#080d14;color:#e5edf7;padding:14px;font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2}
+.damarun-board-editor>button{align-self:flex-end;background:#e1b957;border-color:#e1b957;color:#111827}
+.ai-builder-artifact-actions .damarun-open-board{background:#18352c;border-color:#3c8d6b;color:#b9f4d6}
+@media(min-width:900px){.damarun-workboard{inset:0 0 0 260px}}
+@media(max-width:600px){.damarun-workboard-head{height:58px;flex-basis:58px;padding:0 11px}.damarun-workboard-head strong{font-size:12px}.damarun-board-tabs{padding:8px}.damarun-board-tabs button{padding:9px 12px}.damarun-board-tabs span{display:none}.damarun-board-body{padding:8px}.damarun-board-editor{inset:8px}.damarun-board-editor textarea{font-size:12px}}
+</style>
+
 </head>
 <body>
 <div class="announcement"><span class="live-dot"></span>YOUR PERSONAL LEARNING SPACE</div>
@@ -611,6 +636,13 @@ body{background:radial-gradient(ellipse at 50% -20%,#15442a55,transparent 48%),#
 @media(max-width:430px){.ai-chat-actions{gap:7px!important}.ai-chat-actions small{display:none!important}.damarun-sticker-panel{bottom:calc(100% + 8px)}}
 </style></div>
  </div>
+ 
+<div class="damarun-workboard" id="damarunWorkboard" hidden>
+ <div class="damarun-workboard-head"><div><strong>✦ DAMARUN WORK BOARD</strong><small id="damarunBoardTitle">Live project workspace</small></div><div class="damarun-board-head-actions"><button type="button" id="damarunBoardDownload">↓ Download</button><button type="button" id="damarunBoardClose" aria-label="Close work board">×</button></div></div>
+ <div class="damarun-board-tabs"><button type="button" data-board-tab="preview" class="active">Preview</button><button type="button" data-board-tab="html">HTML</button><button type="button" data-board-tab="css">CSS</button><button type="button" data-board-tab="js">JavaScript</button><span id="damarunBoardStatus">Live preview</span></div>
+ <div class="damarun-board-body"><iframe id="damarunBoardFrame" title="DAMARUN live project board preview" sandbox="allow-scripts"></iframe><div class="damarun-board-editor" id="damarunBoardEditor" hidden><textarea id="damarunBoardCode" spellcheck="false" aria-label="Edit project code"></textarea><button type="button" id="damarunBoardApply">Apply changes to preview</button></div></div>
+</div>
+
  <div class="ai-tools-view" id="aiToolsView"></div>
 <div id="damarunLiveVoiceScreen" role="dialog" aria-modal="true" aria-label="Muryar DAMARUN">
  <div class="voice-stars"></div><div class="voice-energy"><div class="voice-bolts"><i></i><i></i><i></i><i></i><i></i></div><div class="voice-core"></div></div>
@@ -1313,6 +1345,43 @@ function extractBuilderArtifact(reply){
  while((match=pattern.exec(String(reply||"")))){const key=match[1].toLowerCase();blocks[key==="js"?"javascript":key]=match[2].trim();}
  return blocks.html&&blocks.css!==undefined&&blocks.javascript!==undefined?{html:blocks.html,css:blocks.css,js:blocks.javascript}:null;
 }
+
+function openDamarunBoard(artifact){
+ const board=document.getElementById("damarunWorkboard");
+ const frame=document.getElementById("damarunBoardFrame");
+ const editor=document.getElementById("damarunBoardEditor");
+ const code=document.getElementById("damarunBoardCode");
+ const status=document.getElementById("damarunBoardStatus");
+ const title=document.getElementById("damarunBoardTitle");
+ if(!board||!frame||!editor||!code)return;
+ let current=artifact;
+ let tab="preview";
+ const buildSrcdoc=()=>'<!doctype html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+String(current.css||"")+'</style></head><body>'+String(current.html||"")+'<script>'+String(current.js||"").replace(/<\/script/gi,"<\\/script")+'<\/script></body></html>';
+ const render=()=>{frame.srcdoc=buildSrcdoc();};
+ const selectTab=(next)=>{
+  tab=next;
+  board.querySelectorAll("[data-board-tab]").forEach(button=>button.classList.toggle("active",button.dataset.boardTab===tab));
+  const isPreview=tab==="preview";
+  frame.hidden=!isPreview;editor.hidden=isPreview;
+  if(!isPreview)code.value=String(current[tab==="js"?"js":tab]||"");
+  status.textContent=isPreview?"Live preview":"Edit "+(tab==="js"?"JavaScript":tab.toUpperCase())+" then apply";
+ };
+ board.querySelectorAll("[data-board-tab]").forEach(button=>button.onclick=()=>selectTab(button.dataset.boardTab));
+ document.getElementById("damarunBoardApply").onclick=()=>{
+  current[tab==="js"?"js":tab]=code.value;
+  render();selectTab("preview");status.textContent="Changes applied to live preview";
+  const chat=savedChats.find(item=>item.id===activeChatId);if(chat)chat.builderArtifact=current;
+  if(typeof persistChat==="function")persistChat();
+ };
+ document.getElementById("damarunBoardDownload").onclick=()=>{
+  const blob=new Blob([buildSrcdoc()],{type:"text/html;charset=utf-8"});
+  const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="damarun-project.html";document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);
+ };
+ document.getElementById("damarunBoardClose").onclick=()=>{board.hidden=true;document.body.style.overflow="";};
+ title.textContent="HTML · CSS · JavaScript project";
+ render();selectTab("preview");board.hidden=false;document.body.style.overflow="hidden";
+}
+
 function attachBuilderArtifact(messageNode,artifact){
  const card=document.createElement("section");card.className="ai-builder-artifact";
  const head=document.createElement("div");head.className="ai-builder-artifact-head";head.textContent="✦ LIVE PROJECT PREVIEW";
@@ -1416,7 +1485,7 @@ function attachBuilderArtifact(messageNode,artifact){
  download.addEventListener("click",()=>{const blob=new Blob([frame.srcdoc],{type:"text/html;charset=utf-8"});const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="damarun-ai-website.html";document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);});
  const codeDetails=document.createElement("details");const summary=document.createElement("summary");summary.textContent="View generated code";codeDetails.append(summary);
  [["HTML",artifact.html],["CSS",artifact.css],["JavaScript",artifact.js]].forEach(([name,value])=>{const title=document.createElement("p");title.textContent=name;title.style.cssText="color:#d8bd7e;font-size:10px;font-weight:800";const pre=document.createElement("pre");pre.textContent=value;codeDetails.append(title,pre);});
- actions.append(download);card.append(head,frame,actions,codeDetails);messageNode.append(card);
+ const openBoard=document.createElement("button");openBoard.type="button";openBoard.className="damarun-open-board";openBoard.textContent="▣ Open Work Board";openBoard.addEventListener("click",()=>openDamarunBoard(artifact));actions.append(download,openBoard);card.append(head,frame,actions,codeDetails);messageNode.append(card);openDamarunBoard(artifact);
 }
 function parseGitHubCommand(text){
  const value=String(text||"").trim();
